@@ -1,0 +1,109 @@
+# T6-24 MRD Frame Repair — effect manifest
+slug = "frame_repair"
+display = "MRD Frame Repair"
+match = "MRD_FrameRepair"
+category = "Film"
+archetype = "time"
+gpu = ["metal"]
+time_varying = true   # Replace Frames: the frame offsets follow the absolute time
+
+docs = "Repairs a clip two ways. Mode Damage Matte repairs damage — dropouts, dust, scratches, burned-in marks — marked white in the Damage Matte layer by filling those pixels from neighbouring frames: the average of the frames Reach frames before and after (Both), or just the previous or the next one; greys blend partially. It works where the damaged spot moves or flickers from frame to frame; damage that stays put needs a spatial fix. Mode Replace Frames replaces whole frames — Repair Frames frames starting at Repair Frame (a frame number, e.g. a dropped or corrupted run) — with a time-warped version of the frames around them: the picture is interpolated between the last good frame before the run and the first one after it, each in-between frame at its own moment. Motion Compensated (the default) first finds how the picture moved between those two frames (a block-matching motion field: every Block Size pixels matched within Search Range pixels, as MRD Retime) and slides both along it, so motion stays crisp instead of cross-fading; with it off the frames are plainly blended."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+notes = "blends of frames that were each rounded to 8 bits round once more (up to one extra LSB); Replace Frames with motion: as MRD Retime (the integer motion field agrees on every device, its interpolation and the bilinear taps along it carry ulps, and 8 / 16-bit rounding of the matched frames can flip a vector in an ambiguous block)"
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Damage Matte", "Replace Frames"]
+default = 1
+
+[[params]]
+id = "damage_matte"
+type = "layer"
+label = "Damage Matte"
+
+[[params]]
+id = "source"
+type = "popup"
+label = "Source"
+items = ["Both", "Previous", "Next"]
+default = 1
+
+[[params]]
+id = "reach"
+type = "float"
+label = "Reach"
+default = 1.0
+min = 1.0
+max = 8.0
+slider_min = 1.0
+slider_max = 8.0
+precision = 0
+
+[[params]]
+id = "invert_matte"
+type = "checkbox"
+label = "Invert Matte"
+default = false
+
+[[params]]
+id = "repair_frame"
+type = "float"
+label = "Repair Frame"
+default = 10.0
+min = 1.0
+max = 1000000.0
+slider_min = 1.0
+slider_max = 300.0
+precision = 0
+
+[[params]]
+id = "repair_frames"
+type = "float"
+label = "Repair Frames"
+default = 1.0
+min = 1.0
+max = 12.0
+slider_min = 1.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "motion_compensated"
+type = "checkbox"
+label = "Motion Compensated"
+default = true
+
+[[params]]
+id = "block_size"
+type = "float"
+label = "Block Size"
+default = 16.0
+min = 8.0
+max = 128.0
+slider_min = 8.0
+slider_max = 64.0
+precision = 0
+
+[[params]]
+id = "search_range"
+type = "float"
+label = "Search Range"
+default = 32.0
+min = 4.0
+max = 200.0
+slider_min = 4.0
+slider_max = 100.0
+precision = 0

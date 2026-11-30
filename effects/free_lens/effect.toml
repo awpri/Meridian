@@ -1,0 +1,571 @@
+# T2-18 MRD Flare Designer — effect manifest
+slug = "free_lens"
+display = "MRD Flare Designer"
+match = "MRD_FlareDesigner"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "A lens flare you design element by element: up to six elements sit on the line from Light Position through Pivot — Position 0% on the light, 100% on the pivot, beyond either end too — each a Glow, a Disc, a Ring, a Polygon (Sides, Rotation), a Streak (along Rotation) or a Star (Sides rays), with its own Size (percent of a tenth of the frame diagonal x Scale), Softness, Intensity, Color and Dispersion (red and blue at different sizes, a rainbow fringe). The flare swings as the light moves; Brightness scales all of it, added over the layer (or alone with Glow Only)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic element shapes: device exp/cos/sin/atan2/pow ulps x steep falloffs (star rays: pow of a cosine; polygon and disc edges)"
+
+[[params]]
+id = "light_position"
+type = "point"
+label = "Light Position"
+default = [30.0, 30.0]
+
+[[params]]
+id = "pivot"
+type = "point"
+label = "Pivot"
+default = [50.0, 50.0]
+
+[[params]]
+id = "brightness"
+type = "float"
+label = "Brightness"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "scale"
+type = "float"
+label = "Scale"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 1.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false
+
+[[params]]
+id = "e1_type"
+type = "popup"
+label = "E1 Type"
+items = ["Off", "Glow", "Disc", "Ring", "Polygon", "Streak", "Star"]
+default = 2
+
+[[params]]
+id = "e1_position"
+type = "float"
+label = "E1 Position"
+default = 0.0
+min = -500.0
+max = 500.0
+slider_min = -100.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "e1_size"
+type = "float"
+label = "E1 Size"
+default = 60.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "e1_softness"
+type = "float"
+label = "E1 Softness"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "e1_intensity"
+type = "float"
+label = "E1 Intensity"
+default = 80.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "e1_color"
+type = "color"
+label = "E1 Color"
+default = [255, 230, 200]
+
+[[params]]
+id = "e1_sides"
+type = "float"
+label = "E1 Sides"
+default = 6.0
+min = 3.0
+max = 12.0
+slider_min = 3.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "e1_rotation"
+type = "angle"
+label = "E1 Rotation"
+default = 0.0
+
+[[params]]
+id = "e1_dispersion"
+type = "float"
+label = "E1 Dispersion"
+default = 0.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "e2_type"
+type = "popup"
+label = "E2 Type"
+items = ["Off", "Glow", "Disc", "Ring", "Polygon", "Streak", "Star"]
+default = 7
+
+[[params]]
+id = "e2_position"
+type = "float"
+label = "E2 Position"
+default = 0.0
+min = -500.0
+max = 500.0
+slider_min = -100.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "e2_size"
+type = "float"
+label = "E2 Size"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "e2_softness"
+type = "float"
+label = "E2 Softness"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "e2_intensity"
+type = "float"
+label = "E2 Intensity"
+default = 60.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "e2_color"
+type = "color"
+label = "E2 Color"
+default = [255, 240, 220]
+
+[[params]]
+id = "e2_sides"
+type = "float"
+label = "E2 Sides"
+default = 6.0
+min = 3.0
+max = 12.0
+slider_min = 3.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "e2_rotation"
+type = "angle"
+label = "E2 Rotation"
+default = 15.0
+
+[[params]]
+id = "e2_dispersion"
+type = "float"
+label = "E2 Dispersion"
+default = 0.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "e3_type"
+type = "popup"
+label = "E3 Type"
+items = ["Off", "Glow", "Disc", "Ring", "Polygon", "Streak", "Star"]
+default = 6
+
+[[params]]
+id = "e3_position"
+type = "float"
+label = "E3 Position"
+default = 0.0
+min = -500.0
+max = 500.0
+slider_min = -100.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "e3_size"
+type = "float"
+label = "E3 Size"
+default = 300.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "e3_softness"
+type = "float"
+label = "E3 Softness"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "e3_intensity"
+type = "float"
+label = "E3 Intensity"
+default = 50.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "e3_color"
+type = "color"
+label = "E3 Color"
+default = [180, 200, 255]
+
+[[params]]
+id = "e3_sides"
+type = "float"
+label = "E3 Sides"
+default = 6.0
+min = 3.0
+max = 12.0
+slider_min = 3.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "e3_rotation"
+type = "angle"
+label = "E3 Rotation"
+default = 0.0
+
+[[params]]
+id = "e3_dispersion"
+type = "float"
+label = "E3 Dispersion"
+default = 0.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "e4_type"
+type = "popup"
+label = "E4 Type"
+items = ["Off", "Glow", "Disc", "Ring", "Polygon", "Streak", "Star"]
+default = 4
+
+[[params]]
+id = "e4_position"
+type = "float"
+label = "E4 Position"
+default = 0.0
+min = -500.0
+max = 500.0
+slider_min = -100.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "e4_size"
+type = "float"
+label = "E4 Size"
+default = 180.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "e4_softness"
+type = "float"
+label = "E4 Softness"
+default = 8.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "e4_intensity"
+type = "float"
+label = "E4 Intensity"
+default = 25.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "e4_color"
+type = "color"
+label = "E4 Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "e4_sides"
+type = "float"
+label = "E4 Sides"
+default = 6.0
+min = 3.0
+max = 12.0
+slider_min = 3.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "e4_rotation"
+type = "angle"
+label = "E4 Rotation"
+default = 0.0
+
+[[params]]
+id = "e4_dispersion"
+type = "float"
+label = "E4 Dispersion"
+default = 30.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "e5_type"
+type = "popup"
+label = "E5 Type"
+items = ["Off", "Glow", "Disc", "Ring", "Polygon", "Streak", "Star"]
+default = 5
+
+[[params]]
+id = "e5_position"
+type = "float"
+label = "E5 Position"
+default = 60.0
+min = -500.0
+max = 500.0
+slider_min = -100.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "e5_size"
+type = "float"
+label = "E5 Size"
+default = 25.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "e5_softness"
+type = "float"
+label = "E5 Softness"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "e5_intensity"
+type = "float"
+label = "E5 Intensity"
+default = 25.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "e5_color"
+type = "color"
+label = "E5 Color"
+default = [120, 255, 180]
+
+[[params]]
+id = "e5_sides"
+type = "float"
+label = "E5 Sides"
+default = 6.0
+min = 3.0
+max = 12.0
+slider_min = 3.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "e5_rotation"
+type = "angle"
+label = "E5 Rotation"
+default = 0.0
+
+[[params]]
+id = "e5_dispersion"
+type = "float"
+label = "E5 Dispersion"
+default = 0.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "e6_type"
+type = "popup"
+label = "E6 Type"
+items = ["Off", "Glow", "Disc", "Ring", "Polygon", "Streak", "Star"]
+default = 3
+
+[[params]]
+id = "e6_position"
+type = "float"
+label = "E6 Position"
+default = 140.0
+min = -500.0
+max = 500.0
+slider_min = -100.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "e6_size"
+type = "float"
+label = "E6 Size"
+default = 45.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "e6_softness"
+type = "float"
+label = "E6 Softness"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "e6_intensity"
+type = "float"
+label = "E6 Intensity"
+default = 20.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "e6_color"
+type = "color"
+label = "E6 Color"
+default = [200, 120, 255]
+
+[[params]]
+id = "e6_sides"
+type = "float"
+label = "E6 Sides"
+default = 6.0
+min = 3.0
+max = 12.0
+slider_min = 3.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "e6_rotation"
+type = "angle"
+label = "E6 Rotation"
+default = 0.0
+
+[[params]]
+id = "e6_dispersion"
+type = "float"
+label = "E6 Dispersion"
+default = 0.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1

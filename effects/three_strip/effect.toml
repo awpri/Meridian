@@ -1,0 +1,38 @@
+# T6-17 MRD Three-Strip Color — effect manifest
+slug = "three_strip"
+display = "MRD Three-Strip Color"
+match = "MRD_ThreeStrip"
+category = "Film"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Recreates the saturated look of classic three-strip dye-transfer film: each color record is printed with its own dye, pushing the primaries apart. Separation sets how strongly the colors separate."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "separation"
+type = "float"
+label = "Separation"
+default = 40.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

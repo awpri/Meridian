@@ -1,0 +1,83 @@
+# T2-03 MRD Distance Glow — effect manifest
+slug = "glow_distance"
+display = "MRD Distance Glow"
+match = "MRD_GlowDistance"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]
+
+docs = "Glows outward from every edge where the brightness crosses Threshold, into the darker side, equally bright whatever the source's brightness — best on dark backgrounds. Width sets how far the glow reaches (full-resolution pixels); Softness feathers the threshold. The glow takes the source's colors, or Glow Color when Use Source Color is off."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+depth_lsb16 = 64.0
+notes = "the threshold mask slope is 1/(2 x Softness) (~80 at 0.6%): 16-bit input rounding at pixels on the threshold, x Intensity"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 5.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 25.0
+precision = 1
+
+[[params]]
+id = "width"
+type = "float"
+label = "Width"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "use_source_color"
+type = "checkbox"
+label = "Use Source Color"
+default = true
+
+[[params]]
+id = "glow_color"
+type = "color"
+label = "Glow Color"
+default = [255, 200, 120]
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

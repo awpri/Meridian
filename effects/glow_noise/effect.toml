@@ -1,0 +1,122 @@
+# T2-05 MRD Noise Glow — effect manifest
+slug = "glow_noise"
+display = "MRD Noise Glow"
+match = "MRD_GlowNoise"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]
+time_varying = true   # phase / spread / jitter speeds animate with time
+
+docs = "A glow from areas above Threshold, broken up by a solid noise texture for a grainy, fizzing light. Noise Size (full-resolution pixels) and Noise Contrast shape the texture; two noise layers slide over each other at Spread Speed (pixels per second), and Jitter Rate re-randomizes the noise that many times per second."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "extract + separable exp-weighted scales + composite through float intermediates: device exp/division ulps"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "width"
+type = "float"
+label = "Width"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 200.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "noise_size"
+type = "float"
+label = "Noise Size"
+default = 30.0
+min = 1.0
+max = 2000.0
+slider_min = 2.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "noise_contrast"
+type = "float"
+label = "Noise Contrast"
+default = 300.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 800.0
+precision = 1
+
+[[params]]
+id = "spread_speed"
+type = "float"
+label = "Spread Speed"
+default = 40.0
+min = -5000.0
+max = 5000.0
+slider_min = -300.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "jitter_rate"
+type = "float"
+label = "Jitter Rate"
+default = 0.0
+min = 0.0
+max = 120.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Add", "Screen"]
+default = 1
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

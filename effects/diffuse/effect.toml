@@ -1,0 +1,80 @@
+# T1-23 MRD Diffuse — effect manifest (catalog Diffuse: scramble the pixels)
+slug = "diffuse"
+display = "MRD Diffuse"
+match = "MRD_Diffuse"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+time_varying = true   # Animate re-scrambles every frame
+
+docs = "Scrambles the layer's pixels: every pixel takes the color of a random pixel within Diffuse Amount (full-resolution pixels) of it, a grainy frosted-glass blur that keeps its edges' positions but not their sharpness. Blur Rel X and Blur Rel Y stretch the area horizontally or vertically (0 on one axis scatters only along the other). Shape picks a square or a round area. The scramble is tied to the full-resolution pixel grid, so previews match the final render's look; Animate re-scrambles every frame for a boiling texture, and Seed picks another scramble. Repeat Edge Pixels fills what a scatter pulls from outside the layer with the edge pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "diffuse_amount"
+type = "float"
+label = "Diffuse Amount"
+default = 12.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "blur_rel_x"
+type = "float"
+label = "Blur Rel X"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blur_rel_y"
+type = "float"
+label = "Blur Rel Y"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "shape"
+type = "popup"
+label = "Shape"
+items = ["Square", "Disc"]
+default = 2
+
+[[params]]
+id = "animate"
+type = "checkbox"
+label = "Animate"
+default = false
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 1.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

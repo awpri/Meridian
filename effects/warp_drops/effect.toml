@@ -1,0 +1,233 @@
+# T3-09 MRD Water Drops — effect manifest
+slug = "warp_drops"
+display = "MRD Water Drops"
+match = "MRD_WarpDrops"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+time_varying = true   # Phase Speed animates with time
+
+docs = "Concentric waves spreading from up to six drop centers, like rain on a pond: each drop's rings displace the layer radially, scaled by its Strength and fading with distance (Decay). Amplitude and Wavelength are in full-resolution pixels; Phase Speed moves the rings outward over time; Seed staggers the drops' phases. (The catalog's WarpDrops finds centers in a Centers layer; here they are placed points.) With Centers From: Centers Layer, the drops sit on the bright spots of the Centers layer instead (black with white dots works best): each spot brighter than Center Threshold starts waves, as strong as its brightness above the threshold, up to Drops of them."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 16
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries. Centers Layer: 16-bit worlds cannot hold the Centers layer's 8-bit-exact values exactly, moving spot brightness (the drop strength) and centroids by a hair (~10 LSB16 at edges)"
+
+[[params]]
+id = "drops"
+type = "float"
+label = "Drops"
+default = 3.0
+min = 1.0
+max = 6.0
+slider_min = 1.0
+slider_max = 6.0
+precision = 0
+
+[[params]]
+id = "amplitude"
+type = "float"
+label = "Amplitude"
+default = 6.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "wavelength"
+type = "float"
+label = "Wavelength"
+default = 40.0
+min = 2.0
+max = 4000.0
+slider_min = 5.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "phase"
+type = "angle"
+label = "Phase"
+default = 0.0
+
+[[params]]
+id = "phase_speed"
+type = "float"
+label = "Phase Speed"
+default = 360.0
+min = -36000.0
+max = 36000.0
+slider_min = -1440.0
+slider_max = 1440.0
+precision = 1
+
+[[params]]
+id = "decay"
+type = "float"
+label = "Decay"
+default = 300.0
+min = 1.0
+max = 100000.0
+slider_min = 20.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "drop1_center"
+type = "point"
+label = "Drop 1 Center"
+default = [30.0, 35.0]
+
+[[params]]
+id = "drop1_strength"
+type = "float"
+label = "Drop 1 Strength"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "drop2_center"
+type = "point"
+label = "Drop 2 Center"
+default = [65.0, 60.0]
+
+[[params]]
+id = "drop2_strength"
+type = "float"
+label = "Drop 2 Strength"
+default = 80.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "drop3_center"
+type = "point"
+label = "Drop 3 Center"
+default = [45.0, 75.0]
+
+[[params]]
+id = "drop3_strength"
+type = "float"
+label = "Drop 3 Strength"
+default = 60.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "drop4_center"
+type = "point"
+label = "Drop 4 Center"
+default = [80.0, 25.0]
+
+[[params]]
+id = "drop4_strength"
+type = "float"
+label = "Drop 4 Strength"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "drop5_center"
+type = "point"
+label = "Drop 5 Center"
+default = [20.0, 70.0]
+
+[[params]]
+id = "drop5_strength"
+type = "float"
+label = "Drop 5 Strength"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "drop6_center"
+type = "point"
+label = "Drop 6 Center"
+default = [55.0, 20.0]
+
+[[params]]
+id = "drop6_strength"
+type = "float"
+label = "Drop 6 Strength"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false
+
+[[params]]
+id = "centers_from"
+type = "popup"
+label = "Centers From"
+items = ["Points", "Centers Layer"]
+default = 1
+
+[[params]]
+id = "centers"
+type = "layer"
+label = "Centers"
+
+[[params]]
+id = "center_threshold"
+type = "float"
+label = "Center Threshold"
+default = 50.0
+min = 0.0
+max = 99.0
+slider_min = 0.0
+slider_max = 99.0
+precision = 1

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/awpri/Meridian/blob/main/docs/index.md
+    about: Building, installing, the effect catalog and the architecture.

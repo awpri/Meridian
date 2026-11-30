@@ -1,0 +1,242 @@
+# T0-12 MRD Circle Wipe — effect manifest (first shape on the transition engine)
+slug = "wipe_circle"
+display = "MRD Circle Wipe"
+match = "MRD_WipeCircle"
+category = "Transitions"
+archetype = "two_input"
+gpu = ["metal"]        # cuda/directx join with INF-08
+wipe_edge = true      # the shared border / glow / gradient / direction block (params below)
+time_varying = true   # Auto Transition and the glow's boil read the time (aegl::WipeEdgeTimeVarying)
+
+docs = "Reveals the Transition To layer inside a growing circle as Progress moves from 0 to 100%. Center places the circle, Softness feathers its edge, and Invert shrinks the circle around this layer instead. With no layer connected, the wipe reveals transparency. Direction runs the wipe the other way (Wipe On: the Transition To layer first). Auto Transition runs it over the layer's length, from its first frame to its last (Progress is then ignored). Border draws a coloured band along the wipe edge and Glow lights it (Border Width, Softness, Shift and Glow Width in % of the wipe's travel; both fade in and out over the start and end of the wipe without moving it): Width Red / Green / Blue give the glow a coloured fringe, and Glow Noise boils it at Noise Speed."
+
+[version]
+major = 1
+minor = 1
+bug = 0
+stage = "develop"
+build = 3
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "2 16-bit LSB; <=0.2% of values may exceed it at steep matte edges (1-ulp field differences x 1/softness, FMA contraction on device)"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+enabled_when = { param = "auto_transition", in = [0] }
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "invert"
+type = "checkbox"
+label = "Invert"
+default = false
+
+# ---- Wipe edge (shared wipe engine: aegl/wipe_effect.h, mrd::WipeShade). Appended 2026-11: params are append-only
+# (their AE ids are their positions), so a saved project keeps its values and opens with these at their defaults,
+# which render exactly as before.
+[[params]]
+id = "transition_dir"
+type = "popup"
+label = "Direction"
+items = ["Wipe Off to Transition To", "Wipe On from Transition To"]
+default = 1
+
+[[params]]
+id = "auto_transition"
+type = "checkbox"
+label = "Auto Transition"
+default = false
+
+[[params]]
+id = "border_group"
+type = "group"
+label = "Border"
+
+[[params]]
+id = "border_width"
+type = "float"
+label = "Border Width"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 1
+
+[[params]]
+id = "border_color"
+type = "color"
+label = "Border Color"
+default = [191, 0, 0]
+
+[[params]]
+id = "border_opacity"
+type = "float"
+label = "Border Opacity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "border_softness"
+type = "float"
+label = "Border Softness"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 1
+
+[[params]]
+id = "border_shift"
+type = "float"
+label = "Border Shift"
+default = 0.0
+min = -50.0
+max = 50.0
+slider_min = -20.0
+slider_max = 20.0
+precision = 1
+
+[[params]]
+id = "border_group_end"
+type = "group_end"
+
+[[params]]
+id = "glow_group"
+type = "group"
+label = "Glow"
+
+[[params]]
+id = "glow_amount"
+type = "float"
+label = "Glow Brightness"
+default = 0.0
+min = 0.0
+max = 10.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "glow_width"
+type = "float"
+label = "Glow Width"
+default = 5.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "glow_width_r"
+type = "float"
+label = "Width Red"
+default = 1.0
+min = 0.0
+max = 10.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "glow_width_g"
+type = "float"
+label = "Width Green"
+default = 1.2
+min = 0.0
+max = 10.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "glow_width_b"
+type = "float"
+label = "Width Blue"
+default = 1.4
+min = 0.0
+max = 10.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "glow_color"
+type = "color"
+label = "Glow Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "glow_noise"
+type = "float"
+label = "Glow Noise"
+default = 0.5
+min = 0.0
+max = 4.0
+slider_min = 0.0
+slider_max = 2.0
+precision = 2
+
+[[params]]
+id = "glow_noise_freq"
+type = "float"
+label = "Noise Frequency"
+default = 16.0
+min = 0.1
+max = 64.0
+slider_min = 1.0
+slider_max = 32.0
+precision = 1
+
+[[params]]
+id = "glow_noise_speed"
+type = "float"
+label = "Noise Speed"
+default = 2.0
+min = -20.0
+max = 20.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "glow_group_end"
+type = "group_end"

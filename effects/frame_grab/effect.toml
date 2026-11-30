@@ -1,0 +1,32 @@
+# T7-11 MRD Frame Grab — effect manifest
+slug = "frame_grab"
+display = "MRD Frame Grab"
+match = "MRD_FrameGrab"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+time_varying = true   # frame offsets follow the absolute time
+
+docs = "Shows the layer's frame number Grab Frame, whatever the current time: a still while Grab Frame stays put. Animate Grab Frame to retime the clip any way you like — keyframe it to speed up, slow down, hold or reverse the footage (Get Frame): at output frame t you see source frame Grab Frame(t), rounded to a whole frame."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+notes = "frame folds in the same order on the device; premultiply round trips"
+
+[[params]]
+id = "grab_frame"
+type = "float"
+label = "Grab Frame"
+default = 0.0
+min = 0.0
+max = 1000000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 0

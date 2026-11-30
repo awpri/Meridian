@@ -1,0 +1,150 @@
+# T3-23 MRD Datamosh — effect manifest
+slug = "pixel_mosh"
+display = "MRD Datamosh"
+match = "MRD_Datamosh"
+category = "Distort"
+archetype = "neighborhood"
+time_varying = true   # glitches with time
+gpu = ["metal"]
+
+docs = "A datamosh-style glitch: the frame is cut into Block Size blocks and Corruption percent of them pull their picture from elsewhere along a motion vector — a steady Flow in Flow Direction plus a swirling Turbulence (Turbulence Scale) — smeared into trails (Smear) with the colors split along the move (Chroma Split). The corrupted blocks change Glitch Rate times per second and the turbulence drifts at Evolve. Stateless: no frame history is used. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_outlier_frac = 0.002
+notes = "block hash / value-noise vectors are bit-identical; bilinear pulls x image gradient: FMA/division ulps; floor() block and cell boundaries flip a few values"
+
+[[params]]
+id = "corruption"
+type = "float"
+label = "Corruption"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "block_size"
+type = "float"
+label = "Block Size"
+default = 16.0
+min = 2.0
+max = 512.0
+slider_min = 4.0
+slider_max = 64.0
+precision = 1
+
+[[params]]
+id = "flow_direction"
+type = "angle"
+label = "Flow Direction"
+default = 90.0
+
+[[params]]
+id = "flow"
+type = "float"
+label = "Flow"
+default = 30.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "turbulence"
+type = "float"
+label = "Turbulence"
+default = 40.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "turbulence_scale"
+type = "float"
+label = "Turbulence Scale"
+default = 240.0
+min = 4.0
+max = 10000.0
+slider_min = 20.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "smear"
+type = "float"
+label = "Smear"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "chroma_split"
+type = "float"
+label = "Chroma Split"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "glitch_rate"
+type = "float"
+label = "Glitch Rate"
+default = 6.0
+min = 0.0
+max = 120.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "evolve"
+type = "float"
+label = "Evolve"
+default = 20.0
+min = -5000.0
+max = 5000.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "mix"
+type = "float"
+label = "Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

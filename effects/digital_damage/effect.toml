@@ -1,0 +1,160 @@
+# T6-10 MRD Digital Damage — effect manifest
+slug = "digital_damage"
+display = "MRD Digital Damage"
+match = "MRD_DigitalDamage"
+category = "Stylize"
+archetype = "neighborhood"
+time_varying = true   # new damage every frame
+gpu = ["metal"]
+
+docs = "Simulates a corrupted digital stream: blocks of the picture (Block Size, full-resolution pixels) break at random — shifted from elsewhere, pixelized, flattened into quantized false colors, or turned to blocky noise, in proportions set by the four weights — and horizontal strips tear sideways. Density sets how many blocks break; Change Rate how often the damage re-rolls per second."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed damage is bit-identical; device sin/atan2/sqrt + bilinear ulps at hard-edged specks, hairs and block borders"
+
+[[params]]
+id = "block_size"
+type = "float"
+label = "Block Size"
+default = 16.0
+min = 1.0
+max = 1000.0
+slider_min = 2.0
+slider_max = 128.0
+precision = 1
+
+[[params]]
+id = "density"
+type = "float"
+label = "Density"
+default = 8.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "shift_weight"
+type = "float"
+label = "Shift Weight"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "pixelize_weight"
+type = "float"
+label = "Pixelize Weight"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color_weight"
+type = "float"
+label = "Color Weight"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "noise_weight"
+type = "float"
+label = "Noise Weight"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "shift_reach"
+type = "float"
+label = "Shift Reach"
+default = 3.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "color_levels"
+type = "float"
+label = "Color Levels"
+default = 6.0
+min = 2.0
+max = 256.0
+slider_min = 2.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "tear_probability"
+type = "float"
+label = "Tear Probability"
+default = 5.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "tear_reach"
+type = "float"
+label = "Tear Reach"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "change_rate"
+type = "float"
+label = "Change Rate"
+default = 12.0
+min = 0.0
+max = 240.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

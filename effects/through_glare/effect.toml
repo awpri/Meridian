@@ -1,0 +1,150 @@
+# T8-38 MRD Through Glare — effect manifest
+slug = "through_glare"
+display = "MRD Through Glare"
+match = "MRD_ThroughGlare"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Cross-dissolves to the Transition To layer through a lens glare: star streaks and a dispersed rainbow halo flare from the brightest parts of both sides, peaking halfway through the transition. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+depth_lsb16 = 16.0
+notes = "light paths: device exp/cos/sin/pow ulps move bilinear taps; Intensity (up to ~8x) x the threshold knee slope amplifies 16-bit input rounding (~10 LSB16)"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "knee"
+type = "float"
+label = "Knee"
+default = 5.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "peak_length"
+type = "float"
+label = "Peak Length"
+default = 120.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "points"
+type = "float"
+label = "Points"
+default = 6.0
+min = 2.0
+max = 16.0
+slider_min = 2.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "rotation"
+type = "angle"
+label = "Rotation"
+default = 15.0
+
+[[params]]
+id = "taper"
+type = "float"
+label = "Taper"
+default = 2.0
+min = 0.1
+max = 16.0
+slider_min = 0.25
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "peak_intensity"
+type = "float"
+label = "Peak Intensity"
+default = 300.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [255, 240, 220]
+
+[[params]]
+id = "halo_radius"
+type = "float"
+label = "Halo Radius"
+default = 60.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "halo_strength"
+type = "float"
+label = "Halo Strength"
+default = 60.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "halo_dispersion"
+type = "float"
+label = "Halo Dispersion"
+default = 15.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1

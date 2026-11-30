@@ -1,0 +1,57 @@
+# T3-15 MRD Puff — effect manifest
+slug = "warp_puff"
+display = "MRD Puff"
+match = "MRD_WarpPuff"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Swells the bright parts of the image and shrinks the dark parts, as if the picture were a sheet of rubber inflated by its own brightness (negative Amount does the opposite). Amount is the largest push in full-resolution pixels; Smoothness sets how broad a brightness change it responds to."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 48.0
+notes = "the map is the input luma gradient x Amount/2: 16-bit input rounding (1.5e-5) moves samples by up to ~1e-3 px x image gradient (48 LSB16); bilinear/FMA ulps on device (<=0.5% outliers)"
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 30.0
+min = -1000.0
+max = 1000.0
+slider_min = -150.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "smoothness"
+type = "float"
+label = "Smoothness"
+default = 6.0
+min = 1.0
+max = 200.0
+slider_min = 1.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false

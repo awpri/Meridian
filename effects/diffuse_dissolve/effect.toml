@@ -1,0 +1,88 @@
+# T8-32 MRD Diffuse Dissolve — effect manifest
+slug = "diffuse_dissolve"
+display = "MRD Diffuse Dissolve"
+match = "MRD_DiffuseDissolve"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # Animate keys the cache on time
+
+docs = "Dissolves to the Transition To layer by scrambling pixels: the outgoing layer scatters apart while the incoming one gathers into place. Amount is the largest scatter distance in full-resolution pixels; Scatter Width and Height stretch it horizontally or vertically. Animate re-scrambles every frame for a boiling look. 0% and 100% are exact copies of the two layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "nearest-pixel scatter: a 1-ulp offset difference at a .5 boundary moves a sample by one pixel (hash offsets x amount); <=0.2% of values"
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 40.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "scatter_width"
+type = "float"
+label = "Scatter Width"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "scatter_height"
+type = "float"
+label = "Scatter Height"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "animate"
+type = "checkbox"
+label = "Animate"
+default = false

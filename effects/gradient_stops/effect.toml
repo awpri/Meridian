@@ -1,0 +1,93 @@
+# MRD Gradient Stops — effect manifest (T5-07 follow-up; INF-10 arbitrary-data param)
+# A gradient of up to 16 RGBA stops edited on a gradient bar in the Effect Controls
+# window (a custom UI), keyframable. MRD Gradient Ramp (six fixed stop params) is
+# untouched; this is the arbitrary-data counterpart.
+slug = "gradient_stops"
+display = "MRD Gradient Stops"
+match = "MRD_GradientStops"
+category = "Generate"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "A gradient of up to 16 colour stops from Start to End, as a Linear, Radial, Angular, Reflected or Diamond shape, edited on a gradient bar in the Effect Controls window: click the bar to add a stop, drag a marker to move it (drag it off the control and release to delete it, or Option-click it), double-click a marker or click the swatch to pick its colour with After Effects' own colour picker. Each stop has a colour and an opacity; the gradient blends Linear or Smooth between stops (alpha is blended premultiplied, so fading to a transparent stop never goes dark) and can repeat or mirror past End. The whole stop set keyframes: a gradient animates between keyframes stop by stop (stops are matched by order; a stop that exists only in one keyframe fades in on the other's curve). Dither breaks up banding; Opacity blends the gradient over the layer."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-5
+gpu_outlier_frac = 0.001
+notes = "gradient parameter from device sqrt/atan2/division ulps; a pixel exactly on a stop or a repeat seam may pick the neighbouring segment"
+
+[[params]]
+id = "shape"
+type = "popup"
+label = "Shape"
+items = ["Linear", "Radial", "Angular", "Reflected", "Diamond"]
+default = 1
+
+[[params]]
+id = "start"
+type = "point"
+label = "Start"
+default = [20.0, 50.0]
+
+[[params]]
+id = "end"
+type = "point"
+label = "End"
+default = [80.0, 50.0]
+
+[[params]]
+id = "gradient"
+type = "gradient_stops"
+label = "Gradient"
+ui_height = 72
+# [position, r, g, b, a], each 0..1 (2..16 stops)
+default = [
+  [0.00, 0.000, 0.000, 0.000, 1.0],
+  [0.25, 0.275, 0.118, 0.471, 1.0],
+  [0.50, 0.902, 0.314, 0.235, 1.0],
+  [0.75, 1.000, 0.784, 0.353, 1.0],
+  [1.00, 1.000, 1.000, 1.000, 1.0],
+]
+
+[[params]]
+id = "interpolation"
+type = "popup"
+label = "Interpolation"
+items = ["Linear", "Smooth"]
+default = 1
+
+[[params]]
+id = "repeat"
+type = "popup"
+label = "Repeat"
+items = ["None", "Repeat", "Mirror"]
+default = 1
+
+[[params]]
+id = "dither"
+type = "float"
+label = "Dither"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "opacity"
+type = "float"
+label = "Opacity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

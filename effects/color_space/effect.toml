@@ -1,0 +1,71 @@
+# T5-17 MRD Color Space — effect manifest (catalog OCIOTransform, built-in spaces)
+slug = "color_space"
+display = "MRD Color Space"
+match = "MRD_ColorSpace"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Converts the layer from one color space to another: camera logs (ARRI LogC3 / LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, Canon Log 2 / 3, Fujifilm F-Log, Apple Log, DaVinci Intermediate), ACES (2065-1, cg, cct, cc), display spaces (sRGB, Rec.709, Rec.2020, Rec.2100 PQ / HLG, Display P3, DCI-P3) and CIE XYZ. A built-in set of OpenColorIO's standard transforms (no external config file needed, so a project renders the same everywhere): the input's curve is undone, the colors move between the two gamuts (adapting the white point with Bradford or CAT02 when they differ, e.g. to and from ACES), and the output's curve is applied. Exposure (stops) scales the linear light in between. PQ treats 1.0 as 100 nits. No tone mapping: a scene-linear or log input converted to a display space can exceed 0 to 1 (Clamp keeps it in range). Amount blends with the original."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_rel = 1e-6
+random_sets = 40
+notes = "gpu_rel: a log input decoded to linear reaches hundreds (Log3G10 code 1.0 = 184, LogC4 = 470, x exposure), so a 1-ulp exp / log difference is 1e-5 absolute there; 1e-6 relative is ~8 ulps. random_sets 40: 28 x 28 space pairs"
+
+[[params]]
+id = "input_space"
+type = "popup"
+label = "Input"
+items = ["Linear sRGB / Rec.709", "sRGB", "Rec.709 (Gamma 2.4)", "Rec.709 (Gamma 2.2)", "Linear Rec.2020", "Rec.2020 (Gamma 2.4)", "Rec.2100 PQ", "Rec.2100 HLG", "Linear P3-D65", "Display P3", "P3-D65 (Gamma 2.6)", "DCI-P3 (Gamma 2.6)", "ACES2065-1", "ACEScg", "ACEScct", "ACEScc", "ARRI LogC3 (EI 800) / AWG3", "ARRI LogC4 / AWG4", "Sony S-Log3 / S-Gamut3", "Sony S-Log3 / S-Gamut3.Cine", "Panasonic V-Log / V-Gamut", "RED Log3G10 / REDWideGamutRGB", "Canon Log 3 / Cinema Gamut", "Canon Log 2 / Cinema Gamut", "Fujifilm F-Log / F-Gamut", "Apple Log / Rec.2020", "DaVinci Intermediate / DaVinci WG", "CIE XYZ (D65)"]
+default = 2
+
+[[params]]
+id = "output_space"
+type = "popup"
+label = "Output"
+items = ["Linear sRGB / Rec.709", "sRGB", "Rec.709 (Gamma 2.4)", "Rec.709 (Gamma 2.2)", "Linear Rec.2020", "Rec.2020 (Gamma 2.4)", "Rec.2100 PQ", "Rec.2100 HLG", "Linear P3-D65", "Display P3", "P3-D65 (Gamma 2.6)", "DCI-P3 (Gamma 2.6)", "ACES2065-1", "ACEScg", "ACEScct", "ACEScc", "ARRI LogC3 (EI 800) / AWG3", "ARRI LogC4 / AWG4", "Sony S-Log3 / S-Gamut3", "Sony S-Log3 / S-Gamut3.Cine", "Panasonic V-Log / V-Gamut", "RED Log3G10 / REDWideGamutRGB", "Canon Log 3 / Cinema Gamut", "Canon Log 2 / Cinema Gamut", "Fujifilm F-Log / F-Gamut", "Apple Log / Rec.2020", "DaVinci Intermediate / DaVinci WG", "CIE XYZ (D65)"]
+default = 1
+
+[[params]]
+id = "adaptation"
+type = "popup"
+label = "White Adaptation"
+items = ["Bradford", "CAT02", "None"]
+default = 1
+
+[[params]]
+id = "exposure"
+type = "float"
+label = "Exposure"
+default = 0.0
+min = -10.0
+max = 10.0
+slider_min = -5.0
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "clamp"
+type = "popup"
+label = "Clamp"
+items = ["None", "Negatives", "0 to 1"]
+default = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

@@ -1,0 +1,110 @@
+# T8-54 MRD Through Waves — effect manifest
+slug = "through_waves"
+display = "MRD Through Waves"
+match = "MRD_ThroughWaves"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through a wave distortion: both sides ripple up to Peak Amplitude (full-resolution pixels) at the halfway point and settle back as Progress moves from 0 to 100%. The waves travel Phase Travel over the transition (plus Phase Speed per second); Direction, Wavelength and Wave Type shape them. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental warp map (device sin/cos ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "peak_amplitude"
+type = "float"
+label = "Peak Amplitude"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "wavelength"
+type = "float"
+label = "Wavelength"
+default = 80.0
+min = 2.0
+max = 5000.0
+slider_min = 10.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 0.0
+
+[[params]]
+id = "wave_type"
+type = "popup"
+label = "Wave Type"
+items = ["Transverse", "Longitudinal"]
+default = 1
+
+[[params]]
+id = "phase"
+type = "angle"
+label = "Phase"
+default = 0.0
+
+[[params]]
+id = "phase_travel"
+type = "angle"
+label = "Phase Travel"
+default = 360.0
+
+[[params]]
+id = "phase_speed"
+type = "float"
+label = "Phase Speed"
+default = 0.0
+min = -3600.0
+max = 3600.0
+slider_min = -360.0
+slider_max = 360.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false

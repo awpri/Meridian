@@ -1,0 +1,171 @@
+# T6-09 MRD TV Damage — effect manifest
+slug = "tv_damage"
+display = "MRD TV Damage"
+match = "MRD_TVDamage"
+category = "Stylize"
+archetype = "neighborhood"
+time_varying = true   # new damage every frame
+gpu = ["metal"]
+
+docs = "Simulates a failing analog TV signal: the picture rolls vertically (Roll Speed / Roll Offset), wobbles sideways with bad sync, splits into offset red and blue, and is crossed by bright interference bars, snow and scanlines — the channel-change glitch look. Sizes are in full-resolution pixels; speeds per second."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed damage is bit-identical; device sin/atan2/sqrt + bilinear ulps at hard-edged specks, hairs and block borders"
+
+[[params]]
+id = "roll_offset"
+type = "float"
+label = "Roll Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "roll_speed"
+type = "float"
+label = "Roll Speed"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -1000.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "sync_wobble"
+type = "float"
+label = "Sync Wobble"
+default = 4.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 2
+
+[[params]]
+id = "wobble_cycles"
+type = "float"
+label = "Wobble Cycles"
+default = 2.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "wobble_speed"
+type = "float"
+label = "Wobble Speed"
+default = 1.0
+min = -50.0
+max = 50.0
+slider_min = -5.0
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "rgb_split"
+type = "float"
+label = "RGB Split"
+default = 2.0
+min = -100.0
+max = 100.0
+slider_min = -20.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "bars"
+type = "float"
+label = "Bars"
+default = 15.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "bar_count"
+type = "float"
+label = "Bar Count"
+default = 3.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "bar_speed"
+type = "float"
+label = "Bar Speed"
+default = 0.5
+min = -20.0
+max = 20.0
+slider_min = -2.0
+slider_max = 2.0
+precision = 2
+
+[[params]]
+id = "snow"
+type = "float"
+label = "Snow"
+default = 8.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "scanlines"
+type = "float"
+label = "Scanlines"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "saturation"
+type = "float"
+label = "Saturation"
+default = 85.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

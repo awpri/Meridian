@@ -1,0 +1,235 @@
+/* T8-40 MRD Through Glow — single-source GPU kernels. MrdGlowExtract /
+** MrdGlowComp are byte-identical copies of the proven glow kernels (mirrors
+** mrd::GlowRender — keep all copies in sync with core/src/glow.cpp);
+** MrdThroughMix mirrors MrdDissolve / mrd::Mix, value order pinned by
+** MrdDissolveValues. The shared separable blur pass comes from
+** mrd_blur_pass.h. GPU worlds are BGRA (.w = alpha). */
+#ifndef MRD_THROUGH_GLOW_KERNEL
+#define MRD_THROUGH_GLOW_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+#include "mrd_blur_pass.h"
+
+GF_KERNEL_FUNCTION(MrdGlowExtract,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inW))
+    ((int)(inH))
+    ((float)(inThreshold)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inW && inXY.y < (unsigned int)inH)
+    {
+        float4 s = ReadFloat4(inSrc, (int)inXY.y * inSrcPitch + (int)inXY.x, !!in16f);
+        s.x = fmax(s.x - inThreshold, 0.0f) * s.w;
+        s.y = fmax(s.y - inThreshold, 0.0f) * s.w;
+        s.z = fmax(s.z - inThreshold, 0.0f) * s.w;
+        s.w = fmin(fmax(s.x, fmax(s.y, s.z)), 1.0f);
+        WriteFloat4(s, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdGlowComp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inGlow))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inGlowPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inOffX))
+    ((int)(inOffY))
+    ((int)(inSrcW))
+    ((int)(inSrcH))
+    ((float)(inIntensity))
+    ((int)(inMode)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        /* Beyond the source the underlying pixel is empty. */
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        int inside = (sx >= 0 && sy >= 0 && sx < inSrcW && sy < inSrcH) ? 1 : 0;
+        int csx = min(max(sx, 0), inSrcW - 1);
+        int csy = min(max(sy, 0), inSrcH - 1);
+        float4 s = ReadFloat4(inSrc, csy * inSrcPitch + csx, !!in16f);
+        if (!inside)
+        {
+            s.x = 0.0f; s.y = 0.0f; s.z = 0.0f; s.w = 0.0f;
+        }
+        float4 g = ReadFloat4(inGlow, (int)inXY.y * inGlowPitch + (int)inXY.x, !!in16f);
+
+        float gpx = g.x * inIntensity;
+        float gpy = g.y * inIntensity;
+        float gpz = g.z * inIntensity;
+        float ga = fmin(g.w * inIntensity, 1.0f);
+
+        float spx = s.x * s.w;
+        float spy = s.y * s.w;
+        float spz = s.z * s.w;
+
+        float opx, opy, opz;
+        if (inMode == 2)    /* Screen: inputs clamped to 0..1 (LDR blend) */
+        {
+            float cx2 = fmin(fmax(spx, 0.0f), 1.0f);
+            float cy2 = fmin(fmax(spy, 0.0f), 1.0f);
+            float cz2 = fmin(fmax(spz, 0.0f), 1.0f);
+            float dx2 = fmin(fmax(gpx, 0.0f), 1.0f);
+            float dy2 = fmin(fmax(gpy, 0.0f), 1.0f);
+            float dz2 = fmin(fmax(gpz, 0.0f), 1.0f);
+            opx = cx2 + dx2 - cx2 * dx2;
+            opy = cy2 + dy2 - cy2 * dy2;
+            opz = cz2 + dz2 - cz2 * dz2;
+        }
+        else                /* Add (HDR-safe, default) */
+        {
+            opx = spx + gpx;
+            opy = spy + gpy;
+            opz = spz + gpz;
+        }
+
+        float4 o = g;  /* fully overwritten */
+        o.w = s.w + ga * (1.0f - s.w);
+        float inv = 1.0f / fmax(o.w, 1e-6f);
+        o.x = opx * inv;
+        o.y = opy * inv;
+        o.z = opz * inv;
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdThroughMix,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inAPitch))
+    ((int)(inBPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inAW))
+    ((int)(inAH))
+    ((int)(inBW))
+    ((int)(inBH))
+    ((int)(inOffAX))
+    ((int)(inOffAY))
+    ((int)(inOffBX))
+    ((int)(inOffBY))
+    ((int)(inHasB))
+    ((float)(inMix)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int ax = (int)inXY.x + inOffAX;
+        int ay = (int)inXY.y + inOffAY;
+        int bx = (int)inXY.x + inOffBX;
+        int by = (int)inXY.y + inOffBY;
+
+        int ca = min(max(ax, 0), inAW - 1);
+        int cay = min(max(ay, 0), inAH - 1);
+        float4 a = ReadFloat4(inA, cay * inAPitch + ca, !!in16f);
+        if (ax < 0 || ay < 0 || ax >= inAW || ay >= inAH)
+        {
+            a.x = 0.0f; a.y = 0.0f; a.z = 0.0f; a.w = 0.0f;
+        }
+
+        int cb = min(max(bx, 0), inBW - 1);
+        int cby = min(max(by, 0), inBH - 1);
+        float4 b = ReadFloat4(inB, cby * inBPitch + cb, !!in16f);
+        if (!inHasB || bx < 0 || by < 0 || bx >= inBW || by >= inBH)
+        {
+            b.x = 0.0f; b.y = 0.0f; b.z = 0.0f; b.w = 0.0f;
+        }
+
+        if (inMix >= 1.0f)
+        {
+            a = b;
+        }
+        else if (inMix > 0.0f)
+        {
+            float pr = a.z * a.w + (b.z * b.w - a.z * a.w) * inMix;
+            float pg = a.y * a.w + (b.y * b.w - a.y * a.w) * inMix;
+            float pb = a.x * a.w + (b.x * b.w - a.x * a.w) * inMix;
+            float oa = a.w + (b.w - a.w) * inMix;
+            float inv = oa > 1e-6f ? 1.0f / oa : 0.0f;
+            a.z = pr * inv;
+            a.y = pg * inv;
+            a.x = pb * inv;
+            a.w = oa;
+        }
+        WriteFloat4(a, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launchers — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdBlurPass_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int srcW, int srcH, int dstW, int dstH,
+    int offX, int offY, int horiz, int radius, int filter, int edge, float width,
+    int covOff, int covExtent)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdBlurPass<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, srcW, srcH, dstW, dstH,
+        offX, offY, horiz, radius, filter, edge, width, covOff, covExtent);
+    cudaDeviceSynchronize();
+}
+
+void MrdGlowExtract_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f, int w, int h, float threshold)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((w + blockDim.x - 1) / blockDim.x, (h + blockDim.y - 1) / blockDim.y, 1);
+    MrdGlowExtract<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, w, h, threshold);
+    cudaDeviceSynchronize();
+}
+
+void MrdGlowComp_CUDA(
+    float const* src, float const* glow, float* dst,
+    int srcPitch, int glowPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int offX, int offY, int srcW, int srcH,
+    float intensity, int mode)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdGlowComp<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4 const*)glow, (float4*)dst,
+        srcPitch, glowPitch, dstPitch, in16f, dstW, dstH, offX, offY, srcW, srcH,
+        intensity, mode);
+    cudaDeviceSynchronize();
+}
+
+void MrdThroughMix_CUDA(
+    float const* a, float const* b, float* dst,
+    int aPitch, int bPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int aW, int aH, int bW, int bH,
+    int offAX, int offAY, int offBX, int offBY, int hasB, float mix)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdThroughMix<<<gridDim, blockDim, 0>>>((float4 const*)a, (float4 const*)b, (float4*)dst,
+        aPitch, bPitch, dstPitch, in16f, dstW, dstH, aW, aH, bW, bH,
+        offAX, offAY, offBX, offBY, hasB, mix);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_THROUGH_GLOW_KERNEL */

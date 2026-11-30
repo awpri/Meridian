@@ -1,0 +1,29 @@
+/* T3-37 MRD Fly's Eye Circles — fly's-eye lens cells mode 3; mirrors mrd::MapFlyEye (shared body, core/kernels/mrd_kaleido_device.h). Values = MrdFlyEyeValues. */
+#ifndef MRD_FLYEYE_CIRCLES_KERNEL
+#define MRD_FLYEYE_CIRCLES_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+#include "mrd_kaleido_device.h"
+
+GF_KERNEL_FUNCTION(MrdFlyEye,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inMode))((float)(inCx))((float)(inCy))((float)(inCw))((float)(inCh))
+    ((float)(inInvZoom))((float)(inFollow))((float)(inInX))((float)(inInY))((float)(inRadius))
+    ((int)(inBackground)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapFlyEye(mrdLx_, mrdLy_, inMode, inCx, inCy, inCw, inCh, inInvZoom,
+                                    inFollow, inInX, inInY, inRadius, inBackground));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_FLYEYE_CIRCLES_KERNEL */

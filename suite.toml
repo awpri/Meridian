@@ -1,0 +1,18 @@
+# Meridian suite-wide configuration — single source for branding (ARCHITECTURE §1).
+# Display branding is renameable any time before first release.
+# `prefix` feeds match names (MRD_*) and FREEZES FOREVER at first public release.
+
+[suite]
+name = "Meridian"
+prefix = "MRD"
+vendor = "Meridian"
+category_prefix = "Meridian"                          # -> "Meridian Blur & Focus" etc.
+# Each effect's support link: its entry in the public catalog (docs/effects.md, anchors = slugs; tools/gen_catalog.py).
+support_url_base = "https://github.com/awpri/Meridian/blob/main/docs/effects.md#"
+copyright = "© 2026 awpri and Meridian contributors. Apache License 2.0"
+
+# Approved user-facing categories (generator rejects anything else)
+categories = [
+  "Blur & Focus", "Distort", "Light", "Stylize", "Generate",
+  "Color", "Film", "Time", "Transitions", "Utility",
+]

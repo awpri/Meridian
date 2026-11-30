@@ -1,0 +1,45 @@
+/* T3-08 MRD Corner Pin — 4-point perspective pin via a host-inverted homography; mirrors mrd::MapHomography. Values = MrdHomographyWarpValues. */
+#ifndef MRD_WARP_CORNER_PIN_KERNEL
+#define MRD_WARP_CORNER_PIN_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapHomography. */
+GF_DEVICE_FUNCTION float2 MrdMapHomography(float lx, float ly, float h0, float h1, float h2,
+                                           float h3, float h4, float h5, float h6, float h7,
+                                           float h8)
+{
+    float2 s;
+    float w = h6 * lx + h7 * ly + h8;
+    if (w <= 1e-6f)
+    {
+        s.x = 1.0e30f;  /* mrd::kWarpOutside: transparent */
+        s.y = 1.0e30f;
+        return s;
+    }
+    s.x = (h0 * lx + h1 * ly + h2) / w;
+    s.y = (h3 * lx + h4 * ly + h5) / w;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdHomographyWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((float)(inH0))((float)(inH1))((float)(inH2))((float)(inH3))((float)(inH4))((float)(inH5))
+    ((float)(inH6))((float)(inH7))((float)(inH8)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapHomography(mrdLx_, mrdLy_, inH0, inH1, inH2, inH3, inH4, inH5, inH6,
+                                        inH7, inH8));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_CORNER_PIN_KERNEL */

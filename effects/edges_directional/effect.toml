@@ -1,0 +1,74 @@
+# T9-02 MRD Directional Edges — effect manifest
+slug = "edges_directional"
+display = "MRD Directional Edges"
+match = "MRD_DirectionalEdges"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Finds only the edges running along Direction: an edge's strength is scaled by how well it lines up, sharpened by Selectivity (1 = broad, higher = only near-exact alignment). Edge Smooth (full-resolution pixels) thickens the edges."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.002
+depth_lsb16 = 64
+notes = "slopes are differences of smoothed luma x Edge Gain: sqrt/pow/atan2 ulps; 16-bit input rounding is scaled by the gain (x10 and differenced twice for double edges: ~32 LSB16 at 15x gain with no smoothing)"
+
+[[params]]
+id = "edge_smooth"
+type = "float"
+label = "Edge Smooth"
+default = 1.5
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "edge_gain"
+type = "float"
+label = "Edge Gain"
+default = 800.0
+min = 0.0
+max = 100000.0
+slider_min = 0.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 0.0
+
+[[params]]
+id = "selectivity"
+type = "float"
+label = "Selectivity"
+default = 4.0
+min = 1.0
+max = 64.0
+slider_min = 1.0
+slider_max = 16.0
+precision = 2
+
+[[params]]
+id = "edge_color"
+type = "color"
+label = "Edge Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "composite"
+type = "popup"
+label = "Composite"
+items = ["Edges Only", "Add Over Source"]
+default = 1

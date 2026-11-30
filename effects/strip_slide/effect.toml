@@ -1,0 +1,119 @@
+# T8-61 MRD Strip Slide — effect manifest
+slug = "strip_slide"
+display = "MRD Strip Slide"
+match = "MRD_StripSlide"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Animate Completion from 0 to 100%: breaks the layer into strips (Strip Width, full-resolution pixels, across Direction) and slides them off the frame along Direction one after another — Order picks which go first, Slide which way each goes, Stagger how spread out their starts are — smeared by Motion Blur (percent of the transition covered by the shutter), revealing the Background layer (transparent when none is chosen)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "card maps: device division/sqrt ulps in the homography and the one-pixel coverage ramp x image gradient; bilinear floor() boundaries flip a few taps"
+
+[[params]]
+id = "background"
+type = "layer"
+label = "Background"
+
+[[params]]
+id = "completion"
+type = "float"
+label = "Completion"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 90.0
+
+[[params]]
+id = "strip_width"
+type = "float"
+label = "Strip Width"
+default = 60.0
+min = 2.0
+max = 5000.0
+slider_min = 8.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "order"
+type = "popup"
+label = "Order"
+items = ["Sequential", "Reverse", "Center Out", "Edges In", "Random"]
+default = 1
+
+[[params]]
+id = "slide"
+type = "popup"
+label = "Slide"
+items = ["Same Way", "Alternate", "Random"]
+default = 2
+
+[[params]]
+id = "stagger"
+type = "float"
+label = "Stagger"
+default = 60.0
+min = 0.0
+max = 95.0
+slider_min = 0.0
+slider_max = 95.0
+precision = 1
+
+[[params]]
+id = "motion_blur"
+type = "float"
+label = "Motion Blur"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "blur_samples"
+type = "float"
+label = "Blur Samples"
+default = 16.0
+min = 1.0
+max = 32.0
+slider_min = 1.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "easing"
+type = "popup"
+label = "Easing"
+items = ["Linear", "Smooth", "Ease In", "Ease Out"]
+default = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

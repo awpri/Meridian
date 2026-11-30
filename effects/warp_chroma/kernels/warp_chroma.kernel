@@ -1,0 +1,74 @@
+/* T3-07 MRD Chroma Warp — spectral bands through interpolated transforms; mirrors mrd::ChromaWarpRender. Values = MrdChromaWarpValues. */
+#ifndef MRD_WARP_CHROMA_KERNEL
+#define MRD_WARP_CHROMA_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::ChromaBandWeights. */
+GF_DEVICE_FUNCTION float4 MrdChromaWeights(float t)
+{
+    float r = 1.0f - 2.0f * t;
+    float g = 1.0f - 2.0f * (t < 0.5f ? 0.5f - t : t - 0.5f);
+    float b = 2.0f * t - 1.0f;
+    float4 w;
+    w.x = r > 0.0f ? r : 0.0f;
+    w.y = g > 0.0f ? g : 0.0f;
+    w.z = b > 0.0f ? b : 0.0f;
+    w.w = 0.0f;
+    return w;
+}
+
+/* Mirrors mrd::ChromaWarpRender (band loop, premultiplied accumulation). */
+GF_KERNEL_FUNCTION(MrdChromaWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inBands))((float)(inCx))((float)(inCy))((float)(inS0))((float)(inS1))
+    ((float)(inR0))((float)(inR1))((float)(inNormR))((float)(inNormG))((float)(inNormB)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float invN = 1.0f / (float)inBands;
+        float lx = inLayerX0 + (float)inXY.x + 0.5f;
+        float ly = inLayerY0 + (float)inXY.y + 0.5f;
+        float dx = lx - inCx;
+        float dy = ly - inCy;
+        float pr = 0.0f;
+        float pg = 0.0f;
+        float pb = 0.0f;
+        float pa = 0.0f;
+        for (int i = 0; i < inBands; ++i)
+        {
+            float t = ((float)i + 0.5f) * invN;
+            float sc = inS0 + (inS1 - inS0) * t;
+            float th = inR0 + (inR1 - inR0) * t;
+            float cs = cos(th) / sc;
+            float sn = sin(th) / sc;
+            float sx = inCx + cs * dx + sn * dy;
+            float sy = inCy - sn * dx + cs * dy;
+            float4 s = MrdWarpSample(inSrc, inSrcPitch, inSrcW, inSrcH, sx - inSrcX0, sy - inSrcY0,
+                                     inEdge, !!in16f);
+            float4 w = MrdChromaWeights(t);
+            pr += s.z * s.w * w.x;
+            pg += s.y * s.w * w.y;
+            pb += s.x * s.w * w.z;
+            pa += s.w;
+        }
+        float oa = pa * invN;
+        float inv = oa > 1e-9f ? 1.0f / oa : 0.0f;
+        float4 o;
+        o.x = pb * inNormB * inv;
+        o.y = pg * inNormG * inv;
+        o.z = pr * inNormR * inv;
+        o.w = oa;
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_CHROMA_KERNEL */

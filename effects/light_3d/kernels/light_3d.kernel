@@ -1,0 +1,31 @@
+/* T2-31 MRD Light 3D — the light3d kernel; mirrors mrd::Light3DRender. Values = MrdLight3DValues. */
+#ifndef MRD_LIGHT_3D_KERNEL
+#define MRD_LIGHT_3D_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_light3d_device.h"
+
+GF_KERNEL_FUNCTION(MrdLight3D,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inNrm))
+    ((GF_PTR(float4))(outDst)),
+    MRD_LIGHT3D_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdLight3DPixel(inSrc, inSrcPitch, inSrcW, inSrcH, inNrm, inNPitch, inNW, inNH, inHasN, !!in16f,
+                                   (int)inXY.x, (int)inXY.y, inOffX, inOffY, inNOffX, inNOffY, inLayerX0, inLayerY0,
+                                   inNLights, inL0x, inL0y, inL0z, inL1x, inL1y, inL1z, inL2x, inL2y, inL2z, inL3x,
+                                   inL3y, inL3z, inC0r, inC0g, inC0b, inC1r, inC1g, inC1b, inC2r, inC2g, inC2b,
+                                   inC3r, inC3g, inC3b, inAmbR, inAmbG, inAmbB, inKd, inKs, inShin, inFalloff,
+                                   inYUp, inShowNormals);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_LIGHT_3D_KERNEL */

@@ -1,0 +1,140 @@
+# T8-60 MRD Card Flip — effect manifest
+slug = "card_flip"
+display = "MRD Card Flip"
+match = "MRD_CardFlip"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Transitions to the Transition To layer by spinning and sliding the outgoing layer away like a card to reveal the incoming layer behind it: over the transition the card turns Revolutions times around Center, flips (Flip, around the vertical axis) and tilts in 3-D under a camera Camera Distance away (full-resolution pixels), scales to End Scale and slides by Shift X / Shift Y (percent of the frame). Motion Blur (percent of the transition covered by the shutter) smears the move; Easing shapes its speed. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "card maps: device division/sqrt ulps in the homography and the one-pixel coverage ramp x image gradient; bilinear floor() boundaries flip a few taps"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "revolutions"
+type = "float"
+label = "Revolutions"
+default = 1.0
+min = -20.0
+max = 20.0
+slider_min = -4.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "flip"
+type = "angle"
+label = "Flip"
+default = 0.0
+
+[[params]]
+id = "tilt"
+type = "angle"
+label = "Tilt"
+default = 0.0
+
+[[params]]
+id = "end_scale"
+type = "float"
+label = "End Scale"
+default = 0.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "shift_x"
+type = "float"
+label = "Shift X"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -150.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "shift_y"
+type = "float"
+label = "Shift Y"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -150.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "camera_distance"
+type = "float"
+label = "Camera Distance"
+default = 2000.0
+min = 100.0
+max = 100000.0
+slider_min = 500.0
+slider_max = 6000.0
+precision = 1
+
+[[params]]
+id = "motion_blur"
+type = "float"
+label = "Motion Blur"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "blur_samples"
+type = "float"
+label = "Blur Samples"
+default = 16.0
+min = 1.0
+max = 32.0
+slider_min = 1.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "easing"
+type = "popup"
+label = "Easing"
+items = ["Linear", "Smooth", "Ease In", "Ease Out", "Whip"]
+default = 2

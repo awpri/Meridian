@@ -1,0 +1,129 @@
+/* T5-14 MRD Beauty — the relief engine kernels (mode 17); mirrors mrd::ReliefRender. Values = MrdRelief{H,V,C}Values. */
+#ifndef MRD_BEAUTY_KERNEL
+#define MRD_BEAUTY_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_gather_device.h"
+#include "mrd_texture_device.h"
+#include "mrd_relief_device.h"
+
+GF_KERNEL_FUNCTION(MrdReliefH,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_RELIEFH_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdReliefHPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, (int)inXY.x + inOffX,
+                                   (int)inXY.y + inOffY, inRadius, inWidth, inRange,
+                                   inLensNoise, inLx0, inLy0, inInvDsx, inInvDsy, inNoiseCell,
+                                   (unsigned int)inNoiseSalt, inNoiseOct, inNoiseEvo);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdReliefV,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_RELIEFV_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdReliefVPixel(inSrc, inSrcPitch, !!in16f, (int)inXY.x, (int)inXY.y, inRadius,
+                                   inWidth, inRange);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdReliefComposite,
+    ((GF_PTR_READ_ONLY(float4))(inH))
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_RELIEFC_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o;
+        if ((inMode >= 5 && inMode <= 9) || inMode >= 12)
+            o = MrdRlScreenPixel(inH, inHPitch, inHW, inHH, inBd, inSrc, inSrcPitch, inSrcW, inSrcH,
+                                 !!in16f, (int)inXY.x, (int)inXY.y, inOffX, inOffY, inMode,
+                                 inLayerX0, inLayerY0, inCell, inCs0, inCs1, inCs2, inCs3, inSn0,
+                                 inSn1, inSn2, inSn3, inScreens, inIr, inIg, inIb, inPr, inPg, inPb,
+                                 inRingX, inRingY, inGx, inGy, inLo0, inLo1, inLo2, inLo3, inHi0,
+                                 inHi1, inHi2, inHi3, inLw, inStrokeLen, inJitter,
+                                 (unsigned int)inSalt, inEdgeGain, inEdgeThr, inEdgeSoft, inLevels,
+                                 inPosterSoft, inEdgeKind, inEdgePow, inHue, inEdgeAdd, inMatteLuma,
+                                 inMatteInvert, inMatteMultiply, inShowMatte, inFogKind, inDepthInvert,
+                                 inFogNear, inFogFar, inFogDensity, inFogAmount, inZkind, inZblades,
+                                 inZshow, inZfocus, inZdof, inZrange, inZmax, inZrot, inZgamma, inSamples,
+                                 inAmtL, inAmtC, inSkinCb, inSkinCr, inSkinRange, inBright, inWarmth,
+                                 inNlights, inL0x, inL0y, inL0z, inL1x, inL1y, inL1z, inC0r, inC0g, inC0b,
+                                 inC1r, inC1g, inC1b, inLfall, inAmbient, inKs, inShin);
+        else
+            o = MrdReliefCompositePixel(inH, inHPitch, inBd, inSrc, inSrcPitch, inSrcW, inSrcH,
+                                        !!in16f, (int)inXY.x, (int)inXY.y, inOffX, inOffY, inMode,
+                                        inGray, inGx, inGy, inLx, inLy, inLz, inHx, inHy, inHz,
+                                        inAmbient, inKs, inShin, inSpecFlat, inSr, inSg, inSb,
+                                        inDisp, inKr, inKg, inKb, inSamples);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+/* The Matte over the relief result (in place): out = src + (res - src) x k,
+** k = the matte's luma x alpha (or alpha); Show Skin Mask: res x k. */
+GF_KERNEL_FUNCTION(MrdBeautyMatte,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inMatte))
+    ((GF_PTR_READ_ONLY(float4))(inRes))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))((int)(inMPitch))((int)(inDstPitch))((int)(in16f))((int)(inSrcW))((int)(inSrcH))
+    ((int)(inMW))((int)(inMH))((int)(inDstW))((int)(inDstH))((int)(inOffX))((int)(inOffY))((int)(inMOffX))
+    ((int)(inMOffY))((int)(inUseAlpha))((int)(inShow)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        int sx = x + inOffX;
+        int sy = y + inOffY;
+        int mx = x + inMOffX;
+        int my = y + inMOffY;
+        float4 S;
+        S.x = 0.0f; S.y = 0.0f; S.z = 0.0f; S.w = 0.0f;
+        if (sx >= 0 && sy >= 0 && sx < inSrcW && sy < inSrcH) S = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+        float4 M;
+        M.x = 0.0f; M.y = 0.0f; M.z = 0.0f; M.w = 0.0f;
+        if (mx >= 0 && my >= 0 && mx < inMW && my < inMH) M = ReadFloat4(inMatte, my * inMPitch + mx, !!in16f);
+        float4 O = ReadFloat4(inRes, y * inDstPitch + x, !!in16f);
+        float k = inUseAlpha != 0 ? M.w : (0.2126f * M.z + 0.7152f * M.y + 0.0722f * M.x) * M.w;
+        k = k < 0.0f ? 0.0f : (k > 1.0f ? 1.0f : k);
+        float4 o;
+        if (inShow != 0)
+        {
+            o.z = O.z * k;
+            o.y = O.y * k;
+            o.x = O.x * k;
+            o.w = O.w;
+        }
+        else
+        {
+            o.z = S.z + (O.z - S.z) * k;
+            o.y = S.y + (O.y - S.y) * k;
+            o.x = S.x + (O.x - S.x) * k;
+            o.w = S.w + (O.w - S.w) * k;
+        }
+        WriteFloat4(o, outDst, y * inDstPitch + x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_BEAUTY_KERNEL */

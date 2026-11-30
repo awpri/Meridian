@@ -1,0 +1,33 @@
+/* T1-07 MRD Rack Defocus — the shared gather kernel (op 7); mirrors mrd::GatherPixel. Values = MrdGatherValues. */
+#ifndef MRD_DEFOCUS_KERNEL
+#define MRD_DEFOCUS_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_gather_device.h"
+
+GF_KERNEL_FUNCTION(MrdGather,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GATHER_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdGatherPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, (int)inXY.x,
+                                  (int)inXY.y, inOffX, inOffY, inLayerX0, inLayerY0, inInvDsx,
+                                  inInvDsy, inEdge, inOp, inI0, inI1, inI2, inI3,
+                                  (unsigned int)inSalt, inP0, inP1, inP2, inP3, inP4, inP5, inP6,
+                                  inP7, inP8, inP9, inP10, inP11, inP12, inP13, inP14, inP15,
+                                  inP16, inP17, inP18, inP19, inP20, inP21, inP22, inP23, inP24,
+                                  inP25, inP26, inP27, inP28, inP29, inP30, inP31);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_DEFOCUS_KERNEL */

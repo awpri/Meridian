@@ -1,0 +1,50 @@
+# T4-17 MRD Solarize — effect manifest
+slug = "solarize"
+display = "MRD Solarize"
+match = "MRD_Solarize"
+category = "Stylize"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Inverts the tones brighter than Threshold, like the darkroom solarization effect. Softness blends gradually into the inversion; From Brightness flips whole colors based on their brightness instead of each channel on its own."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_outlier_frac = 0.002
+depth_outlier_frac = 0.005
+notes = "hard quantization/threshold steps: 1-ulp or 16-bit input rounding differences flip values that sit exactly on a step"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 0.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Per Channel", "From Brightness"]
+default = 1

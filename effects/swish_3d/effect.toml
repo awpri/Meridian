@@ -1,0 +1,190 @@
+# T8-63 MRD Tumble 3D — effect manifest
+slug = "swish_3d"
+display = "MRD Tumble 3D"
+match = "MRD_Tumble3D"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Dissolves to the Transition To layer while both layers make a 3-D move: the outgoing layer pushes back by Z Distance (full-resolution pixels), rotates, swivels, tilts, shifts (percent of the frame), scales and shears, and the incoming layer arrives from the opposite of the same move. Rel Amp From / To scale each layer's share of the motion; Dissolve Width is the part of the transition (around the middle) over which the layers cross-fade. Camera Distance sets the perspective; Motion Blur (percent of the transition covered by the shutter) smears the move. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "card maps: device division/sqrt ulps in the homography and the one-pixel coverage ramp x image gradient; bilinear floor() boundaries flip a few taps"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "z_distance"
+type = "float"
+label = "Z Distance"
+default = 1500.0
+min = -10000.0
+max = 100000.0
+slider_min = -1500.0
+slider_max = 6000.0
+precision = 1
+
+[[params]]
+id = "rotate"
+type = "angle"
+label = "Rotate"
+default = 90.0
+
+[[params]]
+id = "swivel"
+type = "angle"
+label = "Swivel"
+default = 0.0
+
+[[params]]
+id = "tilt"
+type = "angle"
+label = "Tilt"
+default = 0.0
+
+[[params]]
+id = "shift_x"
+type = "float"
+label = "Shift X"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -150.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "shift_y"
+type = "float"
+label = "Shift Y"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -150.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "scale"
+type = "float"
+label = "Scale"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "shear"
+type = "float"
+label = "Shear"
+default = 0.0
+min = -200.0
+max = 200.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "rel_amp_from"
+type = "float"
+label = "Rel Amp From"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "rel_amp_to"
+type = "float"
+label = "Rel Amp To"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "dissolve_width"
+type = "float"
+label = "Dissolve Width"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "camera_distance"
+type = "float"
+label = "Camera Distance"
+default = 2000.0
+min = 100.0
+max = 100000.0
+slider_min = 500.0
+slider_max = 6000.0
+precision = 1
+
+[[params]]
+id = "motion_blur"
+type = "float"
+label = "Motion Blur"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "blur_samples"
+type = "float"
+label = "Blur Samples"
+default = 16.0
+min = 1.0
+max = 32.0
+slider_min = 1.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "easing"
+type = "popup"
+label = "Easing"
+items = ["Linear", "Smooth", "Ease In", "Ease Out", "Whip"]
+default = 2

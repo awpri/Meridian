@@ -1,0 +1,62 @@
+# T0-04 MRD Film Grain — effect manifest (first time-varying effect)
+slug = "film_grain"
+display = "MRD Film Grain"
+match = "MRD_FilmGrain"
+category = "Film"
+archetype = "point"
+gpu = ["metal"]        # cuda/directx join with INF-08
+time_varying = true    # declares I_MIX_GUID_DEPENDENCIES — required for GuidMixInPtr
+
+docs = "Adds photographic grain. Amount sets the strength, Size grows the grain clumps (in full-resolution pixels, so previews match the final render), and Seed offsets the pattern. Animated re-randomizes the grain every frame; Monochrome applies one field to all channels, or disable it for subtle color grain. Alpha is untouched."
+
+[version]
+major = 1
+minor = 0
+bug = 1
+stage = "develop"
+build = 2
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 20.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 1.0
+min = 1.0
+max = 8.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "monochrome"
+type = "checkbox"
+label = "Monochrome"
+default = true
+
+[[params]]
+id = "animated"
+type = "checkbox"
+label = "Animated"
+default = true

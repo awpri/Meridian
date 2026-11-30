@@ -1,0 +1,174 @@
+# T6-12 MRD Dust — effect manifest
+slug = "dust"
+display = "MRD Dust"
+match = "MRD_Dust"
+category = "Film"
+archetype = "neighborhood"
+time_varying = true   # animates with time
+gpu = ["metal"]
+
+docs = "Specks of dust and stray hairs drifting over the picture in pseudo-3D — three depth layers, nearer ones bigger and faster — flickering at their own rates. Tone makes them dark (dust on a print), light (dust on a negative) or both, with optional color variation. Change Every Frame gives classic per-frame film dust instead of drifting specks. Sizes and Drift Speed are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed specks / holes / scratches with one-pixel AA ramps: device sin/cos/sqrt ulps and floor() cell boundaries flip a few edge values"
+
+[[params]]
+id = "density"
+type = "float"
+label = "Density"
+default = 12.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "cell_size"
+type = "float"
+label = "Cell Size"
+default = 80.0
+min = 8.0
+max = 2000.0
+slider_min = 20.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "speck_size"
+type = "float"
+label = "Speck Size"
+default = 3.0
+min = 0.2
+max = 100.0
+slider_min = 0.5
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "hairs"
+type = "float"
+label = "Hairs"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "hair_length"
+type = "float"
+label = "Hair Length"
+default = 30.0
+min = 1.0
+max = 1000.0
+slider_min = 2.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "drift_angle"
+type = "angle"
+label = "Drift Angle"
+default = 100.0
+
+[[params]]
+id = "drift_speed"
+type = "float"
+label = "Drift Speed"
+default = 30.0
+min = -5000.0
+max = 5000.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "flicker"
+type = "float"
+label = "Flicker"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "flicker_rate"
+type = "float"
+label = "Flicker Rate"
+default = 3.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "tone"
+type = "popup"
+label = "Tone"
+items = ["Dark", "Light", "Mixed"]
+default = 1
+
+[[params]]
+id = "dark_color"
+type = "color"
+label = "Dark Color"
+default = [20, 16, 12]
+
+[[params]]
+id = "light_color"
+type = "color"
+label = "Light Color"
+default = [245, 240, 225]
+
+[[params]]
+id = "color_variation"
+type = "float"
+label = "Color Variation"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "opacity"
+type = "float"
+label = "Opacity"
+default = 90.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "change_every_frame"
+type = "checkbox"
+label = "Change Every Frame"
+default = false
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

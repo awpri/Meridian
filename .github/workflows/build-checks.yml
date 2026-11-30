@@ -1,0 +1,58 @@
+name: Build checks
+
+# What builds without Adobe's After Effects SDK, which cannot be redistributed: the
+# effect engine (mrd_core) and its unit tests, and the manifest generator. The plug-ins
+# themselves are built and checked locally with the SDK (CONTRIBUTING.md).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: Engine and unit tests (macOS)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Configure (engine and tests only)
+        run: cmake -S . -B build -DMRD_BUILD_PLUGINS=OFF -DMRD_BUILD_TESTS=ON
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          cmake --build build -j"$(sysctl -n hw.ncpu)" 2>&1 | tee build.log
+          echo "compiler warnings: $(grep -c 'warning:' build.log || true)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Unit tests
+        run: build/tests/mrdtest
+
+  generator:
+    name: Manifests and generator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generator rules
+        run: python3 tests/test_gen_rules.py
+      - name: Validate every effect manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          n=0
+          for m in effects/*/effect.toml; do
+            slug="$(basename "$(dirname "$m")")"
+            python3 tools/gen.py --suite suite.toml --effect "$m" --out "$RUNNER_TEMP/gen/$slug" > /dev/null
+            n=$((n + 1))
+          done
+          echo "validated $n manifests" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Effect catalog is current
+        run: python3 tools/gen_catalog.py --check

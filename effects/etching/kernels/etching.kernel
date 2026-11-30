@@ -1,0 +1,81 @@
+/* T4-07 MRD Etching — the relief engine kernels (mode 8); mirrors mrd::ReliefRender. Values = MrdRelief{H,V,C}Values. */
+#ifndef MRD_ETCHING_KERNEL
+#define MRD_ETCHING_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_gather_device.h"
+#include "mrd_texture_device.h"
+#include "mrd_relief_device.h"
+
+GF_KERNEL_FUNCTION(MrdReliefH,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_RELIEFH_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdReliefHPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, (int)inXY.x + inOffX,
+                                   (int)inXY.y + inOffY, inRadius, inWidth, inRange,
+                                   inLensNoise, inLx0, inLy0, inInvDsx, inInvDsy, inNoiseCell,
+                                   (unsigned int)inNoiseSalt, inNoiseOct, inNoiseEvo);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdReliefV,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_RELIEFV_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdReliefVPixel(inSrc, inSrcPitch, !!in16f, (int)inXY.x, (int)inXY.y, inRadius,
+                                   inWidth, inRange);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdReliefComposite,
+    ((GF_PTR_READ_ONLY(float4))(inH))
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_RELIEFC_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o;
+        if ((inMode >= 5 && inMode <= 9) || inMode >= 12)
+            o = MrdRlScreenPixel(inH, inHPitch, inHW, inHH, inBd, inSrc, inSrcPitch, inSrcW, inSrcH,
+                                 !!in16f, (int)inXY.x, (int)inXY.y, inOffX, inOffY, inMode,
+                                 inLayerX0, inLayerY0, inCell, inCs0, inCs1, inCs2, inCs3, inSn0,
+                                 inSn1, inSn2, inSn3, inScreens, inIr, inIg, inIb, inPr, inPg, inPb,
+                                 inRingX, inRingY, inGx, inGy, inLo0, inLo1, inLo2, inLo3, inHi0,
+                                 inHi1, inHi2, inHi3, inLw, inStrokeLen, inJitter,
+                                 (unsigned int)inSalt, inEdgeGain, inEdgeThr, inEdgeSoft, inLevels,
+                                 inPosterSoft, inEdgeKind, inEdgePow, inHue, inEdgeAdd, inMatteLuma,
+                                 inMatteInvert, inMatteMultiply, inShowMatte, inFogKind, inDepthInvert,
+                                 inFogNear, inFogFar, inFogDensity, inFogAmount, inZkind, inZblades,
+                                 inZshow, inZfocus, inZdof, inZrange, inZmax, inZrot, inZgamma, inSamples,
+                                 inAmtL, inAmtC, inSkinCb, inSkinCr, inSkinRange, inBright, inWarmth,
+                                 inNlights, inL0x, inL0y, inL0z, inL1x, inL1y, inL1z, inC0r, inC0g, inC0b,
+                                 inC1r, inC1g, inC1b, inLfall, inAmbient, inKs, inShin);
+        else
+            o = MrdReliefCompositePixel(inH, inHPitch, inBd, inSrc, inSrcPitch, inSrcW, inSrcH,
+                                        !!in16f, (int)inXY.x, (int)inXY.y, inOffX, inOffY, inMode,
+                                        inGray, inGx, inGy, inLx, inLy, inLz, inHx, inHy, inHz,
+                                        inAmbient, inKs, inShin, inSpecFlat, inSr, inSg, inSb,
+                                        inDisp, inKr, inKg, inKb, inSamples);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_ETCHING_KERNEL */

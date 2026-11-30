@@ -1,0 +1,141 @@
+# T4-27 MRD Shape — effect manifest
+slug = "shape"
+display = "MRD Shape"
+match = "MRD_Shape"
+category = "Generate"
+archetype = "point"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Draws a shape: circles, polygons, stars, flowers and swirled starfish. Points sets the number of lobes (0 = circle); Pointiness how deep the notches between them cut; Roundness fattens the lobes (high) or sharpens them to spikes (low); Swirl twists the shape more with distance from Center. Radius, Softness and Outline Width are in full-resolution pixels; Outline Width 0 fills the shape. Spin Speed rotates it over time. Color, Blend and Opacity composite it over the layer (Normal fills transparent areas)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "anti-aliased edges: device sqrt/atan2/cos/pow ulps x steep smoothstep ramps"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 200.0
+min = 1.0
+max = 8000.0
+slider_min = 5.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "points"
+type = "float"
+label = "Points"
+default = 5.0
+min = 0.0
+max = 64.0
+slider_min = 0.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "pointiness"
+type = "float"
+label = "Pointiness"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "roundness"
+type = "float"
+label = "Roundness"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "swirl"
+type = "angle"
+label = "Swirl"
+default = 0.0
+
+[[params]]
+id = "rotation"
+type = "angle"
+label = "Rotation"
+default = 0.0
+
+[[params]]
+id = "spin_speed"
+type = "float"
+label = "Spin Speed"
+default = 0.0
+min = -3600.0
+max = 3600.0
+slider_min = -360.0
+slider_max = 360.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 1.5
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 2
+
+[[params]]
+id = "outline_width"
+type = "float"
+label = "Outline Width"
+default = 0.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 2
+
+[[params]]
+id = "color"
+type = "color"
+label = "Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Normal", "Multiply", "Screen", "Add", "Overlay"]
+default = 1
+
+[[params]]
+id = "opacity"
+type = "float"
+label = "Opacity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

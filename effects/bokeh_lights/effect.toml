@@ -1,0 +1,195 @@
+# T2-23 MRD Bokeh Lights — effect manifest
+slug = "bokeh_lights"
+display = "MRD Bokeh Lights"
+match = "MRD_BokehLights"
+category = "Light"
+archetype = "neighborhood"
+time_varying = true   # animates with time
+gpu = ["metal"]
+
+docs = "Scatters defocused bokeh lights over the layer: a jittered grid of Cell Size (full-resolution pixels) holds a bokeh with probability Density. Each disc (or iris polygon with Iris Blades 3-12) has Size radius varied by Size Variation, a soft edge and a brighter rim, and a color mixed between Color A and Color B. Twinkle and Drift animate the field; Seed picks another layout."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/cos/sin/pow ulps x steep falloffs"
+
+[[params]]
+id = "density"
+type = "float"
+label = "Density"
+default = 45.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "cell_size"
+type = "float"
+label = "Cell Size"
+default = 120.0
+min = 4.0
+max = 4000.0
+slider_min = 10.0
+slider_max = 600.0
+precision = 1
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 40.0
+min = 0.5
+max = 4000.0
+slider_min = 2.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "size_variation"
+type = "float"
+label = "Size Variation"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "iris_blades"
+type = "float"
+label = "Iris Blades"
+default = 0.0
+min = 0.0
+max = 12.0
+slider_min = 0.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "iris_rotation"
+type = "angle"
+label = "Iris Rotation"
+default = 0.0
+
+[[params]]
+id = "edge_softness"
+type = "float"
+label = "Edge Softness"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "rim"
+type = "float"
+label = "Rim"
+default = 40.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "color_a"
+type = "color"
+label = "Color A"
+default = [255, 190, 120]
+
+[[params]]
+id = "color_b"
+type = "color"
+label = "Color B"
+default = [140, 185, 255]
+
+[[params]]
+id = "color_jitter"
+type = "float"
+label = "Color Jitter"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 60.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "twinkle"
+type = "float"
+label = "Twinkle"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "twinkle_speed"
+type = "float"
+label = "Twinkle Speed"
+default = 1.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "drift_angle"
+type = "angle"
+label = "Drift Angle"
+default = 0.0
+
+[[params]]
+id = "drift_speed"
+type = "float"
+label = "Drift Speed"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

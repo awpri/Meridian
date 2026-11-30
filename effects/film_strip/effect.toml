@@ -1,0 +1,157 @@
+# T6-05 MRD Film Strip — effect manifest
+slug = "film_strip"
+display = "MRD Film Strip"
+match = "MRD_FilmStrip"
+category = "Film"
+archetype = "neighborhood"
+time_varying = true   # animates with time
+gpu = ["metal"]
+
+docs = "Puts the picture on a strip of film: sprocket holes run down margins on both sides, the film can slip by Roll frames (animate it, or give Roll Speed) with frame lines between the frames, and Gate Weave jitters the picture every frame like a loose projector gate. Hole sizes are in full-resolution pixels; holes can be transparent or a color."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed specks / holes / scratches with one-pixel AA ramps: device sin/cos/sqrt ulps and floor() cell boundaries flip a few edge values"
+
+[[params]]
+id = "margin"
+type = "float"
+label = "Margin"
+default = 8.0
+min = 0.0
+max = 40.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "hole_width"
+type = "float"
+label = "Hole Width"
+default = 40.0
+min = 1.0
+max = 1000.0
+slider_min = 2.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "hole_height"
+type = "float"
+label = "Hole Height"
+default = 30.0
+min = 1.0
+max = 1000.0
+slider_min = 2.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "holes_per_frame"
+type = "float"
+label = "Holes Per Frame"
+default = 4.0
+min = 1.0
+max = 40.0
+slider_min = 1.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "corner_radius"
+type = "float"
+label = "Corner Radius"
+default = 25.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "roll"
+type = "float"
+label = "Roll"
+default = 0.0
+min = -100000.0
+max = 100000.0
+slider_min = -2.0
+slider_max = 2.0
+precision = 3
+
+[[params]]
+id = "roll_speed"
+type = "float"
+label = "Roll Speed"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -5.0
+slider_max = 5.0
+precision = 3
+
+[[params]]
+id = "frame_line"
+type = "checkbox"
+label = "Frame Line"
+default = true
+
+[[params]]
+id = "frame_line_height"
+type = "float"
+label = "Frame Line Height"
+default = 40.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "gate_weave"
+type = "float"
+label = "Gate Weave"
+default = 0.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "film_base"
+type = "color"
+label = "Film Base"
+default = [18, 14, 10]
+
+[[params]]
+id = "holes"
+type = "popup"
+label = "Holes"
+items = ["Transparent", "Color"]
+default = 2
+
+[[params]]
+id = "hole_color"
+type = "color"
+label = "Hole Color"
+default = [250, 245, 235]
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

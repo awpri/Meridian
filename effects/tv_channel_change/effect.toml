@@ -1,0 +1,138 @@
+# T8-74 MRD Channel Surf — effect manifest
+slug = "tv_channel_change"
+display = "MRD Channel Surf"
+match = "MRD_ChannelSurf"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # snow, rolling and bars animate with time
+
+docs = "Switches to the Transition To layer like changing the channel on an old television: as Progress runs from 0 to 100%, the outgoing picture loses its reception — it rolls, wobbles, splits into red and blue, loses color and drowns in snow, bars and scanlines — and fades to black at the halfway point; then the new channel appears through the same bad reception, which clears until only the clean incoming layer is left. Roll is how far the picture rolls at the worst point (percent of the frame height) and Roll Speed keeps it rolling (full-resolution pixels per second); the other controls set each artifact's strength at the worst point. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed snow is bit-identical; device sin ulps move the wobble's bilinear taps"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "roll"
+type = "float"
+label = "Roll"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "roll_speed"
+type = "float"
+label = "Roll Speed"
+default = 300.0
+min = -10000.0
+max = 10000.0
+slider_min = -2000.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "sync_wobble"
+type = "float"
+label = "Sync Wobble"
+default = 12.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "rgb_split"
+type = "float"
+label = "RGB Split"
+default = 6.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 40.0
+precision = 1
+
+[[params]]
+id = "bars"
+type = "float"
+label = "Bars"
+default = 50.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "snow"
+type = "float"
+label = "Snow"
+default = 80.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "scanlines"
+type = "float"
+label = "Scanlines"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color_loss"
+type = "float"
+label = "Color Loss"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

@@ -1,0 +1,144 @@
+# T4-25 MRD Stone Tiles — effect manifest
+slug = "stone_tiles"
+display = "MRD Stone Tiles"
+match = "MRD_StoneTiles"
+category = "Stylize"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Rebuilds the layer as a mosaic of irregular stone tiles: each tile (about Tile Size across, its shape varied by Vary Shape) takes the image color at its center, varied by Color Variation and a rough surface Texture, with a Bevel lit from Light Angle, set in Grout of Grout Width and Grout Color. Mix blends over the original. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_outlier_frac = 0.002
+notes = "Voronoi nearest-center ties and grout AA ramps (device division/sqrt/cos ulps); 8/16-bit rounding can flip the sampled center color on an image edge (<=0.2%)"
+
+[[params]]
+id = "tile_size"
+type = "float"
+label = "Tile Size"
+default = 24.0
+min = 3.0
+max = 2000.0
+slider_min = 6.0
+slider_max = 120.0
+precision = 1
+
+[[params]]
+id = "vary_shape"
+type = "float"
+label = "Vary Shape"
+default = 80.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "grout_width"
+type = "float"
+label = "Grout Width"
+default = 3.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 1
+
+[[params]]
+id = "grout_color"
+type = "color"
+label = "Grout Color"
+default = [62, 58, 52]
+
+[[params]]
+id = "bevel"
+type = "float"
+label = "Bevel"
+default = 60.0
+min = 0.0
+max = 300.0
+slider_min = 0.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "bevel_width"
+type = "float"
+label = "Bevel Width"
+default = 5.0
+min = 0.1
+max = 200.0
+slider_min = 0.5
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "light_angle"
+type = "angle"
+label = "Light Angle"
+default = 135.0
+
+[[params]]
+id = "color_variation"
+type = "float"
+label = "Color Variation"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "texture"
+type = "float"
+label = "Texture"
+default = 30.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "texture_scale"
+type = "float"
+label = "Texture Scale"
+default = 25.0
+min = 1.0
+max = 200.0
+slider_min = 5.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "mix"
+type = "float"
+label = "Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

@@ -1,0 +1,35 @@
+# T0-13 MRD Dissolve — effect manifest (first two-input effect)
+slug = "dissolve"
+display = "MRD Dissolve"
+match = "MRD_Dissolve"
+category = "Transitions"
+archetype = "two_input"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Crossfades from this layer to the Transition To layer as Progress moves from 0 to 100%. With no layer connected, the image dissolves to transparent. The template for the whole dissolve family."
+
+[version]
+major = 1
+minor = 0
+bug = 1
+stage = "develop"
+build = 2
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

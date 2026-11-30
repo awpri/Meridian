@@ -1,0 +1,62 @@
+/* T3-14 MRD Puddle — windowed concentric radial waves; mirrors mrd::MapPuddle. Values = MrdPuddleWarpValues. */
+#ifndef MRD_WARP_PUDDLE_KERNEL
+#define MRD_WARP_PUDDLE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::PuddleSmooth. */
+GF_DEVICE_FUNCTION float MrdPuddleSmooth(float e0, float e1, float x)
+{
+    if (e1 <= e0) return x < e0 ? 0.0f : 1.0f;
+    float t = (x - e0) / (e1 - e0);
+    t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+/* Mirrors mrd::MapPuddle. */
+GF_DEVICE_FUNCTION float2 MrdMapPuddle(float lx, float ly, float cx, float cy, float invDsx,
+                                       float invDsy, float dsx, float dsy, float amp, float k,
+                                       float phase, float rIn, float softIn, float rOut,
+                                       float softOut)
+{
+    float dx = (lx - cx) * invDsx;
+    float dy = (ly - cy) * invDsy;
+    float r = sqrt(dx * dx + dy * dy);
+    float w = MrdPuddleSmooth(rIn, rIn + softIn, r) *
+              (1.0f - MrdPuddleSmooth(rOut - softOut, rOut, r));
+    float ox = 0.0f;
+    float oy = 0.0f;
+    if (r > 1e-4f && w > 0.0f)
+    {
+        float d = amp * sin(r * k - phase) * w / r;
+        ox = dx * d * dsx;
+        oy = dy * d * dsy;
+    }
+    float2 s;
+    s.x = lx + ox;
+    s.y = ly + oy;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdPuddleWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((float)(inCx))((float)(inCy))((float)(inInvDsx))((float)(inInvDsy))((float)(inDsx))
+    ((float)(inDsy))((float)(inAmp))((float)(inK))((float)(inPhase))((float)(inRIn))
+    ((float)(inSoftIn))((float)(inROut))((float)(inSoftOut)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapPuddle(mrdLx_, mrdLy_, inCx, inCy, inInvDsx, inInvDsy, inDsx, inDsy,
+                                    inAmp, inK, inPhase, inRIn, inSoftIn, inROut, inSoftOut));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_PUDDLE_KERNEL */

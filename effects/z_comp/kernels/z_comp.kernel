@@ -1,0 +1,61 @@
+/* T5-11 MRD Z Comp — depth compositing kernels (matte, composite); mirror mrd::ZCompRender. Values = MrdZCompValues.
+** Depth Source = Estimated also runs the depth estimation engine's kernels (core/kernels/mrd_depth_kernels.h; MrdDepthValues /
+** MrdFlowValues) to build the two depth planes (Depth A / Depth B) the matte kernel reads. */
+#ifndef MRD_Z_COMP_KERNEL
+#define MRD_Z_COMP_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_zcomp_device.h"
+#include "mrd_flow_device.h"
+#include "mrd_depth_device.h"
+#include "mrd_depth_kernels.h"
+
+GF_KERNEL_FUNCTION(MrdZMask,
+    ((GF_PTR_READ_ONLY(float4))(inDa))
+    ((GF_PTR_READ_ONLY(float4))(inDb))
+    ((GF_PTR(float4))(outM)),
+    MRD_ZCOMP_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float da = MrdZDepth(MrdZTap(inDa, inDaPitch, inDaW, inDaH, inHasDa, !!in16f, x + inOffDaX, y + inOffDaY),
+                             inHasDa, inInvert);
+        float db = MrdZDepth(MrdZTap(inDb, inDbPitch, inDbW, inDbH, inHasDb, !!in16f, x + inOffDbX, y + inOffDbY),
+                             inHasDb, inInvert);
+        float4 o;
+        o.x = MrdZFront(da, db, inOffset, inSoft);
+        o.y = db - (da + inOffset);
+        o.z = 0.0f;
+        o.w = 0.0f;
+        WriteFloat4(o, outM, y * inMPitch + x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdZComp,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR_READ_ONLY(float4))(inM))
+    ((GF_PTR(float4))(outDst)),
+    MRD_ZCOMP_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float4 pa = MrdZTap(inA, inAPitch, inAW, inAH, 1, !!in16f, x + inOffX, y + inOffY);
+        float4 pb = MrdZTap(inB, inBPitch, inBW, inBH, inHasB, !!in16f, x + inOffBX, y + inOffBY);
+        float4 mm = ReadFloat4(inM, y * inMPitch + x, !!in16f);
+        float4 o = MrdZCompPixel(pa, pb, mm.x, mm.y, inShow);
+        WriteFloat4(o, outDst, y * inDstPitch + x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_Z_COMP_KERNEL */

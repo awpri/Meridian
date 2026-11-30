@@ -1,0 +1,40 @@
+/* T3-10 MRD Fisheye — radial power law inside Radius; mirrors mrd::MapFisheye. Values = MrdFisheyeWarpValues. */
+#ifndef MRD_WARP_FISHEYE_KERNEL
+#define MRD_WARP_FISHEYE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapFisheye. */
+GF_DEVICE_FUNCTION float2 MrdMapFisheye(float lx, float ly, float cx, float cy, float invRadius,
+                                        float expo)
+{
+    float dx = lx - cx;
+    float dy = ly - cy;
+    float rn = sqrt(dx * dx + dy * dy) * invRadius;
+    float s = 1.0f;
+    if (rn > 1e-6f && rn < 1.0f) s = pow(rn, expo - 1.0f);
+    float2 o;
+    o.x = cx + dx * s;
+    o.y = cy + dy * s;
+    return o;
+}
+
+GF_KERNEL_FUNCTION(MrdFisheyeWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((float)(inCx))((float)(inCy))((float)(inInvRadius))((float)(inExpo)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapFisheye(mrdLx_, mrdLy_, inCx, inCy, inInvRadius, inExpo));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_FISHEYE_KERNEL */

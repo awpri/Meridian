@@ -1,0 +1,100 @@
+# T2-06 MRD Rainbow Glow — effect manifest
+slug = "glow_rainbow"
+display = "MRD Rainbow Glow"
+match = "MRD_GlowRainbow"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]
+time_varying = true   # phase / spread / jitter speeds animate with time
+
+docs = "Rainbow-colored glows spreading from every edge where the brightness crosses Threshold into the darker side; the hue changes with distance from the edge. Width sets the reach (full-resolution pixels), Color Cycles how many rainbows fit in it, Phase rotates the colors and Phase Speed animates them."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "cosine palette / pow line shaping of the blurred field amplify device ulps"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 5.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 25.0
+precision = 1
+
+[[params]]
+id = "width"
+type = "float"
+label = "Width"
+default = 60.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "color_cycles"
+type = "float"
+label = "Color Cycles"
+default = 1.0
+min = 0.0
+max = 20.0
+slider_min = 0.0
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "phase"
+type = "angle"
+label = "Phase"
+default = 0.0
+
+[[params]]
+id = "phase_speed"
+type = "float"
+label = "Phase Speed"
+default = 0.0
+min = -3600.0
+max = 3600.0
+slider_min = -360.0
+slider_max = 360.0
+precision = 1
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

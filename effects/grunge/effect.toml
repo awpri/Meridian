@@ -1,0 +1,181 @@
+# T6-13 MRD Grunge — effect manifest
+slug = "grunge"
+display = "MRD Grunge"
+match = "MRD_Grunge"
+category = "Film"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Dirties the picture with up to four kinds of grunge: blotchy Stains (tinted by Stain Color), low-frequency Grime that darkens, small Flecks of dirt and hair, and vertical Scratches. Each has its own amount and size (full-resolution pixels); Detail sets the noise octaves and Seed picks another pattern."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed specks / holes / scratches with one-pixel AA ramps: device sin/cos/sqrt ulps and floor() cell boundaries flip a few edge values"
+
+[[params]]
+id = "stains"
+type = "float"
+label = "Stains"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "stain_size"
+type = "float"
+label = "Stain Size"
+default = 300.0
+min = 4.0
+max = 10000.0
+slider_min = 20.0
+slider_max = 1500.0
+precision = 1
+
+[[params]]
+id = "stain_coverage"
+type = "float"
+label = "Stain Coverage"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "stain_softness"
+type = "float"
+label = "Stain Softness"
+default = 15.0
+min = 0.1
+max = 100.0
+slider_min = 1.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "stain_color"
+type = "color"
+label = "Stain Color"
+default = [150, 110, 70]
+
+[[params]]
+id = "grime"
+type = "float"
+label = "Grime"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "grime_size"
+type = "float"
+label = "Grime Size"
+default = 600.0
+min = 4.0
+max = 10000.0
+slider_min = 20.0
+slider_max = 3000.0
+precision = 1
+
+[[params]]
+id = "flecks"
+type = "float"
+label = "Flecks"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "fleck_density"
+type = "float"
+label = "Fleck Density"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "fleck_size"
+type = "float"
+label = "Fleck Size"
+default = 2.0
+min = 0.2
+max = 50.0
+slider_min = 0.5
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "scratches"
+type = "float"
+label = "Scratches"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "scratch_density"
+type = "float"
+label = "Scratch Density"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "scratch_width"
+type = "float"
+label = "Scratch Width"
+default = 1.5
+min = 0.2
+max = 50.0
+slider_min = 0.5
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 4.0
+min = 1.0
+max = 6.0
+slider_min = 1.0
+slider_max = 6.0
+precision = 0
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

@@ -1,0 +1,34 @@
+# T5-02 MRD Invert — effect manifest
+slug = "color_invert"
+display = "MRD Invert"
+match = "MRD_Invert"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Inverts the image. Channels chooses what flips: all color, a single channel, alpha, only the brightness (keeping hues), or only the colors (opposite hues, same brightness). Amount blends between the original and the inverted result."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "channels"
+type = "popup"
+label = "Channels"
+items = ["RGB", "Red", "Green", "Blue", "Alpha", "Brightness", "Color", "RGB + Alpha"]
+default = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

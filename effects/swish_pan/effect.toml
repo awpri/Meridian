@@ -1,0 +1,84 @@
+# T8-64 MRD Swish Pan — effect manifest
+slug = "swish_pan"
+display = "MRD Swish Pan"
+match = "MRD_SwishPan"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Transitions to the Transition To layer like a fast camera pan: the outgoing layer slides off the frame in Direction while the incoming layer slides on behind it (Gap, percent of the frame, separates them), smeared by Motion Blur (percent of the transition covered by the shutter). Whip easing puts most of the move in the middle of the transition. Works best on short transitions. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "card maps: device division/sqrt ulps in the homography and the one-pixel coverage ramp x image gradient; bilinear floor() boundaries flip a few taps"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 90.0
+
+[[params]]
+id = "gap"
+type = "float"
+label = "Gap"
+default = 0.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "motion_blur"
+type = "float"
+label = "Motion Blur"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "blur_samples"
+type = "float"
+label = "Blur Samples"
+default = 16.0
+min = 1.0
+max = 32.0
+slider_min = 1.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "easing"
+type = "popup"
+label = "Easing"
+items = ["Linear", "Smooth", "Ease In", "Ease Out", "Whip"]
+default = 5

@@ -1,0 +1,196 @@
+# T4-04 MRD Chalk — effect manifest
+slug = "chalk"
+display = "MRD Chalk"
+match = "MRD_Chalk"
+category = "Stylize"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "A chalk or pastel drawing: narrow strokes of the image's colors on Paper Color, broken up by the paper's tooth (Paper Grain) — lighter Pressure lets more paper show, especially at the stroke edges. Strokes sit on a jittered grid (Brush Size) and run along the image's edges (Follow Edges), at a fixed Angle or at random, turned by up to Angle Variation; Detail adds a finer layer of half-size strokes where the image is busy. Bristles streak each stroke (Bristle Density stripes), Color Variation varies their tone, Mix blends over the original. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 128
+depth_outlier_frac = 0.005
+notes = "stroke direction from device atan2/cos/sin and bilinear luma taps: a pixel on a stroke edge or where two strokes swap z-order can flip (<=0.5%); 8/16-bit input rounding tilts stroke directions (a few 16-bit LSBs along stroke edges) and can flip a posterize step or a stroke edge (<=0.5% of values)"
+
+[[params]]
+id = "brush_size"
+type = "float"
+label = "Brush Size"
+default = 14.0
+min = 2.0
+max = 1000.0
+slider_min = 4.0
+slider_max = 120.0
+precision = 1
+
+[[params]]
+id = "stroke_length"
+type = "float"
+label = "Stroke Length"
+default = 30.0
+min = 1.0
+max = 2000.0
+slider_min = 2.0
+slider_max = 240.0
+precision = 1
+
+[[params]]
+id = "stroke_width"
+type = "float"
+label = "Stroke Width"
+default = 6.0
+min = 1.0
+max = 1000.0
+slider_min = 1.0
+slider_max = 120.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "popup"
+label = "Direction"
+items = ["Follow Edges", "Fixed Angle", "Random"]
+default = 1
+
+[[params]]
+id = "angle"
+type = "angle"
+label = "Angle"
+default = 45.0
+
+[[params]]
+id = "angle_variation"
+type = "float"
+label = "Angle Variation"
+default = 20.0
+min = 0.0
+max = 360.0
+slider_min = 0.0
+slider_max = 180.0
+precision = 1
+
+[[params]]
+id = "jitter"
+type = "float"
+label = "Jitter"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "bristles"
+type = "float"
+label = "Bristles"
+default = 60.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "bristle_density"
+type = "float"
+label = "Bristle Density"
+default = 3.0
+min = 0.5
+max = 20.0
+slider_min = 0.5
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "color_variation"
+type = "float"
+label = "Color Variation"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "paper_color"
+type = "color"
+label = "Paper Color"
+default = [236, 229, 212]
+
+[[params]]
+id = "paper_show"
+type = "float"
+label = "Paper Show"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "paper_grain"
+type = "float"
+label = "Paper Grain"
+default = 90.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "pressure"
+type = "float"
+label = "Pressure"
+default = 55.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "mix"
+type = "float"
+label = "Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

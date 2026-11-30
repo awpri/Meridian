@@ -1,0 +1,81 @@
+/* T0-02 MRD Sharpen — single-source GPU kernels. Reuses the shared separable
+** blur pass (core/kernels/mrd_blur_pass.h) for the mask, plus a combine stage.
+**
+** MrdSharpenCombine's value order is pinned by MrdSharpenCombineValues in
+** core/kernels/mrd_kernel_values.h. Math mirrors mrd::SharpenRender
+** (core/src/sharpen.cpp): out.rgb = orig.rgb + k*(orig.rgb - blur.rgb),
+** alpha untouched.
+*/
+#ifndef MRD_SHARPEN_KERNEL
+#define MRD_SHARPEN_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+#include "mrd_blur_pass.h"
+
+GF_KERNEL_FUNCTION(MrdSharpenCombine,
+    ((GF_PTR_READ_ONLY(float4))(inOrig))
+    ((GF_PTR_READ_ONLY(float4))(inBlur))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inOrigPitch))
+    ((int)(inBlurPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inOffX))
+    ((int)(inOffY))
+    ((float)(inAmount)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        /* Output is clipped to the input, so orig taps are always in bounds. */
+        int ox = (int)inXY.x + inOffX;
+        int oy = (int)inXY.y + inOffY;
+        float4 s = ReadFloat4(inOrig, oy * inOrigPitch + ox, !!in16f);
+        float4 b = ReadFloat4(inBlur, (int)inXY.y * inBlurPitch + (int)inXY.x, !!in16f);
+        s.x = s.x + inAmount * (s.x - b.x);
+        s.y = s.y + inAmount * (s.y - b.y);
+        s.z = s.z + inAmount * (s.z - b.z);
+        /* s.w (alpha) untouched */
+        WriteFloat4(s, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launchers — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdBlurPass_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int srcW, int srcH, int dstW, int dstH,
+    int offX, int offY, int horiz, int radius, int filter, int edge, float width,
+    int covOff, int covExtent)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdBlurPass<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, srcW, srcH, dstW, dstH,
+        offX, offY, horiz, radius, filter, edge, width, covOff, covExtent);
+    cudaDeviceSynchronize();
+}
+
+void MrdSharpenCombine_CUDA(
+    float const* orig, float const* blur, float* dst,
+    int origPitch, int blurPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int offX, int offY, float amount)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdSharpenCombine<<<gridDim, blockDim, 0>>>((float4 const*)orig, (float4 const*)blur,
+        (float4*)dst, origPitch, blurPitch, dstPitch, in16f, dstW, dstH, offX, offY, amount);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_SHARPEN_KERNEL */

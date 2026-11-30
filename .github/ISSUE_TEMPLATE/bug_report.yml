@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a reproducible problem with a Meridian effect or the build.
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Name the effect (for example MRD Star Wipe) and describe what you expected and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Settings, layer size and bit depth, and whether the GPU was on. A small project or a still frame helps.
+      placeholder: |
+        1. New 1920x1080 comp, 32 bpc, GPU on
+        2. Apply MRD … to a solid
+        3. Set …
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: After Effects version, macOS version, Mac model, and the Meridian commit you built.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant output or screenshots
+      description: Before/after frames, build output or crash logs. Remove personal paths and client footage. Do not post details of an exploitable security vulnerability here (see SECURITY.md).

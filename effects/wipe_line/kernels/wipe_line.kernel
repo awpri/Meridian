@@ -1,0 +1,80 @@
+/* T8-12 MRD Line Wipe — single-source GPU kernel (transition engine,
+** directional field). Mirrors mrd::LineWipeRender + TransitionMatte + Mix
+** (core transition module) — keep in sync. Value order pinned by
+** MrdLineWipeValues in core/kernels/mrd_kernel_values.h.
+*/
+#ifndef MRD_WIPE_LINE_KERNEL
+#define MRD_WIPE_LINE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_transition_support.h"
+
+GF_KERNEL_FUNCTION(MrdLineWipe,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inAPitch))
+    ((int)(inBPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inAW))
+    ((int)(inAH))
+    ((int)(inBW))
+    ((int)(inBH))
+    ((int)(inOffAX))
+    ((int)(inOffAY))
+    ((int)(inOffBX))
+    ((int)(inOffBY))
+    ((int)(inHasB))
+    ((float)(inLayerX0))
+    ((float)(inLayerY0))
+    ((float)(inDirX))
+    ((float)(inDirY))
+    ((float)(inProjMin))
+    ((float)(inInvProjRange))
+    ((float)(inProgress))
+    ((float)(inSoftness))
+    ((int)(inInvert))
+    MRD_WIPE_EDGE_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        /* Directional field, normalized over the frame's corner projections. */
+        float px = inLayerX0 + (float)inXY.x + 0.5f;
+        float py = inLayerY0 + (float)inXY.y + 0.5f;
+        float field = ((px * inDirX + py * inDirY) - inProjMin) * inInvProjRange;
+        /* raw: MRD_WIPE_APPLY clamps it for the matte */
+        /* The shared tail (core/kernels/mrd_transition_support.h): matte, direction, premultiplied mix, edge. */
+        MRD_WIPE_APPLY(field);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launcher — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdLineWipe_CUDA(
+    float const* a, float const* b, float* dst,
+    int aPitch, int bPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int aW, int aH, int bW, int bH,
+    int offAX, int offAY, int offBX, int offBY, int hasB,
+    float layerX0, float layerY0, float dirX, float dirY,
+    float projMin, float invProjRange, float progress, float softness, int invert, MRD_WIPE_EDGE_CUDA_PARAMS)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdLineWipe<<<gridDim, blockDim, 0>>>((float4 const*)a, (float4 const*)b, (float4*)dst,
+        aPitch, bPitch, dstPitch, in16f, dstW, dstH, aW, aH, bW, bH,
+        offAX, offAY, offBX, offBY, hasB,
+        layerX0, layerY0, dirX, dirY, projMin, invProjRange, progress, softness, invert, MRD_WIPE_EDGE_CUDA_ARGS);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_WIPE_LINE_KERNEL */

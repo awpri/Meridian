@@ -1,0 +1,328 @@
+/* T7-02 MRD Retime — the time-engine kernels (the Step reads the motion vector from the flow world when lensOn is 2; MrdTFrameD) + the motion-field kernels (MrdFlow*); mirror mrd::TimeRender / mrd::FlowEstimate. Values = MrdTimeValues / MrdFlowValues. */
+#ifndef MRD_RETIME_KERNEL
+#define MRD_RETIME_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+#include "mrd_time_device.h"
+#include "mrd_flow_device.h"
+
+GF_KERNEL_FUNCTION(MrdTimeInit,
+    ((GF_PTR_READ_ONLY(float4))(inCur))
+    ((GF_PTR_READ_ONLY(float4))(inAux))
+    ((GF_PTR(float4))(outAcc)),
+    MRD_TIME_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        int cx = x + inOffX;
+        int cy = y + inOffY;
+        float4 C;
+        C.x = 0.0f; C.y = 0.0f; C.z = 0.0f; C.w = 0.0f;
+        if (cx >= 0 && cy >= 0 && cx < inCurW && cy < inCurH) C = ReadFloat4(inCur, cy * inCurPitch + cx, !!in16f);
+        float ly = inLayerY0 + (float)y + 0.5f;
+        float4 acc;
+        acc.x = 0.0f; acc.y = 0.0f; acc.z = 0.0f; acc.w = 0.0f;
+        if (inOp == 6)
+        {
+            acc = C;
+        }
+        else if (inOp != 5)
+        {
+            float s = inSelMode != 0 ? MrdTSelect(inAux, inAuxPitch, inAuxW, inAuxH, inHasAux, !!in16f, x, y, inAOffX,
+                                                  inAOffY, inSelMode, inSelScale, inSelBias, ly, inLh) : 0.0f;
+            acc = MrdTPremul(C, 1.0f, 1.0f, 1.0f, 1.0f, inCurWt * (inSelMode != 0 ? MrdTHat(s, 0.0f) : 1.0f));
+        }
+        WriteFloat4(acc, outAcc, y * inAccPitch + x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdTimeStep,
+    ((GF_PTR_READ_ONLY(float4))(inFrame))
+    ((GF_PTR_READ_ONLY(float4))(inAcc))
+    ((GF_PTR_READ_ONLY(float4))(inAux))
+    ((GF_PTR(float4))(outAcc)),
+    MRD_TIME_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float lx = inLayerX0 + (float)x + 0.5f;
+        float ly = inLayerY0 + (float)y + 0.5f;
+        float4 acc = ReadFloat4(inAcc, y * inAccPitch + x, !!in16f);
+        float gx = 0.0f;
+        float gy = 0.0f;
+        if (inLensOn == 1)
+        {
+            int mx = x + inAOffX;
+            int my = y + inAOffY;
+            gx = 0.5f * (MrdTMapLuma(inAux, inAuxPitch, inAuxW, inAuxH, inHasAux, !!in16f, mx + 1, my) -
+                         MrdTMapLuma(inAux, inAuxPitch, inAuxW, inAuxH, inHasAux, !!in16f, mx - 1, my));
+            gy = 0.5f * (MrdTMapLuma(inAux, inAuxPitch, inAuxW, inAuxH, inHasAux, !!in16f, mx, my + 1) -
+                         MrdTMapLuma(inAux, inAuxPitch, inAuxW, inAuxH, inHasAux, !!in16f, mx, my - 1));
+        }
+        else if (inLensOn == 2 && x < inAuxW && y < inAuxH)
+        {
+            float4 fv = ReadFloat4(inAux, y * inAuxPitch + x, !!in16f);
+            gx = fv.z;
+            gy = fv.y;
+        }
+        float4 F = MrdTFrameD(inFrame, inFrmPitch, inFrmW, inFrmH, inHasFrame, !!in16f, inAffine, inM0, inM1, inM2,
+                              inM3, inM4, inM5, inWorldX0, inWorldY0, inFOffX, inFOffY, lx, ly, x, y, inLens, gx, gy,
+                              inBub, inBubN, inBubCx, inBubCy, inBubR);
+        float hk = 1.0f;
+        if (inSelMode != 0)
+        {
+            float s = MrdTSelect(inAux, inAuxPitch, inAuxW, inAuxH, inHasAux, !!in16f, x, y, inAOffX, inAOffY,
+                                 inSelMode, inSelScale, inSelBias, ly, inLh);
+            hk = MrdTHat(s, inSel);
+        }
+        if (inOp == 6)
+        {
+            float fr = F.z - inTintR;
+            float fg = F.y - inTintG;
+            float fb = F.x - inTintB;
+            float ar = acc.z - inTintR;
+            float ag = acc.y - inTintG;
+            float ab = acc.x - inTintB;
+            float df = F.w > 0.0f ? fr * fr + fg * fg + fb * fb : 1e30f;
+            float da = acc.w > 0.0f ? ar * ar + ag * ag + ab * ab : 1e30f;
+            if (df < da) acc = F;
+        }
+        else if (inOp == 5)
+        {
+            int ax = x + inAOffX;
+            int ay = y + inAOffY;
+            float4 C;
+            C.x = 0.0f; C.y = 0.0f; C.z = 0.0f; C.w = 0.0f;
+            if (ax >= 0 && ay >= 0 && ax < inAuxW && ay < inAuxH) C = ReadFloat4(inAux, ay * inAuxPitch + ax, !!in16f);
+            float d = MrdTLuma(F) - MrdTLuma(C);
+            float v = (d < 0.0f ? -d : d) * inW0 * hk;
+            acc.z = acc.z > v ? acc.z : v;
+        }
+        else
+        {
+            float hb = hk;
+            if (inOp == 7)
+            {
+                int bx = x + inAOffX;
+                int by = y + inAOffY;
+                float4 Cb;
+                Cb.x = 0.0f; Cb.y = 0.0f; Cb.z = 0.0f; Cb.w = 0.0f;
+                if (bx >= 0 && by >= 0 && bx < inAuxW && by < inAuxH) Cb = ReadFloat4(inAux, by * inAuxPitch + bx, !!in16f);
+                float sg = inThr > 1e-4f ? inThr : 1e-4f;
+                float q = (MrdTLuma(F) - MrdTLuma(Cb)) / sg;
+                hb = hk * exp(-q * q);
+            }
+            float4 p = MrdTPremul(F, inW0, inW1, inW2, inW3, hb);
+            if (inOp == 2)
+            {
+                acc.z = acc.z + p.z - acc.z * p.z;
+                acc.y = acc.y + p.y - acc.y * p.y;
+                acc.x = acc.x + p.x - acc.x * p.x;
+                acc.w = acc.w + p.w - acc.w * p.w;
+            }
+            else if (inOp == 3)
+            {
+                acc.z = acc.z > p.z ? acc.z : p.z;
+                acc.y = acc.y > p.y ? acc.y : p.y;
+                acc.x = acc.x > p.x ? acc.x : p.x;
+                acc.w = acc.w > p.w ? acc.w : p.w;
+            }
+            else if (inOp == 4)
+            {
+                float q = 1.0f - (acc.w < 1.0f ? acc.w : 1.0f);
+                acc.z = acc.z + p.z * q;
+                acc.y = acc.y + p.y * q;
+                acc.x = acc.x + p.x * q;
+                acc.w = acc.w + p.w * q;
+            }
+            else
+            {
+                acc.z = acc.z + p.z;
+                acc.y = acc.y + p.y;
+                acc.x = acc.x + p.x;
+                acc.w = acc.w + p.w;
+            }
+        }
+        WriteFloat4(acc, outAcc, y * inAccPitch + x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdTimeFinal,
+    ((GF_PTR_READ_ONLY(float4))(inCur))
+    ((GF_PTR_READ_ONLY(float4))(inAcc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_TIME_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        int cx = x + inOffX;
+        int cy = y + inOffY;
+        float4 C;
+        C.x = 0.0f; C.y = 0.0f; C.z = 0.0f; C.w = 0.0f;
+        if (cx >= 0 && cy >= 0 && cx < inCurW && cy < inCurH) C = ReadFloat4(inCur, cy * inCurPitch + cx, !!in16f);
+        float4 acc = ReadFloat4(inAcc, y * inAccPitch + x, !!in16f);
+        float4 o;
+        o.x = 0.0f; o.y = 0.0f; o.z = 0.0f; o.w = 0.0f;
+        if (inOp == 6)
+        {
+            o = acc;
+        }
+        else if (inOp == 5)
+        {
+            float t = (acc.z - inThr) / (inSoft > 1e-6f ? inSoft : 1e-6f);
+            t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+            float m = t * t * (3.0f - 2.0f * t);
+            if (inOutMode == 1)
+            {
+                o.z = C.z + (inTintR - C.z) * m;
+                o.y = C.y + (inTintG - C.y) * m;
+                o.x = C.x + (inTintB - C.x) * m;
+                o.w = C.w;
+            }
+            else if (inOutMode == 2)
+            {
+                o = C;
+                o.w = C.w * m;
+            }
+            else
+            {
+                o.z = m; o.y = m; o.x = m; o.w = 1.0f;
+            }
+        }
+        else if (inOp == 7)
+        {
+            if (acc.w > 1e-9f)
+            {
+                float inv = 1.0f / acc.w;
+                o.z = acc.z * inv;
+                o.y = acc.y * inv;
+                o.x = acc.x * inv;
+                o.w = C.w;
+            }
+            else
+            {
+                o = C;
+            }
+        }
+        else
+        {
+            float k = inOp == 1 ? inNorm : 1.0f;
+            float al = acc.w * k;
+            if (al > 1e-9f)
+            {
+                float inv = 1.0f / al;
+                o.z = acc.z * k * inv;
+                o.y = acc.y * k * inv;
+                o.x = acc.x * k * inv;
+                o.w = al < 1.0f ? al : 1.0f;
+            }
+        }
+        float4 r;
+        r.z = C.z + (o.z - C.z) * inMix;
+        r.y = C.y + (o.y - C.y) * inMix;
+        r.x = C.x + (o.x - C.x) * inMix;
+        r.w = C.w + (o.w - C.w) * inMix;
+        WriteFloat4(r, outDst, y * inOutPitch + x, !!in16f);
+    }
+}
+GF_KERNEL_FUNCTION(MrdFlowDown,
+    ((GF_PTR_READ_ONLY(float4))(inF0))
+    ((GF_PTR_READ_ONLY(float4))(inF1))
+    ((GF_PTR(float4))(outC0))
+    ((GF_PTR(float4))(outC1)),
+    MRD_FLOW_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inCw && inXY.y < (unsigned int)inCh)
+    {
+        float4 o0;
+        o0.x = MrdFlowCoarseAt(inF0, inPitch0, inW0, inH0, !!in16f, inWx0, inWy0, (int)inXY.x, (int)inXY.y);
+        o0.y = 0.0f;
+        o0.z = 0.0f;
+        o0.w = 0.0f;
+        float4 o1;
+        o1.x = MrdFlowCoarseAt(inF1, inPitch1, inW1, inH1, !!in16f, inWx1, inWy1, (int)inXY.x, (int)inXY.y);
+        o1.y = 0.0f;
+        o1.z = 0.0f;
+        o1.w = 0.0f;
+        WriteFloat4(o0, outC0, (int)inXY.y * inPitchC + (int)inXY.x, !!in16f);
+        WriteFloat4(o1, outC1, (int)inXY.y * inPitchC + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdFlowCoarse,
+    ((GF_PTR_READ_ONLY(float4))(inC0))
+    ((GF_PTR_READ_ONLY(float4))(inC1))
+    ((GF_PTR(float4))(outV)),
+    MRD_FLOW_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inNbx && inXY.y < (unsigned int)inNby)
+    {
+        float4 o = MrdFlowCoarseSearch(inC0, inC1, inPitchC, !!in16f, inCw, inCh, inBlock, inCr, (int)inXY.x,
+                                       (int)inXY.y);
+        WriteFloat4(o, outV, (int)inXY.y * inPitchV + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdFlowRefine,
+    ((GF_PTR_READ_ONLY(float4))(inF0))
+    ((GF_PTR_READ_ONLY(float4))(inF1))
+    ((GF_PTR_READ_ONLY(float4))(inVc))
+    ((GF_PTR(float4))(outVf)),
+    MRD_FLOW_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inNbx && inXY.y < (unsigned int)inNby)
+    {
+        float4 c = ReadFloat4(inVc, (int)inXY.y * inPitchV + (int)inXY.x, !!in16f);
+        float4 o = MrdFlowRefineAt(inF0, inPitch0, inW0, inH0, inF1, inPitch1, inW1, inH1, !!in16f, inWx0, inWy0, inWx1,
+                                 inWy1, inLwI, inLhI, inBlock, (int)c.x, (int)c.y, (int)inXY.x, (int)inXY.y);
+        WriteFloat4(o, outVf, (int)inXY.y * inPitchV + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdFlowSmooth,
+    ((GF_PTR_READ_ONLY(float4))(inVf))
+    ((GF_PTR(float4))(outVs)),
+    MRD_FLOW_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inNbx && inXY.y < (unsigned int)inNby)
+    {
+        float4 o = MrdFlowSmoothAt(inVf, inPitchV, !!in16f, inNbx, inNby, (int)inXY.x, (int)inXY.y);
+        WriteFloat4(o, outVs, (int)inXY.y * inPitchV + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdFlowField,
+    ((GF_PTR_READ_ONLY(float4))(inVs))
+    ((GF_PTR(float4))(outFlow)),
+    MRD_FLOW_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float lx = inLayerX0 + (float)inXY.x + 0.5f;
+        float ly = inLayerY0 + (float)inXY.y + 0.5f;
+        float4 o = MrdFlowFieldAt(inVs, inPitchV, !!in16f, inNbx, inNby, inBlock, lx, ly);
+        WriteFloat4(o, outFlow, (int)inXY.y * inPitchO + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_RETIME_KERNEL */

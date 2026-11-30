@@ -1,0 +1,52 @@
+/* T3-28 MRD Warped Mirror — reflection across a rippled axis; mirrors mrd::MapMirror. Values = MrdMirrorWarpValues. */
+#ifndef MRD_WARP_MIRROR_KERNEL
+#define MRD_WARP_MIRROR_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapMirror. */
+GF_DEVICE_FUNCTION float2 MrdMapMirror(float lx, float ly, float px, float py, float cs, float sn,
+                                       float side, float stretch, float amp, float k, float phase,
+                                       float growth, float invDs, float ds)
+{
+    float dx = lx - px;
+    float dy = ly - py;
+    float s = dx * cs + dy * sn;
+    float t = (-dx * sn + dy * cs) * side;
+    float2 o;
+    if (t <= 0.0f)
+    {
+        o.x = lx;
+        o.y = ly;
+        return o;
+    }
+    float tf = t * invDs;
+    float w = amp * (1.0f + growth * tf) * sin(tf * k - phase);
+    float ss = s + w * ds;
+    float ts = -t * stretch * side;
+    o.x = px + ss * cs - ts * sn;
+    o.y = py + ss * sn + ts * cs;
+    return o;
+}
+
+GF_KERNEL_FUNCTION(MrdMirrorWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((float)(inPx))((float)(inPy))((float)(inCs))((float)(inSn))((float)(inSide))((float)(inStretch))
+    ((float)(inAmp))((float)(inK))((float)(inPhase))((float)(inGrowth))((float)(inInvDs))((float)(inDs)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapMirror(mrdLx_, mrdLy_, inPx, inPy, inCs, inSn, inSide, inStretch, inAmp,
+                                    inK, inPhase, inGrowth, inInvDs, inDs));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_MIRROR_KERNEL */

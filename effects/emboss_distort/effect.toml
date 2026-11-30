@@ -1,0 +1,88 @@
+# T4-12 MRD Emboss Distort — effect manifest
+slug = "emboss_distort"
+display = "MRD Emboss Distort"
+match = "MRD_EmbossDistort"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Embosses the layer and warps it through the Bumps relief as if through a lens: Distort (full-resolution pixels at full tilt; negative bends the other way) shifts the image along the relief's slopes. Bumps defaults to the layer itself; bright is raised. Bumps Smooth (full-resolution pixels) rounds the relief; Light Direction is where the light comes from."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+depth_lsb16 = 128
+notes = "separable gaussian sums + sqrt/pow lighting (ulps x Bump Height); lens reads add bilinear floor() flips at <=0.2% of values; 16-bit input quantizes the height by 3e-5, which Bump Height x Distort turns into ~5e-3 px of lens shift (~70 LSB16 at sharp edges)"
+
+[[params]]
+id = "bumps"
+type = "layer"
+label = "Bumps"
+
+[[params]]
+id = "bump_height"
+type = "float"
+label = "Bump Height"
+default = 4.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "bumps_smooth"
+type = "float"
+label = "Bumps Smooth"
+default = 2.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "light_direction"
+type = "angle"
+label = "Light Direction"
+default = -45.0
+
+[[params]]
+id = "light_elevation"
+type = "float"
+label = "Light Elevation"
+default = 45.0
+min = 1.0
+max = 90.0
+slider_min = 1.0
+slider_max = 90.0
+precision = 1
+
+[[params]]
+id = "ambient"
+type = "float"
+label = "Ambient"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "distort"
+type = "float"
+label = "Distort"
+default = 12.0
+min = -1000.0
+max = 1000.0
+slider_min = -60.0
+slider_max = 60.0
+precision = 1

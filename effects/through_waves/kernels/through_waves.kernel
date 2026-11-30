@@ -1,0 +1,66 @@
+/* T8-54 MRD Through Waves — the warp_waves engine kernels (copied from
+** effects/warp_waves; keep in sync) + the shared MrdThroughMix. */
+#ifndef MRD_THROUGH_WAVES_KERNEL
+#define MRD_THROUGH_WAVES_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapWaves (loop over `count` sets, same accumulation order). */
+GF_DEVICE_FUNCTION float2 MrdMapWaves(float lx, float ly, int count,
+                                      float dx0, float dy0, float nx0, float ny0, float k0,
+                                      float phase0, float amp0,
+                                      float dx1, float dy1, float nx1, float ny1, float k1,
+                                      float phase1, float amp1, float invDsx, float invDsy)
+{
+    float fx = lx * invDsx;
+    float fy = ly * invDsy;
+    float ox = 0.0f;
+    float oy = 0.0f;
+    for (int i = 0; i < count; ++i)
+    {
+        float dx = i == 0 ? dx0 : dx1;
+        float dy = i == 0 ? dy0 : dy1;
+        float nx = i == 0 ? nx0 : nx1;
+        float ny = i == 0 ? ny0 : ny1;
+        float k = i == 0 ? k0 : k1;
+        float ph = i == 0 ? phase0 : phase1;
+        float amp = i == 0 ? amp0 : amp1;
+        float u = fx * dx + fy * dy;
+        float d = amp * sin(u * k + ph);
+        ox += nx * d;
+        oy += ny * d;
+    }
+    float2 s;
+    s.x = lx + ox;
+    s.y = ly + oy;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdWavesWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inCount))
+    ((float)(inDx0))((float)(inDy0))((float)(inNx0))((float)(inNy0))((float)(inK0))
+    ((float)(inPhase0))((float)(inAmp0))
+    ((float)(inDx1))((float)(inDy1))((float)(inNx1))((float)(inNy1))((float)(inK1))
+    ((float)(inPhase1))((float)(inAmp1))
+    ((float)(inInvDsx))((float)(inInvDsy)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapWaves(mrdLx_, mrdLy_, inCount, inDx0, inDy0, inNx0, inNy0, inK0,
+                                   inPhase0, inAmp0, inDx1, inDy1, inNx1, inNy1, inK1, inPhase1,
+                                   inAmp1, inInvDsx, inInvDsy));
+    }
+}
+
+#include "mrd_through_mix.h"
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_THROUGH_WAVES_KERNEL */

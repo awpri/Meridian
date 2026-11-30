@@ -1,0 +1,79 @@
+# T3-07 MRD Chroma Warp — effect manifest
+slug = "warp_chroma"
+display = "MRD Chroma Warp"
+match = "MRD_WarpChroma"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Splits the image into a spectrum of color bands and scales/rotates each one a little differently around Center, for rainbow fringes like a cheap lens or a prism. The From values apply to red, the To values to blue, with the colors in between blended across Bands; equal From and To leave the image unchanged."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "bands"
+type = "float"
+label = "Bands"
+default = 7.0
+min = 3.0
+max = 12.0
+slider_min = 3.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "from_scale"
+type = "float"
+label = "From Scale"
+default = 100.0
+min = 10.0
+max = 400.0
+slider_min = 80.0
+slider_max = 120.0
+precision = 2
+
+[[params]]
+id = "to_scale"
+type = "float"
+label = "To Scale"
+default = 104.0
+min = 10.0
+max = 400.0
+slider_min = 80.0
+slider_max = 120.0
+precision = 2
+
+[[params]]
+id = "from_rotation"
+type = "angle"
+label = "From Rotation"
+default = 0.0
+
+[[params]]
+id = "to_rotation"
+type = "angle"
+label = "To Rotation"
+default = 0.0
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4

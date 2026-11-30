@@ -1,0 +1,89 @@
+# T5-11 MRD Z Comp — effect manifest
+slug = "z_comp"
+display = "MRD Z Comp"
+match = "MRD_ZComp"
+category = "Utility"
+archetype = "time"   # the estimated depths (Depth Source) average over neighbouring frames of this layer and of Layer B
+time_layers = ["layer_b"]   # Layer B at the frame offsets (the estimate of its depth)
+gpu = ["metal"]
+
+docs = "Layers this layer (A) over or under Layer B pixel by pixel, whichever is nearer according to two depth images: Depth A for this layer's objects and Depth B for Layer B's (e.g. Z passes rendered with each; Depth Is says which end is near; an unconnected depth reads as far away). Depth Offset A moves A back (or forward, negative) through B's depth; Softness blends the two orders where the depths are within that range of each other instead of cutting sharply. Show the Front Matte (white where A is in front) or the Depth Difference to line the passes up. Depth Source = Depth Layers uses the two depth images you supply (the original behavior and the default). Estimated (Classic) and Estimated (AI) work both depths out from the layers' own video instead: Depth A from this layer, Depth B from Layer B (the depth engine's multi-cue estimate, or a neural network, Depth Anything V2 Small through Core ML, which needs its model file: while it is missing the Depth Source label says so and the Classic estimate is used), each averaged over five frames; the two depth images are greyed out. Each estimate is relative to its own layer (0 = far, 1 = near within that picture), so two layers are compared by their own nearness, and Depth Offset A moves A back or forward through B; an unconnected Layer B has no depth and reads as far away, as before."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+depth_lsb16 = 16
+ai_gpu_eps = 1e-4
+ai_depth_lsb8 = 16.0
+ai_depth_lsb16 = 1024
+ai_gpu_outlier_frac = 0.0
+ai_depth_outlier_frac = 0.001
+depth_lsb8 = 6.0
+notes = "pointwise: two depth reads, a step / smoothstep and two premultiplied overs. 16-bit worlds cannot hold 8-bit-exact depths exactly (x/255 vs n/32768), and a small Softness turns that into a steep matte slope (~8 LSB16 seen). Depth Source = Estimated (Classic) (two depth planes through the matte kernel): GPU vs CPU 3e-6 (gpu_eps 1e-6 -> 1e-5), 8-bit vs 32f max 0.017 = 4.4 LSB (depth_lsb8 1 -> 6: the 8-bit CPU planes are quantized to the layer depth like real Z-pass layers and a Softness of 9% turns one level of depth into a 0.04 matte step). Depth Source / Method = Estimated (AI) (the ai_* keys, measured on the Metal rig with the real model, CHANGELOG 2026-10-07): a network turns a handful of input bytes that round differently (8 / 16 bpc vs 32f: 7 of 812,224 bytes of a 64 x 48 test frame differ by one level; the GPU path's cells differ from the CPU's by float ulps) into up to 5e-3 of difference in its near-ness map (mean 1e-3: fp16 inference is not stable at that scale), which the effect's gain then multiplies; the GPU path (the same network on the cells the Metal chain made) agrees with the CPU path to 1.7e-6 (5 sets: 8-bit vs 32f max 19.8 LSB (a steep matte: Softness 2%) with 0.02% of the values over 16 LSB, 16-bit 75 LSB16.)"
+
+[[params]]
+id = "layer_b"
+type = "layer"
+label = "Layer B"
+
+[[params]]
+id = "depth_a"
+type = "layer"
+label = "Depth A"
+enabled_when = { param = "depth_source", in = [1] }   # greyed out for the Estimated sources: the estimates ignore it
+
+[[params]]
+id = "depth_b"
+type = "layer"
+label = "Depth B"
+enabled_when = { param = "depth_source", in = [1] }   # greyed out for the Estimated sources: the estimates ignore it
+
+[[params]]
+id = "depth_is"
+type = "popup"
+label = "Depth Is"
+items = ["Black Is Near", "White Is Near"]
+default = 1
+
+[[params]]
+id = "offset_a"
+type = "float"
+label = "Depth Offset A"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -50.0
+slider_max = 50.0
+precision = 2
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 0.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "show"
+type = "popup"
+label = "Show"
+items = ["Result", "Front Matte", "Depth Difference"]
+default = 1
+
+[[params]]
+id = "depth_source"
+type = "popup"
+label = "Depth Source"
+items = ["Depth Layers - Depth A and Depth B you provide", "Estimated (Classic) - computed from each layer's video", "Estimated (AI) - neural network, needs its model"]
+default = 1
+depth_ai_item = 3

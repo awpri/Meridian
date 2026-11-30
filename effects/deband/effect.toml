@@ -1,0 +1,89 @@
+# T1-16 MRD Deband — effect manifest
+slug = "deband"
+display = "MRD Deband"
+match = "MRD_Deband"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Removes banding from gradients: each flat pixel is replaced by the average of four reference pixels scattered around it (within Diffuse Radius, full-resolution pixels) when they all lie within Diffuse Threshold, and a touch of Grain dithers the result so it stays smooth at 8 bits. Real edges are kept: first set Show to Edges and raise Edge Threshold until the banding steps disappear from the edge view, then switch back to Result. Thresholds and Grain are in 8-bit levels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "hashed offsets and threshold tests are bit-identical on the rig (0 diff); budget covers a device FMA moving a rounded offset or a threshold test at its boundary"
+
+[[params]]
+id = "show"
+type = "popup"
+label = "Show"
+items = ["Result", "Edges"]
+default = 1
+
+[[params]]
+id = "edge_threshold"
+type = "float"
+label = "Edge Threshold"
+default = 3.0
+min = 0.0
+max = 64.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "diffuse_threshold"
+type = "float"
+label = "Diffuse Threshold"
+default = 2.0
+min = 0.0
+max = 64.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "diffuse_radius"
+type = "float"
+label = "Diffuse Radius"
+default = 16.0
+min = 1.0
+max = 256.0
+slider_min = 1.0
+slider_max = 64.0
+precision = 1
+
+[[params]]
+id = "grain"
+type = "float"
+label = "Grain"
+default = 1.0
+min = 0.0
+max = 32.0
+slider_min = 0.0
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

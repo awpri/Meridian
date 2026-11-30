@@ -1,0 +1,54 @@
+# T7-06 MRD Channel Time — effect manifest
+slug = "channel_time"
+display = "MRD Channel Time"
+match = "MRD_ChannelTime"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Takes the red, green and blue channels from different moments — Red Offset, Green Offset and Blue Offset frames from the current one — so anything moving splits into color fringes while still areas stay intact."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+depth_lsb8 = 2.0
+notes = "blends of frames that were each rounded to 8 bits round once more (up to one extra LSB)"
+
+[[params]]
+id = "red_offset"
+type = "float"
+label = "Red Offset"
+default = -4.0
+min = -15.0
+max = 15.0
+slider_min = -15.0
+slider_max = 15.0
+precision = 0
+
+[[params]]
+id = "green_offset"
+type = "float"
+label = "Green Offset"
+default = 0.0
+min = -15.0
+max = 15.0
+slider_min = -15.0
+slider_max = 15.0
+precision = 0
+
+[[params]]
+id = "blue_offset"
+type = "float"
+label = "Blue Offset"
+default = 4.0
+min = -15.0
+max = 15.0
+slider_min = -15.0
+slider_max = 15.0
+precision = 0

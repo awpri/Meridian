@@ -1,0 +1,53 @@
+/* T8-32 MRD Diffuse Dissolve — per-pixel hash scatter: A diffuses away
+** (amount * p), B diffuses into place (amount * (1-p)), premultiplied
+** crossfade at p. Mirrors mrd::DiffuseDissolveRender + mrd::DiffuseOffset
+** (core); values = MrdDiffuseDissolveValues (prefix softness/invert unused). */
+#ifndef MRD_DIFFUSE_DISSOLVE_KERNEL
+#define MRD_DIFFUSE_DISSOLVE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_transition_support.h"
+
+GF_KERNEL_FUNCTION(MrdDiffuseDissolve,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WIPE_VALUES_PREFIX
+    ((float)(inAmountX))((float)(inAmountY))((int)(inSalt))
+    ((float)(inInvDsx))((float)(inInvDsy)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float p = inProgress < 0.0f ? 0.0f : (inProgress > 1.0f ? 1.0f : inProgress);
+        float q = 1.0f - p;
+        float fx = (inLayerX0 + (float)inXY.x + 0.5f) * inInvDsx;
+        float fy = (inLayerY0 + (float)inXY.y + 0.5f) * inInvDsy;
+        unsigned int ix = (unsigned int)(int)floor(fx);
+        unsigned int iy = (unsigned int)(int)floor(fy);
+        unsigned int saltB = (unsigned int)inSalt ^ 0x2C1B3C6Du;
+        float oax = MrdHash01(ix, iy, (unsigned int)inSalt) * 2.0f - 1.0f;
+        float oay = MrdHash01(ix, iy, (unsigned int)inSalt ^ 0x68E31DA4u) * 2.0f - 1.0f;
+        float obx = MrdHash01(ix, iy, saltB) * 2.0f - 1.0f;
+        float oby = MrdHash01(ix, iy, saltB ^ 0x68E31DA4u) * 2.0f - 1.0f;
+        int adx = (int)floor(oax * inAmountX * p + 0.5f);
+        int ady = (int)floor(oay * inAmountY * p + 0.5f);
+        int bdx = (int)floor(obx * inAmountX * q + 0.5f);
+        int bdy = (int)floor(oby * inAmountY * q + 0.5f);
+        float4 a = MrdSampleOr0(inA, inAPitch, inAW, inAH,
+                                (int)inXY.x + inOffAX + adx, (int)inXY.y + inOffAY + ady, 1,
+                                !!in16f);
+        float4 b = MrdSampleOr0(inB, inBPitch, inBW, inBH,
+                                (int)inXY.x + inOffBX + bdx, (int)inXY.y + inOffBY + bdy,
+                                inHasB, !!in16f);
+        WriteFloat4(MrdPremultMix(a, b, p), outDst, (int)inXY.y * inDstPitch + (int)inXY.x,
+                    !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_DIFFUSE_DISSOLVE_KERNEL */

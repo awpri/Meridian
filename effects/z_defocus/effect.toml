@@ -1,0 +1,164 @@
+# T1-08 MRD Z Defocus — effect manifest
+slug = "z_defocus"
+display = "MRD Z Defocus"
+match = "MRD_ZDefocus"
+category = "Blur & Focus"
+archetype = "time"   # the estimated depth (Depth Source) averages and measures parallax over neighbouring frames
+gpu = ["metal"]
+
+docs = "Defocuses the layer by depth like a real lens: out-of-focus areas spread into iris-shaped bokeh (Iris Blades, Iris Rotation; below 3 blades = round), averaged in a gamma domain (Gamma) so highlights bloom into bright discs. WHERE THE DEPTH COMES FROM is Depth Source: Estimated (Classic) works it out from this layer's own video (the MRD Depth Estimate engine at its default settings: ground plane, haze, sharpness and, when the camera moves, parallax, averaged over five frames); Estimated (AI) does it with a neural network (Depth Anything V2 Small through Core ML: it copes with smoke, interiors and flat scenes the Classic cues cannot; Apple silicon / macOS, needs its model file, and while the model is missing the Depth Source label says so and the Classic estimate is used instead); nothing else is needed for either and the Depth layer is greyed out. Depth Layer uses a depth map you supply in the Depth layer menu (a rendered Z pass, a painted gradient, or this layer duplicated with MRD Depth Estimate applied: duplicate the layer, apply MRD Depth Estimate to the copy, switch the copy's eye off, choose the copy as the Depth layer and set the second menu next to it to Effects & Masks), and defocuses nothing while none is chosen. Layer Brightness (the original behavior, the default of projects saved before Depth Source existed) is Depth Layer that falls back to this layer's own brightness when no Depth layer is chosen. Depth Is says which end of the gray scale is near (Black Is Near for a map with white = far; for Estimated leave it on Black Is Near, or flip it to invert the estimate). Pixels within Depth of Field of Focus Depth stay sharp; beyond it the blur grows to Max Blur (full-resolution pixels, at most 48 render pixels) over Blur Falloff; set the focus with Show = Blur Amount or In Focus Zone. Depth Smooth blurs the depth map (in full-resolution pixels) so the focus edges are not hard; with an Estimated source the smoothing repeats the frame's edge pixels, with a Depth layer or Layer Brightness turn on Extend Depth Edges to get the same (off, a band along the frame's border fades toward depth 0 and can come into focus). Sharp areas never bleed into blurred ones: each sample only counts if its own blur reaches the pixel."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_lsb8 = 2.0
+depth_lsb16 = 128
+depth_outlier_frac = 0.006
+ai_gpu_eps = 1e-4
+ai_depth_lsb8 = 16.0
+ai_depth_lsb16 = 1024
+ai_gpu_outlier_frac = 0.0
+ai_depth_outlier_frac = 0.0
+notes = "Depth Source = Estimated (the depth engine, estimate parity CPU vs device <= 5e-6 in the plane, x zmax / falloff = 40 px per unit of depth in the CoC; the 8 / 16-bit CPU plane is quantized to the layer depth like a real Z-pass layer, the GPU plane is float: 8-bit vs 32f on the Metal rig, 5 of ~30,000 values over 2 LSB with a maximum of 0.27 where a bokeh tap flips, 16-bit 0.9 LSB16). Vogel-disk gather: device sin/cos/sqrt/pow ulps move bilinear taps; each tap is gated by its own CoC (a clamp ramp one px wide), so rounding of the depth plane flips a few taps at CoC boundaries (<=0.5% of values); 8/16-bit depth rounding moves the CoC likewise. depth_outlier_frac 0.002 -> 0.006 when the Extend Depth Edges checkbox shifted the rig's random parameter stream: set 5 (Estimated, Max Blur 37 px, 230 taps, Blur Falloff 98) has 0.44% of 8-bit values over 2 LSB (maximum 0.0273 = 7 LSB, the quantized 8-bit plane moving every tap weight by up to 0.15 px of CoC) and fails the same way (55 values) with the edge fix forced off. Depth Source / Method = Estimated (AI) (the ai_* keys, measured on the Metal rig with the real model, CHANGELOG 2026-10-07): a network turns a handful of input bytes that round differently (8 / 16 bpc vs 32f: 7 of 812,224 bytes of a 64 x 48 test frame differ by one level; the GPU path's cells differ from the CPU's by float ulps) into up to 5e-3 of difference in its near-ness map (mean 1e-3: fp16 inference is not stable at that scale), which the effect's gain then multiplies; the GPU path (the same network on the cells the Metal chain made) agrees with the CPU path to 5.4e-6 (4 sets: 8-bit vs 32f max 13.8 LSB, 16-bit 69 LSB16.)"
+
+[[params]]
+id = "depth"
+type = "layer"
+label = "Depth"
+enabled_when = { param = "depth_source", in = [1, 2] }   # greyed out for the Estimated sources: the estimate ignores it
+
+[[params]]
+id = "depth_is"
+type = "popup"
+label = "Depth Is"
+items = ["Black Is Near", "White Is Near"]
+default = 1
+
+[[params]]
+id = "depth_smooth"
+type = "float"
+label = "Depth Smooth"
+default = 0.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "focus_depth"
+type = "float"
+label = "Focus Depth"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "depth_of_field"
+type = "float"
+label = "Depth of Field"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "blur_falloff"
+type = "float"
+label = "Blur Falloff"
+default = 40.0
+min = 1.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "max_blur"
+type = "float"
+label = "Max Blur"
+default = 16.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 48.0
+precision = 2
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 64.0
+min = 4.0
+max = 512.0
+slider_min = 8.0
+slider_max = 256.0
+precision = 0
+
+[[params]]
+id = "iris_blades"
+type = "float"
+label = "Iris Blades"
+default = 6.0
+min = 0.0
+max = 12.0
+slider_min = 0.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "iris_rotation"
+type = "angle"
+label = "Iris Rotation"
+default = 0.0
+
+[[params]]
+id = "gamma"
+type = "float"
+label = "Gamma"
+default = 2.2
+min = 1.0
+max = 5.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "show"
+type = "popup"
+label = "Show"
+items = ["Result", "Blur Amount", "In Focus Zone"]
+default = 1
+
+[[params]]
+id = "zone_color"
+type = "color"
+label = "Zone Color"
+default = [255, 60, 60]
+
+[[params]]
+id = "depth_source"
+type = "popup"
+label = "Depth Source"
+items = ["Depth Layer - a depth map you provide", "Layer Brightness - Depth layer, else this layer", "Estimated (Classic) - computed from this video", "Estimated (AI) - neural network, needs its model"]
+default = 2
+depth_ai_item = 4
+
+[[params]]
+id = "extend_depth_edges"
+type = "checkbox"
+label = "Extend Depth Edges"
+default = false
+enabled_when = { param = "depth_source", in = [1, 2] }   # greyed out for the Estimated sources, which always extend their edges

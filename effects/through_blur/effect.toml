@@ -1,0 +1,46 @@
+# T8-30 MRD Through Blur — effect manifest (first dissolve-through-X)
+slug = "through_blur"
+display = "MRD Through Blur"
+match = "MRD_ThroughBlur"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Cross-dissolves to the Transition To layer through a blur: both sides blur up to Peak Blur at the halfway point and sharpen back out as Progress moves from 0 to 100%. Frames at 0% and 100% are exact copies of the outgoing and incoming layers. Peak Blur is in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 1
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "peak_blur"
+type = "float"
+label = "Peak Blur"
+default = 40.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 150.0
+precision = 1

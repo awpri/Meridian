@@ -1,0 +1,262 @@
+/* T8-65 MRD Whip Pan — the motion-transition kernel; mirrors mrd::MotionRender. Values = MrdMotionValues. */
+#ifndef MRD_WHIP_PAN_KERNEL
+#define MRD_WHIP_PAN_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+#include "mrd_noise_device.h"
+#include "mrd_motion_device.h"
+
+GF_KERNEL_FUNCTION(MrdMotion,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_MOTION_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int ax = (int)inXY.x + inOffAX;
+        int ay = (int)inXY.y + inOffAY;
+        int bx = (int)inXY.x + inOffBX;
+        int by = (int)inXY.y + inOffBY;
+        bool inAok = ax >= 0 && ay >= 0 && ax < inAW && ay < inAH;
+        bool inBok = inHasB != 0 && bx >= 0 && by >= 0 && bx < inBW && by < inBH;
+        float4 da;
+        da.x = 0.0f; da.y = 0.0f; da.z = 0.0f; da.w = 0.0f;
+        if (inAok) da = ReadFloat4(inA, ay * inAPitch + ax, !!in16f);
+        float4 db;
+        db.x = 0.0f; db.y = 0.0f; db.z = 0.0f; db.w = 0.0f;
+        if (inBok) db = ReadFloat4(inB, by * inBPitch + bx, !!in16f);
+        float4 o;
+        o.x = 0.0f; o.y = 0.0f; o.z = 0.0f; o.w = 0.0f;
+        if (inComp == 5) o = da;
+        else if (inComp == 6) o = db;
+        else if (inComp == 7) { o.z = inP0; o.y = inP1; o.x = inP2; o.w = 1.0f; }
+        else if (inComp == 8) { o.z = 1.0f - da.z; o.y = 1.0f - da.y; o.x = 1.0f - da.x; o.w = da.w; }
+        else if (inComp == 9) { o.z = 1.0f - db.z; o.y = 1.0f - db.y; o.x = 1.0f - db.x; o.w = db.w; }
+        else
+        {
+            float lx = inLayerX0 + (float)inXY.x + 0.5f;
+            float ly = inLayerY0 + (float)inXY.y + 0.5f;
+            float xa0 = inLayerX0 - (float)inOffAX;
+            float ya0 = inLayerY0 - (float)inOffAY;
+            float xb0 = inLayerX0 - (float)inOffBX;
+            float yb0 = inLayerY0 - (float)inOffBY;
+            if (inMode == 3)
+            {
+                o = MrdMoParallax(inA, inAPitch, inAW, inAH, inB, inBPitch, inBW, inBH, inHasB, !!in16f, da, lx, ly,
+                                  xa0, ya0, xb0, yb0, inLw, inLh, inP0, inP1, inP2, inP3, inP4, inP5, inP6, inP7,
+                                  inP8, inP9, inP10, inP11, inP12, inI0, (unsigned int)inSalt);
+            }
+            else
+            {
+                bool sa = (inStatics & 1) != 0;
+                bool sb = (inStatics & 2) != 0 || inMode == 2;
+                float ka[36];
+                float kb[36];
+                ka[0] = inKa0;
+            ka[1] = inKa1;
+            ka[2] = inKa2;
+            ka[3] = inKa3;
+            ka[4] = inKa4;
+            ka[5] = inKa5;
+            ka[6] = inKa6;
+            ka[7] = inKa7;
+            ka[8] = inKa8;
+            ka[9] = inKa9;
+            ka[10] = inKa10;
+            ka[11] = inKa11;
+            ka[12] = inKa12;
+            ka[13] = inKa13;
+            ka[14] = inKa14;
+            ka[15] = inKa15;
+            ka[16] = inKa16;
+            ka[17] = inKa17;
+            ka[18] = inKa18;
+            ka[19] = inKa19;
+            ka[20] = inKa20;
+            ka[21] = inKa21;
+            ka[22] = inKa22;
+            ka[23] = inKa23;
+            ka[24] = inKa24;
+            ka[25] = inKa25;
+            ka[26] = inKa26;
+            ka[27] = inKa27;
+            ka[28] = inKa28;
+            ka[29] = inKa29;
+            ka[30] = inKa30;
+            ka[31] = inKa31;
+            ka[32] = inKa32;
+            ka[33] = inKa33;
+            ka[34] = inKa34;
+            ka[35] = inKa35;
+                kb[0] = inKb0;
+            kb[1] = inKb1;
+            kb[2] = inKb2;
+            kb[3] = inKb3;
+            kb[4] = inKb4;
+            kb[5] = inKb5;
+            kb[6] = inKb6;
+            kb[7] = inKb7;
+            kb[8] = inKb8;
+            kb[9] = inKb9;
+            kb[10] = inKb10;
+            kb[11] = inKb11;
+            kb[12] = inKb12;
+            kb[13] = inKb13;
+            kb[14] = inKb14;
+            kb[15] = inKb15;
+            kb[16] = inKb16;
+            kb[17] = inKb17;
+            kb[18] = inKb18;
+            kb[19] = inKb19;
+            kb[20] = inKb20;
+            kb[21] = inKb21;
+            kb[22] = inKb22;
+            kb[23] = inKb23;
+            kb[24] = inKb24;
+            kb[25] = inKb25;
+            kb[26] = inKb26;
+            kb[27] = inKb27;
+            kb[28] = inKb28;
+            kb[29] = inKb29;
+            kb[30] = inKb30;
+            kb[31] = inKb31;
+            kb[32] = inKb32;
+            kb[33] = inKb33;
+            kb[34] = inKb34;
+            kb[35] = inKb35;
+                float pa0 = 0.0f, pa1 = 0.0f, pa2 = 0.0f, pa3 = 0.0f;
+                float pb0 = 0.0f, pb1 = 0.0f, pb2 = 0.0f, pb3 = 0.0f;
+                float ca = 0.0f;
+                float cb = 0.0f;
+                int n = inSamples < 1 ? 1 : (inSamples > 32 ? 32 : inSamples);
+                float jit = n > 1 ? MrdHash01((unsigned int)(int)floor(lx), (unsigned int)(int)floor(ly), 0x1B873593u)
+                                  : 0.5f;
+                for (int j = 0; j < n; ++j)
+                {
+                    float t = ((float)j + jit) / (float)n;
+                    float m0, m1, m2, m3, m4, m5, m6, m7, m8;
+                    float q0, q1, q2, q3, q4, q5, q6, q7, q8;
+                    if (inMode == 2)
+                    {
+                        float u = inP5 + inP6 * (2.0f * t - 1.0f);
+                        float off = MrdMotionStripOffset(lx, ly, u, inP0, inP1, inP2, inP3, inP4, inP7, inP8, inP9,
+                                                         inP10, inI0, inI1, inEase, (unsigned int)inSalt);
+                        m0 = 1.0f; m1 = 0.0f; m2 = -off * inP0;
+                        m3 = 0.0f; m4 = 1.0f; m5 = -off * inP1;
+                        m6 = 0.0f; m7 = 0.0f; m8 = 1.0f;
+                        q0 = m0; q1 = m1; q2 = m2; q3 = m3; q4 = m4; q5 = m5; q6 = m6; q7 = m7; q8 = m8;
+                    }
+                    else
+                    {
+                        float kf = t * 3.0f;
+                        int k = (int)kf;
+                        if (k > 2) k = 2;
+                        float f = kf - (float)k;
+                        int b0 = k * 9;
+                        int b1 = b0 + 9;
+                        m0 = ka[b0] + (ka[b1] - ka[b0]) * f;
+                        q0 = kb[b0] + (kb[b1] - kb[b0]) * f;
+                        m1 = ka[b0 + 1] + (ka[b1 + 1] - ka[b0 + 1]) * f;
+                        q1 = kb[b0 + 1] + (kb[b1 + 1] - kb[b0 + 1]) * f;
+                        m2 = ka[b0 + 2] + (ka[b1 + 2] - ka[b0 + 2]) * f;
+                        q2 = kb[b0 + 2] + (kb[b1 + 2] - kb[b0 + 2]) * f;
+                        m3 = ka[b0 + 3] + (ka[b1 + 3] - ka[b0 + 3]) * f;
+                        q3 = kb[b0 + 3] + (kb[b1 + 3] - kb[b0 + 3]) * f;
+                        m4 = ka[b0 + 4] + (ka[b1 + 4] - ka[b0 + 4]) * f;
+                        q4 = kb[b0 + 4] + (kb[b1 + 4] - kb[b0 + 4]) * f;
+                        m5 = ka[b0 + 5] + (ka[b1 + 5] - ka[b0 + 5]) * f;
+                        q5 = kb[b0 + 5] + (kb[b1 + 5] - kb[b0 + 5]) * f;
+                        m6 = ka[b0 + 6] + (ka[b1 + 6] - ka[b0 + 6]) * f;
+                        q6 = kb[b0 + 6] + (kb[b1 + 6] - kb[b0 + 6]) * f;
+                        m7 = ka[b0 + 7] + (ka[b1 + 7] - ka[b0 + 7]) * f;
+                        q7 = kb[b0 + 7] + (kb[b1 + 7] - kb[b0 + 7]) * f;
+                        m8 = ka[b0 + 8] + (ka[b1 + 8] - ka[b0 + 8]) * f;
+                        q8 = kb[b0 + 8] + (kb[b1 + 8] - kb[b0 + 8]) * f;
+                    }
+                    if (!sa)
+                    {
+                        float4 c = MrdMoSplitTap(inA, inAPitch, inAW, inAH, !!in16f, xa0, ya0, m0, m1, m2, m3, m4, m5, m6, m7, m8, lx, ly,
+                                                 inLw, inLh, inSplitX, inSplitY);
+                        pa0 += c.z;
+                        pa1 += c.y;
+                        pa2 += c.x;
+                        pa3 += c.w;
+                        ca += MrdMoCov(m0, m1, m2, m3, m4, m5, m6, m7, m8, lx, ly, inLw, inLh);
+                    }
+                    if (!sb && inHasB != 0)
+                    {
+                        float4 c = MrdMoSplitTap(inB, inBPitch, inBW, inBH, !!in16f, xb0, yb0, q0, q1, q2, q3, q4, q5, q6, q7, q8, lx, ly,
+                                                 inLw, inLh, inSplitX, inSplitY);
+                        pb0 += c.z;
+                        pb1 += c.y;
+                        pb2 += c.x;
+                        pb3 += c.w;
+                        cb += MrdMoCov(q0, q1, q2, q3, q4, q5, q6, q7, q8, lx, ly, inLw, inLh);
+                    }
+                }
+                float inv = 1.0f / (float)n;
+                if (sa)
+                {
+                    pa0 = da.z * da.w;
+                    pa1 = da.y * da.w;
+                    pa2 = da.x * da.w;
+                    pa3 = da.w;
+                    ca = inAok ? 1.0f : 0.0f;
+                }
+                else
+                {
+                    pa0 *= inv; pa1 *= inv; pa2 *= inv; pa3 *= inv;
+                    ca *= inv;
+                }
+                if (sb)
+                {
+                    pb0 = db.z * db.w;
+                    pb1 = db.y * db.w;
+                    pb2 = db.x * db.w;
+                    pb3 = db.w;
+                    cb = inBok ? 1.0f : 0.0f;
+                }
+                else
+                {
+                    pb0 *= inv; pb1 *= inv; pb2 *= inv; pb3 *= inv;
+                    cb *= inv;
+                }
+                float o0, o1, o2, o3;
+                if (inComp == 1)
+                {
+                    o0 = pa0 + pb0 * (1.0f - ca); o1 = pa1 + pb1 * (1.0f - ca);
+                    o2 = pa2 + pb2 * (1.0f - ca); o3 = pa3 + pb3 * (1.0f - ca);
+                }
+                else if (inComp == 2)
+                {
+                    o0 = pb0 + pa0 * (1.0f - cb); o1 = pb1 + pa1 * (1.0f - cb);
+                    o2 = pb2 + pa2 * (1.0f - cb); o3 = pb3 + pa3 * (1.0f - cb);
+                }
+                else if (inComp == 3)
+                {
+                    o0 = pa0 * (1.0f - inMix) + pb0 * inMix; o1 = pa1 * (1.0f - inMix) + pb1 * inMix;
+                    o2 = pa2 * (1.0f - inMix) + pb2 * inMix; o3 = pa3 * (1.0f - inMix) + pb3 * inMix;
+                }
+                else
+                {
+                    o0 = pa0 + pb0; o1 = pa1 + pb1; o2 = pa2 + pb2; o3 = pa3 + pb3;
+                }
+                if (o3 > 1e-9f)
+                {
+                    float r = 1.0f / o3;
+                    o.z = o0 * r; o.y = o1 * r; o.x = o2 * r; o.w = o3 < 1.0f ? o3 : 1.0f;
+                }
+            }
+        }
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WHIP_PAN_KERNEL */

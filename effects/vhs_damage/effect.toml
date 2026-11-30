@@ -1,0 +1,160 @@
+# T6-08 MRD VHS Damage — effect manifest
+slug = "vhs_damage"
+display = "MRD VHS Damage"
+match = "MRD_VHSDamage"
+category = "Stylize"
+archetype = "neighborhood"
+time_varying = true   # new damage every frame
+gpu = ["metal"]
+
+docs = "Simulates a worn VHS tape: rows jitter sideways with tracking errors, a noisy tracking band rolls through the picture, the bottom lines skew at the head switch, and color smears to the side of the image with a lagging chroma shift. Snow adds tape noise; Saturation fades the color. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed damage is bit-identical; device sin/atan2/sqrt + bilinear ulps at hard-edged specks, hairs and block borders"
+
+[[params]]
+id = "tracking"
+type = "float"
+label = "Tracking"
+default = 3.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "tracking_scale"
+type = "float"
+label = "Tracking Scale"
+default = 6.0
+min = 1.0
+max = 500.0
+slider_min = 1.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "band_strength"
+type = "float"
+label = "Band Strength"
+default = 50.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "band_height"
+type = "float"
+label = "Band Height"
+default = 6.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "band_speed"
+type = "float"
+label = "Band Speed"
+default = 0.3
+min = -20.0
+max = 20.0
+slider_min = -2.0
+slider_max = 2.0
+precision = 2
+
+[[params]]
+id = "head_switch_height"
+type = "float"
+label = "Head Switch Height"
+default = 4.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 1
+
+[[params]]
+id = "head_switch_skew"
+type = "float"
+label = "Head Switch Skew"
+default = 30.0
+min = -500.0
+max = 500.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "chroma_shift"
+type = "float"
+label = "Chroma Shift"
+default = 4.0
+min = -200.0
+max = 200.0
+slider_min = -30.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "chroma_smear"
+type = "float"
+label = "Chroma Smear"
+default = 12.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "snow"
+type = "float"
+label = "Snow"
+default = 6.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "saturation"
+type = "float"
+label = "Saturation"
+default = 80.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

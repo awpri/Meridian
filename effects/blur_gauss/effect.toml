@@ -1,0 +1,48 @@
+# T0-01 MRD Gauss Blur — effect manifest (single source of truth; see ARCHITECTURE §8)
+slug = "blur_gauss"
+display = "MRD Gauss Blur"
+match = "MRD_BlurGauss"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]        # cuda/directx join when the Windows rig exists (INF-08)
+
+docs = "Softens the image with a separable Gaussian, triangle, or box filter. Blur Width sets the overall softness in pixels; Direction restricts the blur to one axis. Edges: Repeat smears the border outward, fading gradually with the blur; Transparent fades and darkens at the frame; Hold Frame keeps a hard border locked to the layer bounds."
+
+[version]
+major = 1
+minor = 1
+bug = 1
+stage = "develop"
+build = 3
+
+[[params]]
+id = "width"
+type = "float"
+label = "Blur Width"
+default = 10.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "filter"
+type = "popup"
+label = "Filter"
+items = ["Gaussian", "Triangle", "Box"]
+default = 1
+
+[[params]]
+id = "direction"
+type = "popup"
+label = "Direction"
+items = ["Both", "Horizontal", "Vertical"]
+default = 1
+
+[[params]]
+id = "edge_mode"
+type = "popup"
+label = "Edges"
+items = ["Repeat", "Transparent", "Hold Frame"]
+default = 1

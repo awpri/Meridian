@@ -1,0 +1,100 @@
+# T1-18 MRD Edge Blur — effect manifest
+slug = "edge_blur"
+display = "MRD Edge Blur"
+match = "MRD_EdgeBlur"
+category = "Blur & Focus"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Finds the edges within the Matte layer and blurs the layer at those edges — softening a keyed or composited outline without touching the rest. Edges are where the matte's brightness changes (a white-on-transparent matte: its alpha); without a Matte, the layer's own edges. Edge Width widens the band around each edge (full-resolution pixels), Edge Threshold ignores faint edges and Edge Softness ramps the blur in; Edge Gain strengthens weak edges. Blur Width is the blur at full edge strength (full-resolution pixels, at most 48 render pixels). Show Edges displays the blur amount to tune the band."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_lsb8 = 2.0
+depth_lsb16 = 128
+notes = "Vogel-disk gather: device sin/cos/sqrt ulps move bilinear taps; the blur radius follows the edge band's smoothstep, so plane rounding (8/16-bit, device) moves radii near the band's rim"
+
+[[params]]
+id = "matte"
+type = "layer"
+label = "Matte"
+
+[[params]]
+id = "edge_width"
+type = "float"
+label = "Edge Width"
+default = 3.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "edge_threshold"
+type = "float"
+label = "Edge Threshold"
+default = 5.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "edge_softness"
+type = "float"
+label = "Edge Softness"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "edge_gain"
+type = "float"
+label = "Edge Gain"
+default = 100.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "blur_width"
+type = "float"
+label = "Blur Width"
+default = 10.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 48.0
+precision = 2
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 64.0
+min = 4.0
+max = 512.0
+slider_min = 8.0
+slider_max = 256.0
+precision = 0
+
+[[params]]
+id = "show_edges"
+type = "checkbox"
+label = "Show Edges"
+default = false

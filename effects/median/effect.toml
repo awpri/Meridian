@@ -1,0 +1,50 @@
+# T1-13 MRD Median — effect manifest
+slug = "median"
+display = "MRD Median"
+match = "MRD_Median"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "A median filter: each pixel becomes the middle value of its neighborhood, per channel. Removes isolated specks, dust and salt-and-pepper noise while keeping edges; larger radii flatten detail into a painterly look. Radius is in full-resolution pixels (at most 15 render pixels); Shape picks a square or round neighborhood. Median Alpha filters the alpha too (otherwise it is kept)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-6
+notes = "exact order statistic: GPU radix select and CPU nth_element pick the same source value"
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 2.0
+min = 0.0
+max = 30.0
+slider_min = 0.0
+slider_max = 15.0
+precision = 1
+
+[[params]]
+id = "shape"
+type = "popup"
+label = "Shape"
+items = ["Square", "Circle"]
+default = 2
+
+[[params]]
+id = "median_alpha"
+type = "checkbox"
+label = "Median Alpha"
+default = true
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

@@ -1,0 +1,288 @@
+# T2-33 MRD Night Sky — effect manifest (catalog NightSky: the real stars)
+slug = "night_sky"
+display = "MRD Night Sky"
+match = "MRD_NightSky"
+category = "Light"
+archetype = "point"
+gpu = ["metal"]
+time_varying = true   # twinkle
+
+docs = "The real night sky: the 5,000 stars visible to the naked eye (the Yale Bright Star Catalogue, to magnitude 6), placed where they are for a Location (a city, or Custom Latitude / Longitude / UTC Offset) at a local Year, Month, Day, Hour and Minute, so the constellations appear where expected. Animate Minute (it may run past 60) and the sky turns realistically, rising in the east and setting in the west. The view looks toward View Azimuth (0 North, 90 East) at View Altitude above the horizon, with a Field of View across the layer width (Fisheye for all-sky views up to 180 degrees). Magnitude Limit sets how faint a star still shows (about 3 in a city, 6 under a dark sky); bright stars are drawn larger, colored by their temperature (Star Color), twinkle (more near the horizon) and dim toward the horizon (Extinction). Mode draws the stars over the layer or renders a sky with a horizon glow and the ground. City times are standard time: add an hour for daylight saving."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+random_sets = 24
+notes = "per-star trig and exp on both sides; the device contracts the camera matrix into FMAs, moving a star by ~1e-5 px, and a bright star's Gaussian (amp ~3 x Brightness, sigma ~1 px) turns that into ~1e-5 x amp"
+
+[[params]]
+id = "location"
+type = "popup"
+label = "Location"
+items = ["Custom", "New York", "Los Angeles", "Chicago", "Toronto", "Mexico City", "Rio de Janeiro", "Buenos Aires", "London", "Paris", "Berlin", "Moscow", "Cairo", "Cape Town", "Dubai", "Mumbai", "Beijing", "Tokyo", "Sydney", "Auckland", "Honolulu", "Reykjavik"]
+default = 2
+
+[[params]]
+id = "latitude"
+type = "float"
+label = "Latitude"
+default = 40.7128
+min = -90.0
+max = 90.0
+slider_min = -90.0
+slider_max = 90.0
+precision = 4
+
+[[params]]
+id = "longitude"
+type = "float"
+label = "Longitude"
+default = -74.006
+min = -180.0
+max = 180.0
+slider_min = -180.0
+slider_max = 180.0
+precision = 4
+
+[[params]]
+id = "utc_offset"
+type = "float"
+label = "UTC Offset"
+default = -5.0
+min = -14.0
+max = 14.0
+slider_min = -14.0
+slider_max = 14.0
+precision = 2
+
+[[params]]
+id = "year"
+type = "float"
+label = "Year"
+default = 2026.0
+min = 1800.0
+max = 2200.0
+slider_min = 1900.0
+slider_max = 2100.0
+precision = 0
+
+[[params]]
+id = "month"
+type = "float"
+label = "Month"
+default = 6.0
+min = 1.0
+max = 12.0
+slider_min = 1.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "day"
+type = "float"
+label = "Day"
+default = 21.0
+min = 1.0
+max = 31.0
+slider_min = 1.0
+slider_max = 31.0
+precision = 0
+
+[[params]]
+id = "hour"
+type = "float"
+label = "Hour"
+default = 22.0
+min = 0.0
+max = 24.0
+slider_min = 0.0
+slider_max = 24.0
+precision = 2
+
+[[params]]
+id = "minute"
+type = "float"
+label = "Minute"
+default = 0.0
+min = -1000000.0
+max = 1000000.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 2
+
+[[params]]
+id = "view_azimuth"
+type = "angle"
+label = "View Azimuth"
+default = 180.0
+
+[[params]]
+id = "view_altitude"
+type = "float"
+label = "View Altitude"
+default = 35.0
+min = -90.0
+max = 90.0
+slider_min = -90.0
+slider_max = 90.0
+precision = 1
+
+[[params]]
+id = "view_roll"
+type = "angle"
+label = "View Roll"
+default = 0.0
+
+[[params]]
+id = "field_of_view"
+type = "float"
+label = "Field of View"
+default = 90.0
+min = 1.0
+max = 180.0
+slider_min = 1.0
+slider_max = 180.0
+precision = 1
+
+[[params]]
+id = "projection"
+type = "popup"
+label = "Projection"
+items = ["Perspective", "Fisheye"]
+default = 1
+
+[[params]]
+id = "magnitude_limit"
+type = "float"
+label = "Magnitude Limit"
+default = 5.0
+min = -1.0
+max = 6.0
+slider_min = -1.0
+slider_max = 6.0
+precision = 1
+
+[[params]]
+id = "brightness"
+type = "float"
+label = "Brightness"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "star_size"
+type = "float"
+label = "Star Size"
+default = 1.2
+min = 0.1
+max = 20.0
+slider_min = 0.2
+slider_max = 6.0
+precision = 2
+
+[[params]]
+id = "star_color"
+type = "float"
+label = "Star Color"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "twinkle"
+type = "float"
+label = "Twinkle"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "twinkle_speed"
+type = "float"
+label = "Twinkle Speed"
+default = 3.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "extinction"
+type = "float"
+label = "Extinction"
+default = 0.25
+min = 0.0
+max = 2.0
+slider_min = 0.0
+slider_max = 1.0
+precision = 2
+
+[[params]]
+id = "hide_below_horizon"
+type = "checkbox"
+label = "Hide Below Horizon"
+default = true
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Over Layer", "Sky"]
+default = 2
+
+[[params]]
+id = "sky_color"
+type = "color"
+label = "Sky Color"
+default = [3, 6, 15]
+
+[[params]]
+id = "glow_color"
+type = "color"
+label = "Horizon Glow Color"
+default = [60, 45, 30]
+
+[[params]]
+id = "glow_amount"
+type = "float"
+label = "Horizon Glow"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "glow_height"
+type = "float"
+label = "Glow Height"
+default = 15.0
+min = 1.0
+max = 90.0
+slider_min = 1.0
+slider_max = 45.0
+precision = 1
+
+[[params]]
+id = "ground_color"
+type = "color"
+label = "Ground Color"
+default = [5, 5, 5]

@@ -1,0 +1,156 @@
+# T3-06 MRD Bubble Warp 2 — effect manifest
+slug = "warp_bubble2"
+display = "MRD Bubble Warp 2"
+match = "MRD_WarpBubble2"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+time_varying = true   # Shift Speed drifts with time
+
+docs = "Two overlapping layers of bubbly noise warp the image for a richer, boiling distortion. Each layer has its own Amplitude, Size (full-resolution pixels), Detail and Shift Speed; Seed picks a different pattern."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "hash/FBM field is bit-identical; the bilinear sample inherits FMA ulps at floor() boundaries"
+
+[[params]]
+id = "amplitude"
+type = "float"
+label = "Amplitude"
+default = 18.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 220.0
+min = 4.0
+max = 4000.0
+slider_min = 10.0
+slider_max = 800.0
+precision = 1
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 3.0
+min = 1.0
+max = 6.0
+slider_min = 1.0
+slider_max = 6.0
+precision = 0
+
+[[params]]
+id = "shift_speed_x"
+type = "float"
+label = "Shift Speed X"
+default = 0.0
+min = -5000.0
+max = 5000.0
+slider_min = -300.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "shift_speed_y"
+type = "float"
+label = "Shift Speed Y"
+default = 0.0
+min = -5000.0
+max = 5000.0
+slider_min = -300.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "amplitude_2"
+type = "float"
+label = "Amplitude 2"
+default = 8.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "size_2"
+type = "float"
+label = "Size 2"
+default = 60.0
+min = 4.0
+max = 4000.0
+slider_min = 10.0
+slider_max = 800.0
+precision = 1
+
+[[params]]
+id = "detail_2"
+type = "float"
+label = "Detail 2"
+default = 2.0
+min = 1.0
+max = 6.0
+slider_min = 1.0
+slider_max = 6.0
+precision = 0
+
+[[params]]
+id = "shift_speed_x_2"
+type = "float"
+label = "Shift Speed X 2"
+default = 0.0
+min = -5000.0
+max = 5000.0
+slider_min = -300.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "shift_speed_y_2"
+type = "float"
+label = "Shift Speed Y 2"
+default = 0.0
+min = -5000.0
+max = 5000.0
+slider_min = -300.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false

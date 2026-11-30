@@ -1,0 +1,152 @@
+# T2-27 MRD Muzzle Flash — effect manifest
+slug = "muzzle_flash"
+display = "MRD Muzzle Flash"
+match = "MRD_MuzzleFlash"
+category = "Light"
+archetype = "neighborhood"
+time_varying = true   # changes every frame
+gpu = ["metal"]
+
+docs = "A procedural muzzle flash at Position pointing along Direction: a hot core and a burst of irregular flame rays, stretched forward, colored from Inner through Mid to Outer. Each frame gets a new random burst; Probability sets the chance a frame flashes at all (for bursts of fire). Size is in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/cos/sin/atan2/pow ulps x steep falloffs"
+
+[[params]]
+id = "position"
+type = "point"
+label = "Position"
+default = [40.0, 50.0]
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 120.0
+min = 1.0
+max = 5000.0
+slider_min = 5.0
+slider_max = 600.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 0.0
+
+[[params]]
+id = "forward_stretch"
+type = "float"
+label = "Forward Stretch"
+default = 150.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "rays"
+type = "float"
+label = "Rays"
+default = 7.0
+min = 0.0
+max = 24.0
+slider_min = 0.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "ray_randomness"
+type = "float"
+label = "Ray Randomness"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "ray_width"
+type = "angle"
+label = "Ray Width"
+default = 8.0
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 600.0
+precision = 1
+
+[[params]]
+id = "core_size"
+type = "float"
+label = "Core Size"
+default = 25.0
+min = 1.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "inner_color"
+type = "color"
+label = "Inner Color"
+default = [255, 255, 245]
+
+[[params]]
+id = "mid_color"
+type = "color"
+label = "Mid Color"
+default = [255, 215, 110]
+
+[[params]]
+id = "outer_color"
+type = "color"
+label = "Outer Color"
+default = [255, 110, 25]
+
+[[params]]
+id = "probability"
+type = "float"
+label = "Probability"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

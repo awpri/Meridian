@@ -1,0 +1,212 @@
+# T8-47 MRD Through Film Burn — effect manifest
+slug = "through_film_burn"
+display = "MRD Through Film Burn"
+match = "MRD_ThroughFilmBurn"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through a film burn: warm light bleeds in from the frame edge(s) (Sides) and floods up to Peak Bleed Width (percent of the frame) and Peak Intensity at the halfway point, the sprocket margin slides in (Sprocket Margin, full-resolution pixels), and dust specks and grain flicker every frame, all clearing toward the ends. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed specks / holes with one-pixel AA ramps: device sin/cos/sqrt ulps and floor() cell boundaries flip a few edge values"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "sides"
+type = "popup"
+label = "Sides"
+items = ["Left", "Right", "Both"]
+default = 3
+
+[[params]]
+id = "peak_bleed_width"
+type = "float"
+label = "Peak Bleed Width"
+default = 80.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "peak_intensity"
+type = "float"
+label = "Peak Intensity"
+default = 300.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 600.0
+precision = 1
+
+[[params]]
+id = "hot_color"
+type = "color"
+label = "Hot Color"
+default = [255, 245, 200]
+
+[[params]]
+id = "outer_color"
+type = "color"
+label = "Outer Color"
+default = [255, 90, 20]
+
+[[params]]
+id = "bleed_noise_size"
+type = "float"
+label = "Bleed Noise Size"
+default = 200.0
+min = 4.0
+max = 5000.0
+slider_min = 20.0
+slider_max = 800.0
+precision = 1
+
+[[params]]
+id = "bleed_speed"
+type = "float"
+label = "Bleed Speed"
+default = 2.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "sprocket_margin"
+type = "float"
+label = "Sprocket Margin"
+default = 60.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "hole_width"
+type = "float"
+label = "Hole Width"
+default = 30.0
+min = 1.0
+max = 500.0
+slider_min = 2.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "hole_height"
+type = "float"
+label = "Hole Height"
+default = 22.0
+min = 1.0
+max = 500.0
+slider_min = 2.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "hole_pitch"
+type = "float"
+label = "Hole Pitch"
+default = 70.0
+min = 4.0
+max = 2000.0
+slider_min = 10.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "roll_speed"
+type = "float"
+label = "Roll Speed"
+default = 400.0
+min = -100000.0
+max = 100000.0
+slider_min = -2000.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "speck_density"
+type = "float"
+label = "Speck Density"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "speck_size"
+type = "float"
+label = "Speck Size"
+default = 2.5
+min = 0.2
+max = 20.0
+slider_min = 0.5
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "specks"
+type = "float"
+label = "Specks"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "grain"
+type = "float"
+label = "Grain"
+default = 8.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 40.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

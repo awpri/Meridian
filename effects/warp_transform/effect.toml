@@ -1,0 +1,96 @@
+# T3-17 MRD Transform Warp — effect manifest
+slug = "warp_transform"
+display = "MRD Transform Warp"
+match = "MRD_WarpTransform"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Moves, scales, rotates and skews the layer around an Anchor Point, with a choice of what fills the space left behind: transparency, repeated tiles, mirrored tiles, or held edge pixels. Scale Width and Height stretch each axis. Antialias smooths edges when the image is shrunk or rotated."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "bilinear weights: FMA/division ulps; <=0.2% outliers where a sample lands on a floor() boundary"
+
+[[params]]
+id = "anchor"
+type = "point"
+label = "Anchor Point"
+default = [50.0, 50.0]
+
+[[params]]
+id = "position"
+type = "point"
+label = "Position"
+default = [50.0, 50.0]
+
+[[params]]
+id = "scale"
+type = "float"
+label = "Scale"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "scale_width"
+type = "float"
+label = "Scale Width"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "scale_height"
+type = "float"
+label = "Scale Height"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "rotation"
+type = "angle"
+label = "Rotation"
+default = 0.0
+
+[[params]]
+id = "skew"
+type = "float"
+label = "Skew"
+default = 0.0
+min = -85.0
+max = 85.0
+slider_min = -60.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 1
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

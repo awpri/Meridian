@@ -1,0 +1,55 @@
+# T0-06 MRD Color Tune — effect manifest
+slug = "color_tune"
+display = "MRD Color Tune"
+match = "MRD_ColorTune"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Adjusts hue, saturation, brightness, and contrast in one pass. Hue rotates colors around the wheel, Saturation scales color intensity (0 gives monochrome), Brightness shifts luminance, and Contrast expands or compresses it around middle gray. Alpha is preserved."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "hue"
+type = "angle"
+label = "Hue"
+default = 0.0
+
+[[params]]
+id = "saturation"
+type = "float"
+label = "Saturation"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "brightness"
+type = "float"
+label = "Brightness"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -50.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "contrast"
+type = "float"
+label = "Contrast"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1

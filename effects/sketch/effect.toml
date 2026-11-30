@@ -1,0 +1,128 @@
+# T4-06 MRD Sketch — effect manifest
+slug = "sketch"
+display = "MRD Sketch"
+match = "MRD_Sketch"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "A hand-drawn pencil sketch: outlines traced from the layer's edges (Outline Strength, Outline Threshold) plus two sets of jittered hatching strokes that darken with the tone. Line Spacing and Stroke Length are in full-resolution pixels, so the look holds at any resolution; Smooth Source simplifies detail first."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 16
+notes = "line screens: floor() line/stroke boundaries may flip on the device (<=0.5% of values); 16-bit tones move a line edge inside its antialiased pixel (~10 LSB16)"
+
+[[params]]
+id = "line_spacing"
+type = "float"
+label = "Line Spacing"
+default = 5.0
+min = 1.0
+max = 200.0
+slider_min = 2.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "hatch_angle"
+type = "angle"
+label = "Hatch Angle"
+default = 35.0
+
+[[params]]
+id = "stroke_length"
+type = "float"
+label = "Stroke Length"
+default = 25.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "stroke_jitter"
+type = "float"
+label = "Stroke Jitter"
+default = 35.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "hatching"
+type = "float"
+label = "Hatching"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "outline_strength"
+type = "float"
+label = "Outline Strength"
+default = 12.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 2
+
+[[params]]
+id = "outline_threshold"
+type = "float"
+label = "Outline Threshold"
+default = 30.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "smooth_source"
+type = "float"
+label = "Smooth Source"
+default = 1.5
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "pencil_color"
+type = "color"
+label = "Pencil Color"
+default = [45, 45, 50]
+
+[[params]]
+id = "paper_color"
+type = "color"
+label = "Paper Color"
+default = [248, 245, 236]
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

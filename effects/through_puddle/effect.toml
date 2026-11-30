@@ -1,0 +1,147 @@
+# T8-48 MRD Through Puddle — effect manifest
+slug = "through_puddle"
+display = "MRD Through Puddle"
+match = "MRD_ThroughPuddle"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through concentric puddle ripples around Center: the ripples swell to Peak Amplitude (full-resolution pixels) at the halfway point and calm as Progress moves from 0 to 100%, travelling Phase Travel outward over the transition. Inner/Outer Radius and Softness confine the ripples to a ring. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental warp map (device sin/cos ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "peak_amplitude"
+type = "float"
+label = "Peak Amplitude"
+default = 30.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "wavelength"
+type = "float"
+label = "Wavelength"
+default = 60.0
+min = 2.0
+max = 5000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "phase"
+type = "angle"
+label = "Phase"
+default = 0.0
+
+[[params]]
+id = "phase_travel"
+type = "angle"
+label = "Phase Travel"
+default = 720.0
+
+[[params]]
+id = "phase_speed"
+type = "float"
+label = "Phase Speed"
+default = 0.0
+min = -3600.0
+max = 3600.0
+slider_min = -360.0
+slider_max = 360.0
+precision = 1
+
+[[params]]
+id = "inner_radius"
+type = "float"
+label = "Inner Radius"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "inner_softness"
+type = "float"
+label = "Inner Softness"
+default = 40.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "outer_radius"
+type = "float"
+label = "Outer Radius"
+default = 2000.0
+min = 0.0
+max = 20000.0
+slider_min = 0.0
+slider_max = 3000.0
+precision = 1
+
+[[params]]
+id = "outer_softness"
+type = "float"
+label = "Outer Softness"
+default = 600.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false

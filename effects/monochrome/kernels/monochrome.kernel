@@ -1,0 +1,32 @@
+/* T4-23 MRD Monochrome — the shared color-op kernel (op chosen host-side); mirrors mrd::ColorOp. Values = MrdColorOpValues. */
+#ifndef MRD_MONOCHROME_KERNEL
+#define MRD_MONOCHROME_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_colorops_device.h"
+
+GF_KERNEL_FUNCTION(MrdColorOp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_COLOROP_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 s = ReadFloat4(inSrc, ((int)inXY.y + inOffY) * inSrcPitch + (int)inXY.x + inOffX,
+                              !!in16f);
+        float lx = inLayerX0 + (float)inXY.x + 0.5f;
+        float ly = inLayerY0 + (float)inXY.y + 0.5f;
+        float4 o = MrdColorOpPixel(s, lx, ly, inInvDsx, inInvDsy, inOp, inI0, inI1, inI2, inI3,
+                              (unsigned int)inSalt, inP0, inP1, inP2, inP3, inP4, inP5, inP6,
+                              inP7, inP8, inP9, inP10, inP11, inP12, inP13, inP14, inP15);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_MONOCHROME_KERNEL */

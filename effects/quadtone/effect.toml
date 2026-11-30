@@ -1,0 +1,51 @@
+# T4-22 MRD Quadtone — effect manifest
+slug = "quadtone"
+display = "MRD Quadtone"
+match = "MRD_Quadtone"
+category = "Stylize"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Maps the image's brightness onto four colors evenly spread from darkest to brightest, for rich posterized or print-like color grades."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "color_1"
+type = "color"
+label = "Color 1"
+default = [0, 0, 30]
+
+[[params]]
+id = "color_2"
+type = "color"
+label = "Color 2"
+default = [80, 30, 120]
+
+[[params]]
+id = "color_3"
+type = "color"
+label = "Color 3"
+default = [230, 90, 60]
+
+[[params]]
+id = "color_4"
+type = "color"
+label = "Color 4"
+default = [255, 245, 210]
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

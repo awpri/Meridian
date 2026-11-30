@@ -1,0 +1,210 @@
+# T2-09 MRD Z Glow — effect manifest
+slug = "z_glow"
+display = "MRD Z Glow"
+match = "MRD_ZGlow"
+category = "Light"
+archetype = "time"   # the estimated depth (Depth Source) averages over neighbouring frames
+expand_buffer = true   # the glow grows past the layer (PF_OutFlag_I_EXPAND_BUFFER, which the bounds_growing archetype set)
+gpu = ["metal"]
+
+docs = "Glows the bright parts of the layer by different amounts according to depth. Depth Source chooses where the depth comes from: Depth Layer (only the Depth layer: with none connected there is no depth and nothing glows), Layer Brightness (the Depth layer, else this layer's own brightness: the original behavior and the default), Estimated (Classic) (the depth engine's multi-cue estimate of this layer's own video, as MRD Depth Estimate at its default settings, averaged over five frames) or Estimated (AI) (a neural network, Depth Anything V2 Small through Core ML: it copes with smoke, interiors and flat scenes the Classic cues cannot; Apple silicon / macOS, needs its model file, and while the model is missing the Depth Source label says so and the Classic estimate is used instead). With an Estimated source the Depth layer is greyed out and the depth is far = white, so leave Depth Is on Black Is Near or flip it to invert the estimate. Depth values from Near Depth to Far Depth are split into Depth Layers slices; each slice's highlights (above Threshold, eased in by Knee, in the Glow Color) glow with a width and brightness between Width Near / Brightness Near and Width Far / Brightness Far (a pixel between two slices glows with both). Width Red / Green / Blue scale the width per channel for colored fringes; Intensity sets the overall glow, added or screened over the layer (or alone, with Glow Only)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+ai_gpu_eps = 1e-4
+ai_depth_lsb8 = 16.0
+ai_depth_lsb16 = 1024
+ai_gpu_outlier_frac = 0.0
+ai_depth_outlier_frac = 0.0
+depth_outlier_frac = 0.002
+notes = "extract + depth slices + separable exp-weighted scales + composite through float intermediates: device exp/division ulps; default depth tolerances hold (8/16-bit depth moves a pixel between slices by (layers - 1) / 255 of its glow at most). Depth Source = Estimated (Classic) (the depth engine's plane into the depth slices; the 8-bit CPU plane is quantized to the layer depth like a real Z-pass layer, the GPU plane is float): 8-bit vs 32f 20 of 30,720 values over 1 LSB with a maximum of 0.012 where a pixel moves between two depth slices (depth_outlier_frac 0.002). Depth Source / Method = Estimated (AI) (the ai_* keys, measured on the Metal rig with the real model, CHANGELOG 2026-10-07): a network turns a handful of input bytes that round differently (8 / 16 bpc vs 32f: 7 of 812,224 bytes of a 64 x 48 test frame differ by one level; the GPU path's cells differ from the CPU's by float ulps) into up to 5e-3 of difference in its near-ness map (mean 1e-3: fp16 inference is not stable at that scale), which the effect's gain then multiplies; the GPU path (the same network on the cells the Metal chain made) agrees with the CPU path to 4.8e-7 (2 sets: 8-bit vs 32f max 1.3 LSB, 16-bit 4 LSB16.)"
+
+[[params]]
+id = "depth"
+type = "layer"
+label = "Depth"
+enabled_when = { param = "depth_source", in = [1, 2] }   # greyed out for the Estimated sources: the estimate ignores it
+
+[[params]]
+id = "depth_is"
+type = "popup"
+label = "Depth Is"
+items = ["Black Is Near", "White Is Near"]
+default = 1
+
+[[params]]
+id = "near_depth"
+type = "float"
+label = "Near Depth"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "far_depth"
+type = "float"
+label = "Far Depth"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "depth_layers"
+type = "float"
+label = "Depth Layers"
+default = 4.0
+min = 2.0
+max = 4.0
+slider_min = 2.0
+slider_max = 4.0
+precision = 0
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "knee"
+type = "float"
+label = "Knee"
+default = 10.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "width_near"
+type = "float"
+label = "Width Near"
+default = 4.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "width_far"
+type = "float"
+label = "Width Far"
+default = 40.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "bright_near"
+type = "float"
+label = "Brightness Near"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "bright_far"
+type = "float"
+label = "Brightness Far"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "width_red"
+type = "float"
+label = "Width Red"
+default = 100.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "width_green"
+type = "float"
+label = "Width Green"
+default = 100.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "width_blue"
+type = "float"
+label = "Width Blue"
+default = 100.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 100.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "glow_color"
+type = "color"
+label = "Glow Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Add", "Screen"]
+default = 1
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false
+
+[[params]]
+id = "depth_source"
+type = "popup"
+label = "Depth Source"
+items = ["Depth Layer - a depth map you provide", "Layer Brightness - Depth layer, else this layer", "Estimated (Classic) - computed from this video", "Estimated (AI) - neural network, needs its model"]
+default = 2
+depth_ai_item = 4

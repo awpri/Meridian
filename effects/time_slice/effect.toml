@@ -1,0 +1,39 @@
+# T7-05 MRD Time Slice — effect manifest
+slug = "time_slice"
+display = "MRD Time Slice"
+match = "MRD_TimeSlice"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "A slit-scan: each row of the layer shows a different moment — the top row the current frame and each row further down up to Max Delay frames earlier (Bottom to Top reverses it), neighbouring frames blended so moving things stretch and bend."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+depth_lsb8 = 2.0
+notes = "blends of frames that were each rounded to 8 bits round once more (up to one extra LSB)"
+
+[[params]]
+id = "max_delay"
+type = "float"
+label = "Max Delay"
+default = 12.0
+min = 1.0
+max = 15.0
+slider_min = 1.0
+slider_max = 15.0
+precision = 0
+
+[[params]]
+id = "direction"
+type = "popup"
+label = "Direction"
+items = ["Top to Bottom", "Bottom to Top"]
+default = 1

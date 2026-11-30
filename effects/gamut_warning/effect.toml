@@ -1,0 +1,78 @@
+# T4-24 MRD Gamut Warning — effect manifest
+slug = "gamut_warning"
+display = "MRD Gamut Warning"
+match = "MRD_GamutWarning"
+category = "Utility"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Flags every pixel outside a legal range — too dark, too bright, or too saturated — with a striped warning color, so problem areas stand out before delivery. Other pixels can stay as they are, turn gray, or disappear. Stripe Size is in full-resolution pixels (0 = solid)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_outlier_frac = 0.002
+depth_outlier_frac = 0.005
+notes = "hard quantization/threshold steps: 1-ulp or 16-bit input rounding differences flip values that sit exactly on a step"
+
+[[params]]
+id = "min_luma"
+type = "float"
+label = "Min Luma"
+default = 6.3
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "max_luma"
+type = "float"
+label = "Max Luma"
+default = 92.2
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "max_chroma"
+type = "float"
+label = "Max Chroma"
+default = 80.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "flag_color"
+type = "color"
+label = "Flag Color"
+default = [255, 0, 255]
+
+[[params]]
+id = "stripe_size"
+type = "float"
+label = "Stripe Size"
+default = 8.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 40.0
+precision = 1
+
+[[params]]
+id = "others"
+type = "popup"
+label = "Other Pixels"
+items = ["Original", "Grayscale", "Transparent"]
+default = 1

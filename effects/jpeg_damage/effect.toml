@@ -1,0 +1,128 @@
+# T6-11 MRD JPEG Damage — effect manifest
+slug = "jpeg_damage"
+display = "MRD JPEG Damage"
+match = "MRD_JpegDamage"
+category = "Stylize"
+archetype = "neighborhood"
+time_varying = true   # decode errors re-roll over time
+gpu = ["metal"]
+
+docs = "Subjects the layer to JPEG compression artifacts and errors: each 8x8 block is transformed (DCT), its frequencies scaled and quantized, and rebuilt — blocking, ringing and color smearing grow as Quality drops. Block Scale enlarges the blocks (full-resolution pixels per cell) for more obvious artifacts; Low/Mid/High Frequency scale those bands before quantizing; Error Rate corrupts random blocks the way a damaged stream decodes, re-rolled Change Rate times per second."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.02
+depth_outlier_frac = 0.02
+notes = "quantization rounds DCT coefficients: an FMA-level (GPU) or 16-bit input difference can flip one coefficient on a rounding boundary by a quant step, which changes a WHOLE 8x8 block (64+ px): the budget is ~2 blocks of the 96x80 test frame"
+
+[[params]]
+id = "quality"
+type = "float"
+label = "Quality"
+default = 20.0
+min = 1.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "block_scale"
+type = "float"
+label = "Block Scale"
+default = 1.0
+min = 0.25
+max = 32.0
+slider_min = 0.25
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "low_frequency"
+type = "float"
+label = "Low Frequency"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "mid_frequency"
+type = "float"
+label = "Mid Frequency"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "high_frequency"
+type = "float"
+label = "High Frequency"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "error_rate"
+type = "float"
+label = "Error Rate"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "error_amount"
+type = "float"
+label = "Error Amount"
+default = 50.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "change_rate"
+type = "float"
+label = "Change Rate"
+default = 12.0
+min = 0.0
+max = 240.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

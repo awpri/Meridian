@@ -1,0 +1,69 @@
+# T5-09 MRD Matte Tools — effect manifest
+slug = "matte_tools"
+display = "MRD Matte Tools"
+match = "MRD_MatteTools"
+category = "Utility"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Grows, shrinks, feathers and inverts the layer's own alpha matte. Feather (full-resolution pixels) blurs the matte; Softness is the width of the levels ramp applied after it (100% keeps a plain feather), and Choke moves that ramp — positive shrinks the matte, negative spreads it. Invert flips the matte; View Matte shows it as gray."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+depth_lsb16 = 64
+notes = "levels on a blurred matte: Softness near 0 is a steep ramp, so input rounding x the slope (and rare device flips at the step)"
+
+[[params]]
+id = "feather"
+type = "float"
+label = "Feather"
+default = 0.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "choke"
+type = "float"
+label = "Choke"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 100.0
+min = 0.1
+max = 100.0
+slider_min = 0.1
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "invert"
+type = "checkbox"
+label = "Invert"
+default = false
+
+[[params]]
+id = "view"
+type = "popup"
+label = "View"
+items = ["Result", "Matte"]
+default = 1

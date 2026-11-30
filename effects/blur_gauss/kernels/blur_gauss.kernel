@@ -1,0 +1,35 @@
+/* T0-01 MRD Gauss Blur — single-source GPU kernel (Metal/CUDA/OpenCL/HLSL via
+** PrGPU KernelSupport). The separable pass itself is shared suite-wide from
+** core/kernels/mrd_blur_pass.h; this file just instantiates it for this plugin
+** binary and provides the CUDA host launcher.
+*/
+#ifndef MRD_BLUR_GAUSS_KERNEL
+#define MRD_BLUR_GAUSS_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_blur_pass.h"
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launcher — compiled when the Windows/CUDA rig lands (INF-08).
+** Grid shape mirrors aegl::GpuRun's Metal dispatch. */
+void MrdBlurPass_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int srcW, int srcH, int dstW, int dstH,
+    int offX, int offY, int horiz, int radius, int filter, int edge, float width,
+    int covOff, int covExtent)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdBlurPass<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, srcW, srcH, dstW, dstH,
+        offX, offY, horiz, radius, filter, edge, width, covOff, covExtent);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_BLUR_GAUSS_KERNEL */

@@ -1,0 +1,77 @@
+# T1-03 MRD Chroma Blur — effect manifest
+slug = "blur_chroma"
+display = "MRD Chroma Blur"
+match = "MRD_BlurChroma"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Splits the image into luminance and chrominance (Rec.709), blurs each by its own amount (full-resolution pixels) and recombines: blur only the chroma to clean up color noise and compression blockiness while keeping detail sharp, or only the luma for a dreamy look with crisp color. Luma Scale and Chroma Scale boost or remove either component (0% chroma = black and white)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "two separable passes of exp-weighted sums through a float intermediate: device exp/division ulps"
+
+[[params]]
+id = "luma_blur"
+type = "float"
+label = "Luma Blur"
+default = 0.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "chroma_blur"
+type = "float"
+label = "Chroma Blur"
+default = 20.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "luma_scale"
+type = "float"
+label = "Luma Scale"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "chroma_scale"
+type = "float"
+label = "Chroma Scale"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "filter"
+type = "popup"
+label = "Filter"
+items = ["Gaussian", "Triangle", "Box"]
+default = 1
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

@@ -1,0 +1,132 @@
+# T3-20 MRD Waves 2 — effect manifest
+slug = "warp_waves2"
+display = "MRD Waves 2"
+match = "MRD_WarpWaves2"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+time_varying = true   # Phase Speed animates with time
+
+docs = "Two overlapping sine-wave ripples for richer, water-like motion. Each set has its own Amplitude, Wavelength (full-resolution pixels), Direction, Phase and Phase Speed; Wave Type chooses sideways or back-and-forth displacement for both."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "amplitude"
+type = "float"
+label = "Amplitude"
+default = 16.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "wavelength"
+type = "float"
+label = "Wavelength"
+default = 180.0
+min = 2.0
+max = 8000.0
+slider_min = 10.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 0.0
+
+[[params]]
+id = "phase"
+type = "angle"
+label = "Phase"
+default = 0.0
+
+[[params]]
+id = "phase_speed"
+type = "float"
+label = "Phase Speed"
+default = 0.0
+min = -36000.0
+max = 36000.0
+slider_min = -720.0
+slider_max = 720.0
+precision = 1
+
+[[params]]
+id = "amplitude_2"
+type = "float"
+label = "Amplitude 2"
+default = 10.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "wavelength_2"
+type = "float"
+label = "Wavelength 2"
+default = 90.0
+min = 2.0
+max = 8000.0
+slider_min = 10.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "direction_2"
+type = "angle"
+label = "Direction 2"
+default = 70.0
+
+[[params]]
+id = "phase_2"
+type = "angle"
+label = "Phase 2"
+default = 0.0
+
+[[params]]
+id = "phase_speed_2"
+type = "float"
+label = "Phase Speed 2"
+default = 0.0
+min = -36000.0
+max = 36000.0
+slider_min = -720.0
+slider_max = 720.0
+precision = 1
+
+[[params]]
+id = "wave_type"
+type = "popup"
+label = "Wave Type"
+items = ["Transverse", "Longitudinal"]
+default = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false

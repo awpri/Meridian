@@ -1,0 +1,74 @@
+/* T0-06 MRD Color Tune — single-source GPU kernel (point op).
+** Mirrors mrd::ColorTuneRender (core/src/color.cpp): Rec.709 YCbCr basis
+** (0.2126/0.7152/0.0722; Cb scale 1.8556, Cr scale 1.5748), contrast around
+** Y=0.5, brightness add, hue+saturation folded into cosSat/sinSat computed
+** host-side so CPU and GPU rotate identically. Keep constants in sync.
+** Value order pinned by MrdColorTuneValues in core/kernels/mrd_kernel_values.h.
+** GPU worlds are BGRA: .z = R, .y = G, .x = B.
+*/
+#ifndef MRD_COLOR_TUNE_KERNEL
+#define MRD_COLOR_TUNE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+GF_KERNEL_FUNCTION(MrdColorTune,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inOffX))
+    ((int)(inOffY))
+    ((float)(inContrast))
+    ((float)(inBrightness))
+    ((float)(inCosSat))
+    ((float)(inSinSat)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        float4 s = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+
+        float Y  = s.z * 0.2126f + s.y * 0.7152f + s.x * 0.0722f;
+        float Cb = (s.x - Y) / 1.8556f;
+        float Cr = (s.z - Y) / 1.5748f;
+
+        float Y2  = (Y - 0.5f) * inContrast + 0.5f + inBrightness;
+        float Cb2 = Cb * inCosSat - Cr * inSinSat;
+        float Cr2 = Cb * inSinSat + Cr * inCosSat;
+
+        s.z = Y2 + 1.5748f * Cr2;                                /* R */
+        s.x = Y2 + 1.8556f * Cb2;                                /* B */
+        s.y = (Y2 - 0.2126f * s.z - 0.0722f * s.x) / 0.7152f;    /* G */
+        /* s.w (alpha) preserved */
+        WriteFloat4(s, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launcher — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdColorTune_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int offX, int offY,
+    float contrast, float brightness, float cosSat, float sinSat)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdColorTune<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, dstW, dstH, offX, offY,
+        contrast, brightness, cosSat, sinSat);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_COLOR_TUNE_KERNEL */

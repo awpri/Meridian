@@ -1,0 +1,81 @@
+# T8-52 MRD Tile Scatter — effect manifest
+slug = "tile_scatter"
+display = "MRD Tile Scatter"
+match = "MRD_TileScatter"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Breaks the picture into tiles that fly apart while the Transition To layer's tiles fly in and settle into place. Tile Size is in full-resolution pixels, Spread is how far tiles travel (in tiles), and Shrink makes flying tiles smaller. Seed changes every tile's direction and speed. 0% and 100% are exact copies of the two layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "nearest-pixel tile sampling: device division/FMA can move a sample across a pixel or tile edge; <=0.2% of values"
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "tile_size"
+type = "float"
+label = "Tile Size"
+default = 48.0
+min = 4.0
+max = 256.0
+slider_min = 8.0
+slider_max = 160.0
+precision = 1
+
+[[params]]
+id = "spread"
+type = "float"
+label = "Spread"
+default = 1.5
+min = 0.0
+max = 3.0
+slider_min = 0.0
+slider_max = 3.0
+precision = 2
+
+[[params]]
+id = "shrink"
+type = "float"
+label = "Shrink"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

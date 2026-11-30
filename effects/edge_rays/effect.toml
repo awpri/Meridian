@@ -1,0 +1,118 @@
+# T2-14 MRD Contour Rays — effect manifest
+slug = "edge_rays"
+display = "MRD Contour Rays"
+match = "MRD_ContourRays"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Beams of light emitted from the edges of the layer — its contrast edges and silhouette — radiating away from Center in Tint's color. Edge Gain strengthens faint edges and Edge Threshold ignores the weakest; Ray Length, Falloff and Samples shape the beams. An optional Matte layer scales the rays by where they start: Matte Type Scale uses its brightness, Color also tints the rays by the matte's colors region by region."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+depth_lsb16 = 24
+notes = "light paths: device exp/cos/sin/pow ulps move bilinear taps along rays x image gradient; 16bpc: Edge Gain (to 50x) x Intensity (to 50x) scale the Sobel of 16-bit input quantization (1/65536) — 16 LSB seen at 1000% x 778%"
+
+[[params]]
+id = "edge_threshold"
+type = "float"
+label = "Edge Threshold"
+default = 5.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "edge_gain"
+type = "float"
+label = "Edge Gain"
+default = 400.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 35.0]
+
+[[params]]
+id = "ray_length"
+type = "float"
+label = "Ray Length"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "falloff"
+type = "float"
+label = "Falloff"
+default = 50.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 300.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 64.0
+min = 4.0
+max = 512.0
+slider_min = 8.0
+slider_max = 256.0
+precision = 0
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [255, 255, 255]
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false
+
+[[params]]
+id = "matte"
+type = "layer"
+label = "Matte"
+
+[[params]]
+id = "matte_type"
+type = "popup"
+label = "Matte Type"
+items = ["Scale", "Color"]
+default = 1

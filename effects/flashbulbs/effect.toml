@@ -1,0 +1,150 @@
+# T2-26 MRD Flashbulbs — effect manifest
+slug = "flashbulbs"
+display = "MRD Flashbulbs"
+match = "MRD_Flashbulbs"
+category = "Light"
+archetype = "neighborhood"
+time_varying = true   # animates with time
+gpu = ["metal"]
+
+docs = "Paparazzi flashbulbs: flashes pop at random places inside the Area at Rate per second (Probability thins them out) and decay over Duration seconds, each a hot core with a soft glow of Size (percent of the frame diagonal). Pop briefly lifts the whole layer's exposure with each flash. Deterministic from Seed and the time — the same frame always renders the same flashes."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/cos/sin/pow ulps x steep falloffs"
+
+[[params]]
+id = "rate"
+type = "float"
+label = "Rate"
+default = 4.0
+min = 0.01
+max = 100.0
+slider_min = 0.1
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "probability"
+type = "float"
+label = "Probability"
+default = 85.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "duration"
+type = "float"
+label = "Duration"
+default = 0.08
+min = 0.001
+max = 10.0
+slider_min = 0.01
+slider_max = 1.0
+precision = 3
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 8.0
+min = 0.1
+max = 200.0
+slider_min = 0.5
+slider_max = 40.0
+precision = 1
+
+[[params]]
+id = "strength"
+type = "float"
+label = "Strength"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "pop"
+type = "float"
+label = "Pop"
+default = 30.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color"
+type = "color"
+label = "Color"
+default = [255, 250, 240]
+
+[[params]]
+id = "core"
+type = "float"
+label = "Core"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "area_center"
+type = "point"
+label = "Area Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "area_width"
+type = "float"
+label = "Area Width"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "area_height"
+type = "float"
+label = "Area Height"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

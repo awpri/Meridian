@@ -1,0 +1,61 @@
+# T0-05 MRD Vignette — effect manifest (frame-relative point op)
+slug = "vignette"
+display = "MRD Vignette"
+match = "MRD_Vignette"
+category = "Film"
+archetype = "point"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Darkens the frame toward its corners with a falloff fitted to the layer. Amount sets the maximum darkening, Size positions the falloff relative to the frame (100% reaches the corners), and Feather widens the transition. Roundness reshapes the falloff: positive values move toward a perfect circle, negative values hug the frame like a rounded rectangle. Alpha is untouched."
+
+[version]
+major = 1
+minor = 1
+bug = 0
+stage = "develop"
+build = 2
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 100.0
+min = 10.0
+max = 300.0
+slider_min = 50.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "feather"
+type = "float"
+label = "Feather"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+# Appended after v1.0 params — param IDs are positional and must stay stable.
+[[params]]
+id = "roundness"
+type = "float"
+label = "Roundness"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1

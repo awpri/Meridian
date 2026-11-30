@@ -1,0 +1,159 @@
+# T2-21 MRD Spotlight — effect manifest
+slug = "spotlight"
+display = "MRD Spotlight"
+match = "MRD_Spotlight"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Lights the layer with one or two spotlights: each light hangs Height (full-resolution pixels) above its Position and points at Aim; the cone of Beam angle (edges softened by Softness) falls on the image with realistic incidence shading and distance falloff (Falloff: 0 none, 2 physical). Ambient lights the whole layer evenly. The light multiplies the layer's colors."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/cos/sin/atan2/pow ulps x steep falloffs"
+
+[[params]]
+id = "light1_position"
+type = "point"
+label = "Light 1 Position"
+default = [35.0, 20.0]
+
+[[params]]
+id = "light1_height"
+type = "float"
+label = "Light 1 Height"
+default = 400.0
+min = 1.0
+max = 20000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "light1_aim"
+type = "point"
+label = "Light 1 Aim"
+default = [40.0, 55.0]
+
+[[params]]
+id = "light1_beam"
+type = "angle"
+label = "Light 1 Beam"
+default = 40.0
+
+[[params]]
+id = "light1_softness"
+type = "angle"
+label = "Light 1 Softness"
+default = 10.0
+
+[[params]]
+id = "light1_intensity"
+type = "float"
+label = "Light 1 Intensity"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "light1_color"
+type = "color"
+label = "Light 1 Color"
+default = [255, 245, 225]
+
+[[params]]
+id = "light2_enable"
+type = "checkbox"
+label = "Light 2 Enable"
+default = false
+
+[[params]]
+id = "light2_position"
+type = "point"
+label = "Light 2 Position"
+default = [70.0, 20.0]
+
+[[params]]
+id = "light2_height"
+type = "float"
+label = "Light 2 Height"
+default = 400.0
+min = 1.0
+max = 20000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "light2_aim"
+type = "point"
+label = "Light 2 Aim"
+default = [65.0, 55.0]
+
+[[params]]
+id = "light2_beam"
+type = "angle"
+label = "Light 2 Beam"
+default = 40.0
+
+[[params]]
+id = "light2_softness"
+type = "angle"
+label = "Light 2 Softness"
+default = 10.0
+
+[[params]]
+id = "light2_intensity"
+type = "float"
+label = "Light 2 Intensity"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "light2_color"
+type = "color"
+label = "Light 2 Color"
+default = [200, 220, 255]
+
+[[params]]
+id = "ambient"
+type = "float"
+label = "Ambient"
+default = 20.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "ambient_color"
+type = "color"
+label = "Ambient Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "falloff"
+type = "float"
+label = "Falloff"
+default = 1.0
+min = 0.0
+max = 4.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 2

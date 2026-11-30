@@ -1,0 +1,45 @@
+# T5-05 MRD Tint — effect manifest
+slug = "color_tint"
+display = "MRD Tint"
+match = "MRD_Tint"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Tints the shadows toward Tint Dark and the highlights toward Tint Light, blending between them by brightness. With Preserve Brightness on, the image keeps its own light and shade and only takes on the tint colors."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "tint_dark"
+type = "color"
+label = "Tint Dark"
+default = [0, 40, 110]
+
+[[params]]
+id = "tint_light"
+type = "color"
+label = "Tint Light"
+default = [255, 222, 170]
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "preserve_brightness"
+type = "checkbox"
+label = "Preserve Brightness"
+default = true

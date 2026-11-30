@@ -1,0 +1,102 @@
+/* T0-09 MRD Radial Gradient — single-source GPU kernel (generator).
+** Mirrors mrd::GradientRadialRender (core/src/gradient.cpp) — keep in sync.
+** Value order pinned by MrdGradientRadialValues in core/kernels/
+** mrd_kernel_values.h. GPU worlds are BGRA: .z = R, .y = G, .x = B, .w = A.
+*/
+#ifndef MRD_GRADIENT_RADIAL_KERNEL
+#define MRD_GRADIENT_RADIAL_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+GF_KERNEL_FUNCTION(MrdGradientRadial,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inOffX))
+    ((int)(inOffY))
+    ((float)(inLayerX0))
+    ((float)(inLayerY0))
+    ((float)(inCx))
+    ((float)(inCy))
+    ((float)(inInvRadius))
+    ((float)(inInnerR))
+    ((float)(inInnerG))
+    ((float)(inInnerB))
+    ((float)(inOuterR))
+    ((float)(inOuterG))
+    ((float)(inOuterB))
+    ((int)(inFalloff))
+    ((float)(inBlend)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        float4 s = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+
+        float px = inLayerX0 + (float)inXY.x + 0.5f;
+        float py = inLayerY0 + (float)inXY.y + 0.5f;
+        float dx = px - inCx;
+        float dy = py - inCy;
+        float t = sqrt(dx * dx + dy * dy) * inInvRadius;
+        t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+        if (inFalloff == 1)   /* Smooth */
+        {
+            t = t * t * (3.0f - 2.0f * t);
+        }
+
+        float gr = inInnerR + (inOuterR - inInnerR) * t;
+        float gg = inInnerG + (inOuterG - inInnerG) * t;
+        float gb = inInnerB + (inOuterB - inInnerB) * t;
+
+        /* Premultiplied blend against the opaque gradient (mirrors core;
+        ** BGRA: z=R, y=G, x=B, w=A). Exact endpoints. */
+        if (inBlend >= 1.0f)
+        {
+            s.z = gr; s.y = gg; s.x = gb; s.w = 1.0f;
+        }
+        else if (inBlend > 0.0f)
+        {
+            float pr = s.z * s.w + (gr - s.z * s.w) * inBlend;
+            float pg = s.y * s.w + (gg - s.y * s.w) * inBlend;
+            float pb = s.x * s.w + (gb - s.x * s.w) * inBlend;
+            float oa = s.w + (1.0f - s.w) * inBlend;
+            float inv = oa > 1e-6f ? 1.0f / oa : 0.0f;
+            s.z = pr * inv; s.y = pg * inv; s.x = pb * inv; s.w = oa;
+        }
+        WriteFloat4(s, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launcher — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdGradientRadial_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int offX, int offY,
+    float layerX0, float layerY0, float cx, float cy, float invRadius,
+    float innerR, float innerG, float innerB,
+    float outerR, float outerG, float outerB,
+    int falloff, float blend)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdGradientRadial<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, dstW, dstH, offX, offY,
+        layerX0, layerY0, cx, cy, invRadius,
+        innerR, innerG, innerB, outerR, outerG, outerB, falloff, blend);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_GRADIENT_RADIAL_KERNEL */

@@ -1,0 +1,115 @@
+# T3-28 MRD Warped Mirror — effect manifest
+slug = "warp_mirror"
+display = "MRD Warped Mirror"
+match = "MRD_WarpMirror"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+time_varying = true   # Ripple Speed animates with time
+
+docs = "A warped mirror: one side of an axis (through Axis Point at Axis Angle; Mirror Side picks which) shows the other side reflected, its depth stretched by Stretch and rippled along the axis like a reflection in moving water — Ripple Amplitude and Ripple Wavelength in full-resolution pixels, growing with distance from the axis by Ripple Growth, moving with Ripple Speed."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "axis_point"
+type = "point"
+label = "Axis Point"
+default = [50.0, 60.0]
+
+[[params]]
+id = "axis_angle"
+type = "angle"
+label = "Axis Angle"
+default = 0.0
+
+[[params]]
+id = "mirror_side"
+type = "popup"
+label = "Mirror Side"
+items = ["Below / Right", "Above / Left"]
+default = 1
+
+[[params]]
+id = "stretch"
+type = "float"
+label = "Stretch"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 10.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "ripple_amplitude"
+type = "float"
+label = "Ripple Amplitude"
+default = 6.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "ripple_wavelength"
+type = "float"
+label = "Ripple Wavelength"
+default = 30.0
+min = 2.0
+max = 4000.0
+slider_min = 4.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "ripple_growth"
+type = "float"
+label = "Ripple Growth"
+default = 100.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "ripple_phase"
+type = "angle"
+label = "Ripple Phase"
+default = 0.0
+
+[[params]]
+id = "ripple_speed"
+type = "float"
+label = "Ripple Speed"
+default = 180.0
+min = -36000.0
+max = 36000.0
+slider_min = -1440.0
+slider_max = 1440.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

@@ -1,0 +1,101 @@
+# T8-51 MRD Static Dissolve — effect manifest
+slug = "static_dissolve"
+display = "MRD Static Dissolve"
+match = "MRD_StaticDissolve"
+category = "Transitions"
+archetype = "two_input"
+gpu = ["metal"]
+time_varying = true   # Animate Static / Shimmer Pattern key the cache on time
+
+docs = "Dissolves to the Transition To layer through random noise: Pixel Static switches blocks of Speckle Size pixels in random order, Speckle uses soft noise blobs. Static Amount mixes flickering TV static over the picture, strongest at the halfway point. Animate Static makes the static change every frame; Shimmer Pattern re-randomizes the dissolve order every frame for a boiling look. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "2 16-bit LSB; <=0.2% outliers at steep soft edges"
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "style"
+type = "popup"
+label = "Style"
+items = ["Pixel Static", "Speckle"]
+default = 1
+
+[[params]]
+id = "speckle_size"
+type = "float"
+label = "Speckle Size"
+default = 2.0
+min = 1.0
+max = 256.0
+slider_min = 1.0
+slider_max = 64.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "static_amount"
+type = "float"
+label = "Static Amount"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "animate_static"
+type = "checkbox"
+label = "Animate Static"
+default = true
+
+[[params]]
+id = "shimmer"
+type = "checkbox"
+label = "Shimmer Pattern"
+default = false
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1

@@ -1,0 +1,31 @@
+# T0-07 MRD Mosaic Average — effect manifest
+slug = "mosaic_average"
+display = "MRD Mosaic Average"
+match = "MRD_MosaicAverage"
+category = "Stylize"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "MRD Mosaic's cells filled with their AVERAGE color instead of the color at their center: smoother, flicker-free blocks for censoring and pixel-art looks. Cell Size is in full-resolution pixels; the grid is anchored to the layer, so it stays put in previews and partial renders, and cells over the layer's edge fade with the transparency they cover."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+notes = "per-cell sums in the same order on every device; one division per cell and per pixel (unpremultiply)"
+
+[[params]]
+id = "cell_size"
+type = "float"
+label = "Cell Size"
+default = 16.0
+min = 1.0
+max = 1000.0
+slider_min = 1.0
+slider_max = 200.0
+precision = 1

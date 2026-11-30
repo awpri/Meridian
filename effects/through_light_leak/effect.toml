@@ -1,0 +1,146 @@
+# T8-43 MRD Through Light Leak — effect manifest
+slug = "through_light_leak"
+display = "MRD Through Light Leak"
+match = "MRD_ThroughLightLeak"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through a film light leak: warm blobs of light flood in from the frame edges, wandering and breathing as the clip plays, swelling to Peak Intensity halfway through and clearing toward the ends. Organic breaks the light up; Blend screens (never clips) or adds it. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/cos/sin/pow ulps x steep falloffs"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "leaks"
+type = "float"
+label = "Leaks"
+default = 3.0
+min = 1.0
+max = 4.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 0
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 60.0
+min = 1.0
+max = 400.0
+slider_min = 5.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "stretch"
+type = "float"
+label = "Stretch"
+default = 1.6
+min = 0.1
+max = 10.0
+slider_min = 0.25
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "color_a"
+type = "color"
+label = "Color A"
+default = [255, 120, 40]
+
+[[params]]
+id = "color_b"
+type = "color"
+label = "Color B"
+default = [255, 50, 110]
+
+[[params]]
+id = "peak_intensity"
+type = "float"
+label = "Peak Intensity"
+default = 250.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 600.0
+precision = 1
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Screen", "Add"]
+default = 1
+
+[[params]]
+id = "organic"
+type = "float"
+label = "Organic"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "organic_size"
+type = "float"
+label = "Organic Size"
+default = 250.0
+min = 4.0
+max = 10000.0
+slider_min = 20.0
+slider_max = 1500.0
+precision = 1
+
+[[params]]
+id = "speed"
+type = "float"
+label = "Speed"
+default = 0.3
+min = -100.0
+max = 100.0
+slider_min = 0.0
+slider_max = 3.0
+precision = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

@@ -1,0 +1,247 @@
+# T2-31 MRD Light 3D — effect manifest
+slug = "light_3d"
+display = "MRD Light 3D"
+match = "MRD_Light3D"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Relights a 3D render with up to four point lights. The layer is the surface color (an ambient or diffuse pass) and the Normal Map layer gives the surface direction at each pixel (a normal pass rendered with it; Normal Map Y says whether its green channel points up, as in OpenGL, or down, as in DirectX) — without one the surface is flat. Each light has a Position over the image, a Height above it (full-resolution pixels), a Color and an Intensity; Lights sets how many are on. Diffuse and Specular scale the matte and shiny parts of the lighting, Shininess tightens the highlights, Falloff Distance dims lights with distance (0 = no falloff) and Ambient keeps unlit areas visible. Show Normals displays the decoded normals."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+depth_lsb16 = 32
+notes = "per-pixel lighting through device sqrt/pow ulps; specular pow(n.h, Shininess up to 500) amplifies the normal map's 16-bit quantization (decoded x2, then normalized): 15 LSB on a few highlight pixels at Shininess 485"
+
+[[params]]
+id = "normal_map"
+type = "layer"
+label = "Normal Map"
+
+[[params]]
+id = "normal_map_y"
+type = "popup"
+label = "Normal Map Y"
+items = ["Up (OpenGL)", "Down (DirectX)"]
+default = 1
+
+[[params]]
+id = "lights"
+type = "float"
+label = "Lights"
+default = 2.0
+min = 1.0
+max = 4.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 0
+
+[[params]]
+id = "light_1_position"
+type = "point"
+label = "Light 1 Position"
+default = [25.0, 25.0]
+
+[[params]]
+id = "light_1_height"
+type = "float"
+label = "Light 1 Height"
+default = 300.0
+min = 1.0
+max = 100000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "light_1_color"
+type = "color"
+label = "Light 1 Color"
+default = [255, 250, 240]
+
+[[params]]
+id = "light_1_intensity"
+type = "float"
+label = "Light 1 Intensity"
+default = 80.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "light_2_position"
+type = "point"
+label = "Light 2 Position"
+default = [80.0, 30.0]
+
+[[params]]
+id = "light_2_height"
+type = "float"
+label = "Light 2 Height"
+default = 300.0
+min = 1.0
+max = 100000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "light_2_color"
+type = "color"
+label = "Light 2 Color"
+default = [120, 170, 255]
+
+[[params]]
+id = "light_2_intensity"
+type = "float"
+label = "Light 2 Intensity"
+default = 30.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "light_3_position"
+type = "point"
+label = "Light 3 Position"
+default = [50.0, 90.0]
+
+[[params]]
+id = "light_3_height"
+type = "float"
+label = "Light 3 Height"
+default = 300.0
+min = 1.0
+max = 100000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "light_3_color"
+type = "color"
+label = "Light 3 Color"
+default = [255, 160, 90]
+
+[[params]]
+id = "light_3_intensity"
+type = "float"
+label = "Light 3 Intensity"
+default = 50.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "light_4_position"
+type = "point"
+label = "Light 4 Position"
+default = [85.0, 85.0]
+
+[[params]]
+id = "light_4_height"
+type = "float"
+label = "Light 4 Height"
+default = 300.0
+min = 1.0
+max = 100000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "light_4_color"
+type = "color"
+label = "Light 4 Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "light_4_intensity"
+type = "float"
+label = "Light 4 Intensity"
+default = 50.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "diffuse"
+type = "float"
+label = "Diffuse"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "specular"
+type = "float"
+label = "Specular"
+default = 20.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "shininess"
+type = "float"
+label = "Shininess"
+default = 30.0
+min = 1.0
+max = 500.0
+slider_min = 1.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "falloff_distance"
+type = "float"
+label = "Falloff Distance"
+default = 0.0
+min = 0.0
+max = 100000.0
+slider_min = 0.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "ambient"
+type = "float"
+label = "Ambient"
+default = 15.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "ambient_color"
+type = "color"
+label = "Ambient Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "show_normals"
+type = "checkbox"
+label = "Show Normals"
+default = false

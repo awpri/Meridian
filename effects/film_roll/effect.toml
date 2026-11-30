@@ -1,0 +1,139 @@
+# T8-75 MRD Film Roll — effect manifest
+slug = "film_roll"
+display = "MRD Film Roll"
+match = "MRD_FilmRoll"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # the film damage changes every frame
+
+docs = "Changes to the Transition To layer like film slipping in a projector gate: as Progress runs from 0 to 100%, this layer rolls up and off the frame while the next one rolls on from below, the two separated by a Frame Line (full-resolution pixels, in Line Color). Ease In/Out starts and stops the roll smoothly. While it rolls the film is damaged — the frame Shakes, Flickers, and picks up Scratches, Dust, hairs and Stains — most strongly mid-roll; Damage scales all of it. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "the roll's bilinear rows and the film damage (hashed specks, device sqrt/exp/cos ulps at speck and scratch edges)"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "frame_line"
+type = "float"
+label = "Frame Line"
+default = 24.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "line_color"
+type = "color"
+label = "Line Color"
+default = [10, 8, 6]
+
+[[params]]
+id = "ease"
+type = "checkbox"
+label = "Ease In/Out"
+default = true
+
+[[params]]
+id = "damage"
+type = "float"
+label = "Damage"
+default = 60.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "shake"
+type = "float"
+label = "Shake"
+default = 6.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 40.0
+precision = 1
+
+[[params]]
+id = "flicker"
+type = "float"
+label = "Flicker"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "scratches"
+type = "float"
+label = "Scratches"
+default = 3.0
+min = 0.0
+max = 8.0
+slider_min = 0.0
+slider_max = 8.0
+precision = 0
+
+[[params]]
+id = "dust"
+type = "float"
+label = "Dust"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "stains"
+type = "float"
+label = "Stains"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

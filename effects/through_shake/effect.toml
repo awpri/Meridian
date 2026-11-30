@@ -1,0 +1,107 @@
+# T8-50 MRD Through Shake — effect manifest
+slug = "through_shake"
+display = "MRD Through Shake"
+match = "MRD_ThroughShake"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through a camera shake: both sides jolt by random offsets, rotations and zooms up to Peak Shake (full-resolution pixels), Peak Rotation and Peak Zoom at the halfway point, calming toward the ends. Shake Rate sets how many new jolts per second; Seed picks a different shake. Mirror edges hide the frame border. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "affine warp: bilinear weights, FMA/division ulps; <=0.2% outliers on floor() boundaries"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "peak_shake"
+type = "float"
+label = "Peak Shake"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "peak_rotation"
+type = "float"
+label = "Peak Rotation"
+default = 4.0
+min = 0.0
+max = 180.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "peak_zoom"
+type = "float"
+label = "Peak Zoom"
+default = 8.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "shake_rate"
+type = "float"
+label = "Shake Rate"
+default = 24.0
+min = 0.0
+max = 240.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 3
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

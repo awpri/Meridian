@@ -1,0 +1,87 @@
+# T3-24 MRD Pixel Sort — effect manifest
+slug = "pixel_sort"
+display = "MRD Pixel Sort"
+match = "MRD_PixelSort"
+category = "Stylize"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Sorts runs of pixels along horizontal or vertical lines: wherever the Sort By value (luminance, hue, saturation or brightness) lies between Threshold Low and Threshold High, the run of such pixels is reordered by that value (Ascending or Descending), in stretches of at most Span pixels (full-resolution, up to 64 at render size) whose boundaries are staggered line by line (Seed). Pixels are moved, never blended."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-6
+gpu_outlier_frac = 0.002
+depth_outlier_frac = 0.005
+notes = "exact rank selection copies source pixels; a key computed one ulp apart on the device can flip a tie or a threshold edge (rare swapped pixels); 8/16-bit input rounding can reorder near-equal keys or move a pixel across a threshold, swapping whole pixels (<=0.5% of values)"
+
+[[params]]
+id = "direction"
+type = "popup"
+label = "Direction"
+items = ["Horizontal", "Vertical"]
+default = 1
+
+[[params]]
+id = "sort_by"
+type = "popup"
+label = "Sort By"
+items = ["Luminance", "Hue", "Saturation", "Brightness"]
+default = 1
+
+[[params]]
+id = "order"
+type = "popup"
+label = "Order"
+items = ["Ascending", "Descending"]
+default = 1
+
+[[params]]
+id = "threshold_low"
+type = "float"
+label = "Threshold Low"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "threshold_high"
+type = "float"
+label = "Threshold High"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "span"
+type = "float"
+label = "Span"
+default = 48.0
+min = 2.0
+max = 1000.0
+slider_min = 2.0
+slider_max = 64.0
+precision = 0
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

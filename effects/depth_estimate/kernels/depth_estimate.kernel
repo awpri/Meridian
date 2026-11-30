@@ -1,0 +1,17 @@
+/* MRD Depth Estimate — the depth estimation engine's kernels (core/kernels/mrd_depth_kernels.h: MrdDepthDown /
+** Temporal / Cue / Sky / ParSmooth / ParStats / ParCell / Rows / Global / Fuse / Guide / Apply, and the motion
+** field's MrdFlowDown / Coarse / Refine); mirror mrd::DepthAnalyze / DepthSynthesize. Values = MrdDepthValues /
+** MrdFlowValues. */
+#ifndef MRD_DEPTH_ESTIMATE_KERNEL
+#define MRD_DEPTH_ESTIMATE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_flow_device.h"
+#include "mrd_depth_device.h"
+#include "mrd_depth_kernels.h"
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_DEPTH_ESTIMATE_KERNEL */

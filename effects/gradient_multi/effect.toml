@@ -1,0 +1,143 @@
+# T5-16 MRD Gradient Multi — effect manifest
+slug = "gradient_multi"
+display = "MRD Gradient Multi"
+match = "MRD_GradientMulti"
+category = "Generate"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "A smooth multi-color gradient across the frame from up to six control points (Points; each a Point and a Color): every pixel blends the colors by closeness, so each point's color is exact at the point and melts into its neighbors. Falloff sets how far each color reaches — low values blend broadly, high values give each point its own region. Blend Mode and Opacity combine the gradient with the layer (Normal lays it over; Multiply, Screen, Add and Overlay tint the layer and keep its alpha). Dither breaks up banding."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-5
+notes = "inverse-distance weights through device log/exp ulps"
+
+[[params]]
+id = "points"
+type = "float"
+label = "Points"
+default = 4.0
+min = 2.0
+max = 6.0
+slider_min = 2.0
+slider_max = 6.0
+precision = 0
+
+[[params]]
+id = "point_1"
+type = "point"
+label = "Point 1"
+default = [15.0, 15.0]
+
+[[params]]
+id = "color_1"
+type = "color"
+label = "Color 1"
+default = [230, 60, 50]
+
+[[params]]
+id = "point_2"
+type = "point"
+label = "Point 2"
+default = [85.0, 15.0]
+
+[[params]]
+id = "color_2"
+type = "color"
+label = "Color 2"
+default = [250, 200, 40]
+
+[[params]]
+id = "point_3"
+type = "point"
+label = "Point 3"
+default = [15.0, 85.0]
+
+[[params]]
+id = "color_3"
+type = "color"
+label = "Color 3"
+default = [40, 90, 220]
+
+[[params]]
+id = "point_4"
+type = "point"
+label = "Point 4"
+default = [85.0, 85.0]
+
+[[params]]
+id = "color_4"
+type = "color"
+label = "Color 4"
+default = [40, 180, 90]
+
+[[params]]
+id = "point_5"
+type = "point"
+label = "Point 5"
+default = [50.0, 50.0]
+
+[[params]]
+id = "color_5"
+type = "color"
+label = "Color 5"
+default = [255, 255, 255]
+
+[[params]]
+id = "point_6"
+type = "point"
+label = "Point 6"
+default = [50.0, 15.0]
+
+[[params]]
+id = "color_6"
+type = "color"
+label = "Color 6"
+default = [200, 60, 200]
+
+[[params]]
+id = "falloff"
+type = "float"
+label = "Falloff"
+default = 2.0
+min = 0.5
+max = 8.0
+slider_min = 0.5
+slider_max = 6.0
+precision = 2
+
+[[params]]
+id = "blend_mode"
+type = "popup"
+label = "Blend Mode"
+items = ["Normal", "Multiply", "Screen", "Add", "Overlay"]
+default = 1
+
+[[params]]
+id = "opacity"
+type = "float"
+label = "Opacity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "dither"
+type = "float"
+label = "Dither"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

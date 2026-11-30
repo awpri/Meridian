@@ -1,0 +1,56 @@
+# T0-03 MRD Glow — effect manifest (first bounds-growing effect)
+slug = "glow"
+display = "MRD Glow"
+match = "MRD_Glow"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Makes bright areas bloom. Pixels above Threshold are extracted, softened by Width, scaled by Intensity, and layered back with Add or Screen blending. The glow spreads naturally past the layer's edges and fades out with the blur."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 0.6
+min = 0.0
+max = 1.0
+slider_min = 0.0
+slider_max = 1.0
+precision = 3
+
+[[params]]
+id = "width"
+type = "float"
+label = "Width"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 150.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Blend"
+items = ["Add", "Screen"]
+default = 1

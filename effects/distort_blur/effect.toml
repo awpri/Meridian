@@ -1,0 +1,134 @@
+# T3-02 MRD Distort Blur — effect manifest
+slug = "distort_blur"
+display = "MRD Distort Blur"
+match = "MRD_DistortBlur"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+time_varying = true   # animates with time
+
+docs = "Blurs the layer along the slope of a lens: each pixel is smeared from -Blur Length to +Blur Length along the lens tilt with Samples taps, so the blur follows the lens's shapes. The lens is the Lens layer's brightness (the layer itself when Lens is not set), smoothed by Lens Smooth — or, with Lens Source Noise, an evolving noise field (Noise Size, Noise Detail, Evolution, Evolution Speed). Blur Length is in full-resolution pixels at full tilt."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-3
+gpu_outlier_frac = 0.002
+depth_lsb16 = 192
+notes = "the lens slope scale (Lens Height, x Noise Size/16 for the noise lens: up to ~350) amplifies 1-ulp device differences in the lens height (FMA contraction in the noise / blur sums) into ~1e-5 of normal tilt; x up to 100 px of Refraction x sharp source edges that is up to ~2.4e-3 (under an 8-bit LSB; <=0.2% of values above 2e-3). 16-bit input quantizes the lens height likewise (up to ~130 LSB16 at sharp edges with per-channel amounts up to 4x)"
+
+[[params]]
+id = "lens"
+type = "layer"
+label = "Lens"
+
+[[params]]
+id = "lens_source"
+type = "popup"
+label = "Lens Source"
+items = ["Lens Layer", "Noise"]
+default = 1
+
+[[params]]
+id = "lens_height"
+type = "float"
+label = "Lens Height"
+default = 8.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "lens_smooth"
+type = "float"
+label = "Lens Smooth"
+default = 2.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "refraction"
+type = "float"
+label = "Blur Length"
+default = 12.0
+min = -1000.0
+max = 1000.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 12.0
+min = 2.0
+max = 64.0
+slider_min = 2.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "noise_size"
+type = "float"
+label = "Noise Size"
+default = 150.0
+min = 2.0
+max = 5000.0
+slider_min = 10.0
+slider_max = 600.0
+precision = 1
+
+[[params]]
+id = "noise_detail"
+type = "float"
+label = "Noise Detail"
+default = 3.0
+min = 1.0
+max = 8.0
+slider_min = 1.0
+slider_max = 8.0
+precision = 0
+
+[[params]]
+id = "evolution"
+type = "float"
+label = "Evolution"
+default = 0.0
+min = -100000.0
+max = 100000.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "evolution_speed"
+type = "float"
+label = "Evolution Speed"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -2.0
+slider_max = 2.0
+precision = 2
+
+[[params]]
+id = "noise_seed"
+type = "float"
+label = "Noise Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

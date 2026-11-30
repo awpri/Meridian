@@ -1,0 +1,64 @@
+# T2-30 MRD Orthicon Glow — effect manifest
+slug = "glow_orthicon"
+display = "MRD Orthicon Glow"
+match = "MRD_GlowOrthicon"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]
+
+docs = "The 'dark glow' of old image-orthicon TV cameras: the image darkens in a halo around parts brighter than Threshold, while the bright parts themselves stay. Width sets the halo size (full-resolution pixels), Darkness its depth, Softness feathers the threshold."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "extract + separable exp-weighted scales + composite through float intermediates: device exp/division ulps"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 5.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 25.0
+precision = 1
+
+[[params]]
+id = "width"
+type = "float"
+label = "Width"
+default = 50.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "darkness"
+type = "float"
+label = "Darkness"
+default = 80.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1

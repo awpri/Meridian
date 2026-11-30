@@ -1,0 +1,138 @@
+# T1-11 MRD Prism Defocus — effect manifest
+slug = "prism_defocus"
+display = "MRD Prism Defocus"
+match = "MRD_PrismDefocus"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Defocuses each color channel into a ring of its own size, like light split by a prism: bright points become overlapping red, green and blue bokeh rings. Radius is the base circle of confusion (full-resolution pixels); Red/Green/Blue Size scale each channel's ring (percent); Ring Thickness sets how much of each disc is filled (100% = solid discs)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "aperture metric (sqrt, polygon normals via device cos/sin) x AA edge ramp, pow gamma domain: device transcendental ulps"
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 12.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "red_size"
+type = "float"
+label = "Red Size"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "green_size"
+type = "float"
+label = "Green Size"
+default = 120.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blue_size"
+type = "float"
+label = "Blue Size"
+default = 140.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "ring_thickness"
+type = "float"
+label = "Ring Thickness"
+default = 35.0
+min = 1.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "rim_brightness"
+type = "float"
+label = "Rim Brightness"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "iris_points"
+type = "float"
+label = "Iris Points"
+default = 0.0
+min = 0.0
+max = 12.0
+slider_min = 0.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "roundness"
+type = "float"
+label = "Roundness"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "iris_rotation"
+type = "angle"
+label = "Iris Rotation"
+default = 0.0
+
+[[params]]
+id = "use_gamma"
+type = "checkbox"
+label = "Use Gamma"
+default = true
+
+[[params]]
+id = "gamma"
+type = "float"
+label = "Gamma"
+default = 2.2
+min = 0.1
+max = 5.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

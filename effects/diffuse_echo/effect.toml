@@ -1,0 +1,95 @@
+# T7-16 MRD Diffuse Echo — effect manifest
+slug = "diffuse_echo"
+display = "MRD Diffuse Echo"
+match = "MRD_DiffuseEcho"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Echo trails that scatter: like MRD Echo, but each echo is thrown off by a random offset that grows with its age (Spread, full-resolution pixels per echo), so the trail diffuses into a cloud of ghosts. Deterministic from Seed."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+notes = "affine echo taps: bilinear weights / cos-sin-pow of the per-echo transform (host, double) -> device FMA ulps; a 16-frame fold adds up to one 8-bit LSB"
+
+[[params]]
+id = "echoes"
+type = "float"
+label = "Echoes"
+default = 6.0
+min = 1.0
+max = 15.0
+slider_min = 1.0
+slider_max = 15.0
+precision = 0
+
+[[params]]
+id = "echo_frames"
+type = "float"
+label = "Echo Frames"
+default = -2.0
+min = -60.0
+max = 60.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 0
+
+[[params]]
+id = "starting_intensity"
+type = "float"
+label = "Starting Intensity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "decay"
+type = "float"
+label = "Decay"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "spread"
+type = "float"
+label = "Spread"
+default = 6.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 40.0
+precision = 1
+
+[[params]]
+id = "operator"
+type = "popup"
+label = "Operator"
+items = ["Add", "Screen", "Maximum", "Behind", "Average"]
+default = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

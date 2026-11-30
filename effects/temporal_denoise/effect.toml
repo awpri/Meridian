@@ -1,0 +1,63 @@
+# T1-17 MRD Temporal Denoise — effect manifest
+slug = "temporal_denoise"
+display = "MRD Temporal Denoise"
+match = "MRD_TemporalDenoise"
+category = "Blur & Focus"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Removes grain and noise by averaging each pixel with the same pixel in up to Radius frames before and after — but only where those frames match the current one: a frame whose brightness at the pixel differs by much more than Tolerance counts less and less, so moving objects keep their own frame while static areas (where noise is the difference) are smoothed. Weighting favors the nearer frames (Triangle) or treats them alike (Box); Amount mixes the result over the layer. The temporal half of MRD Grain Removal (which is spatial); no motion compensation in this version."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+depth_lsb8 = 3.0
+depth_lsb16 = 16
+depth_outlier_frac = 0.005
+notes = "frame folds in the same order on the device; one exp per frame (the bilateral weight) and the final division. The weight exp(-(dL / Tolerance)^2) is steep: the mock host dims neighbor frames 3% per frame and 8/16-bit worlds round that, moving weights by up to ~2 LSB of output at default Tolerance; near-zero Tolerance makes it a step (<=0.5% of values flip further)"
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 2.0
+min = 1.0
+max = 8.0
+slider_min = 1.0
+slider_max = 8.0
+precision = 0
+
+[[params]]
+id = "tolerance"
+type = "float"
+label = "Tolerance"
+default = 6.0
+min = 0.1
+max = 100.0
+slider_min = 0.1
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "weighting"
+type = "popup"
+label = "Weighting"
+items = ["Box", "Triangle"]
+default = 2
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

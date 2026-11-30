@@ -1,0 +1,35 @@
+/* T4-28 MRD Cells — the shared texture kernel (kind 14); mirrors mrd::TextureEval/TexturePixel. Values = MrdTextureValues. */
+#ifndef MRD_TEXTURE_CELLS_KERNEL
+#define MRD_TEXTURE_CELLS_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_texture_device.h"
+
+GF_KERNEL_FUNCTION(MrdTexture,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_TEXTURE_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 s = ReadFloat4(inSrc, ((int)inXY.y + inOffY) * inSrcPitch + (int)inXY.x + inOffX,
+                              !!in16f);
+        float lx = inLayerX0 + (float)inXY.x + 0.5f;
+        float ly = inLayerY0 + (float)inXY.y + 0.5f;
+        float4 t = MrdTextureEval(lx, ly, inInvDsx, inInvDsy, inKind, inCell, inOctaves, inShx,
+                                  inShy, inEvo, (unsigned int)inSalt, inK0, inK1, inK2, inK3, inK4,
+                                  inK5, inK6, inK7, inK8, inK9, inK10, inK11,
+                                  0.2126f * s.z + 0.7152f * s.y + 0.0722f * s.x);
+        float4 o = MrdTexturePixel(s, t, inColorMode, inC0r, inC0g, inC0b, inC1r, inC1g, inC1b,
+                                   inPsyCycles, inPsyPhase, inBlend, inOpacity, inFill);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_TEXTURE_CELLS_KERNEL */

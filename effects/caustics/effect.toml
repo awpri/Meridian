@@ -1,0 +1,190 @@
+# T2-24 MRD Caustics — effect manifest
+slug = "caustics"
+display = "MRD Caustics"
+match = "MRD_Caustics"
+category = "Light"
+archetype = "neighborhood"
+time_varying = true   # animates with time
+gpu = ["metal"]
+
+docs = "Underwater caustics: light refracted through a rippling surface of traveling waves focuses into bright, shifting filaments. Wave Size (full-resolution pixels) and Waves shape the surface, Focus sets how strongly it concentrates the light (higher = sharper, busier networks), Sharpness and Max Brightness shape the filaments. Multiply lights the layer (Ambient is the unlit level); Add lays only the focused light over it. Speed animates the waves; Evolution offsets them."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-3
+gpu_outlier_frac = 0.002
+notes = "magnification |det|^-sharpness amplifies 1-ulp device sin differences ~1e-4 relative near folds; outputs reach ~30 (HDR), so the absolute bound is loose while relative error stays ~2e-4"
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Multiply", "Add"]
+default = 1
+
+[[params]]
+id = "wave_size"
+type = "float"
+label = "Wave Size"
+default = 120.0
+min = 2.0
+max = 10000.0
+slider_min = 10.0
+slider_max = 600.0
+precision = 1
+
+[[params]]
+id = "waves"
+type = "float"
+label = "Waves"
+default = 8.0
+min = 3.0
+max = 16.0
+slider_min = 3.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "size_variation"
+type = "float"
+label = "Size Variation"
+default = 60.0
+min = 0.0
+max = 190.0
+slider_min = 0.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 0.0
+
+[[params]]
+id = "direction_spread"
+type = "float"
+label = "Direction Spread"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "focus"
+type = "float"
+label = "Focus"
+default = 2.5
+min = 0.0
+max = 20.0
+slider_min = 0.0
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "sharpness"
+type = "float"
+label = "Sharpness"
+default = 3.0
+min = 0.1
+max = 10.0
+slider_min = 0.25
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "max_brightness"
+type = "float"
+label = "Max Brightness"
+default = 12.0
+min = 1.0
+max = 100.0
+slider_min = 1.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 30.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [210, 240, 255]
+
+[[params]]
+id = "ambient"
+type = "float"
+label = "Ambient"
+default = 40.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "speed"
+type = "float"
+label = "Speed"
+default = 0.3
+min = -100.0
+max = 100.0
+slider_min = -2.0
+slider_max = 2.0
+precision = 2
+
+[[params]]
+id = "evolution"
+type = "float"
+label = "Evolution"
+default = 0.0
+min = -100000.0
+max = 100000.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "drift_angle"
+type = "angle"
+label = "Drift Angle"
+default = 0.0
+
+[[params]]
+id = "drift_speed"
+type = "float"
+label = "Drift Speed"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

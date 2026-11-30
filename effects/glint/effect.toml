@@ -1,0 +1,106 @@
+# T2-11 MRD Glint — effect manifest
+slug = "glint"
+display = "MRD Glint"
+match = "MRD_Glint"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Turns the brightest points of the layer into star-shaped sparkles. Every pixel above Threshold throws Points rays of Length (full-resolution pixels), angled by Rotation, which thin out toward their tips at a rate set by Taper. The rays take the source's color multiplied by Tint. The effect reads best on a dark picture with a few small highlights."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+depth_lsb16 = 16.0
+notes = "light paths: device exp/cos/sin/pow ulps move bilinear taps; Intensity (up to ~8x) x the threshold knee slope amplifies 16-bit input rounding (~10 LSB16)"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "knee"
+type = "float"
+label = "Knee"
+default = 5.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "length"
+type = "float"
+label = "Length"
+default = 60.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "points"
+type = "float"
+label = "Points"
+default = 4.0
+min = 2.0
+max = 16.0
+slider_min = 2.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "rotation"
+type = "angle"
+label = "Rotation"
+default = 45.0
+
+[[params]]
+id = "taper"
+type = "float"
+label = "Taper"
+default = 2.0
+min = 0.1
+max = 16.0
+slider_min = 0.25
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 150.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [255, 255, 255]
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

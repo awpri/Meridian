@@ -1,0 +1,104 @@
+/* T6-20 MRD Flicker Match Color — the deflicker kernels; mirror mrd::TimeGainRender. Values = MrdTimeGainValues. */
+#ifndef MRD_FLICKER_MATCH_COLOR_KERNEL
+#define MRD_FLICKER_MATCH_COLOR_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+#include "mrd_time_device.h"
+
+GF_KERNEL_FUNCTION(MrdTimeGrid,
+    ((GF_PTR_READ_ONLY(float4))(inImg))
+    ((GF_PTR_READ_ONLY(float4))(inAcc))
+    ((GF_PTR(float4))(outAcc))
+    ((GF_PTR_READ_ONLY(float4))(inMatte)),
+    MRD_TIMEGAIN_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inGx && inXY.y < (unsigned int)inGy)
+    {
+        int i = (int)inXY.x;
+        int j = (int)inXY.y;
+        float4 m = MrdTimeCellMean(inImg, inImgPitch, inImgW, inImgH, inHasImg, !!in16f, inWorldX0, inWorldY0, i, j, inGx,
+                                   inGy, inLw, inLh, inMatte, inMPitch, inMW, inMH, inMMode, inMX0, inMY0);
+        float4 o;
+        if (inInit != 0)
+        {
+            o.z = m.z * inW; o.y = m.y * inW; o.x = m.x * inW; o.w = m.w * inW;
+        }
+        else
+        {
+            float4 acc = ReadFloat4(inAcc, j * inAccPitch + i, !!in16f);
+            o.z = acc.z + m.z * inW; o.y = acc.y + m.y * inW; o.x = acc.x + m.x * inW; o.w = acc.w + m.w * inW;
+        }
+        WriteFloat4(o, outAcc, j * inAccPitch + i, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdTimeGainApply,
+    ((GF_PTR_READ_ONLY(float4))(inCur))
+    ((GF_PTR_READ_ONLY(float4))(inRef))
+    ((GF_PTR_READ_ONLY(float4))(inCg))
+    ((GF_PTR(float4))(outDst)),
+    MRD_TIMEGAIN_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        int sx = x + inOffX;
+        int sy = y + inOffY;
+        float4 C;
+        C.x = 0.0f; C.y = 0.0f; C.z = 0.0f; C.w = 0.0f;
+        if (sx >= 0 && sy >= 0 && sx < inCurW && sy < inCurH) C = ReadFloat4(inCur, sy * inCurPitch + sx, !!in16f);
+        float lx = inLayerX0 + (float)x + 0.5f;
+        float ly = inLayerY0 + (float)y + 0.5f;
+        float4 rm = MrdTimeGridAt(inRef, inAccPitch, inGx, inGy, inLw, inLh, inNorm, !!in16f, lx, ly);
+        float4 cm = MrdTimeGridAt(inCg, inAccPitch, inGx, inGy, inLw, inLh, 1.0f, !!in16f, lx, ly);
+        float g0 = 1.0f;
+        float g1 = 1.0f;
+        float g2 = 1.0f;
+        if (rm.w > 1e-6f && cm.w > 1e-6f)
+        {
+            float rr = rm.z / rm.w;
+            float rg = rm.y / rm.w;
+            float rb = rm.x / rm.w;
+            float cr = cm.z / cm.w;
+            float cgg = cm.y / cm.w;
+            float cb = cm.x / cm.w;
+            if (inPerChannel != 0)
+            {
+                g0 = cr > 1e-4f ? rr / cr : 1.0f;
+                g1 = cgg > 1e-4f ? rg / cgg : 1.0f;
+                g2 = cb > 1e-4f ? rb / cb : 1.0f;
+            }
+            else
+            {
+                float lr = 0.2126f * rr + 0.7152f * rg + 0.0722f * rb;
+                float lc = 0.2126f * cr + 0.7152f * cgg + 0.0722f * cb;
+                float gg = lc > 1e-4f ? lr / lc : 1.0f;
+                g0 = gg;
+                g1 = gg;
+                g2 = gg;
+            }
+        }
+        g0 = g0 < inGMin ? inGMin : (g0 > inGMax ? inGMax : g0);
+        g0 = 1.0f + (g0 - 1.0f) * inStrength;
+        g1 = g1 < inGMin ? inGMin : (g1 > inGMax ? inGMax : g1);
+        g1 = 1.0f + (g1 - 1.0f) * inStrength;
+        g2 = g2 < inGMin ? inGMin : (g2 > inGMax ? inGMax : g2);
+        g2 = 1.0f + (g2 - 1.0f) * inStrength;
+        float4 o;
+        o.z = C.z * g0;
+        o.y = C.y * g1;
+        o.x = C.x * g2;
+        o.w = C.w;
+        WriteFloat4(o, outDst, y * inOutPitch + x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_FLICKER_MATCH_COLOR_KERNEL */

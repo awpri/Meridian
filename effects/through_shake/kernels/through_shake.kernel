@@ -1,0 +1,42 @@
+/* T8-50 MRD Through Shake — the warp_transform engine kernels (copied from
+** effects/warp_transform; keep in sync) + the shared MrdThroughMix. */
+#ifndef MRD_THROUGH_SHAKE_KERNEL
+#define MRD_THROUGH_SHAKE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapTransform. */
+GF_DEVICE_FUNCTION float2 MrdMapTransform(float lx, float ly, float ax, float ay, float px,
+                                          float py, float m00, float m01, float m10, float m11)
+{
+    float dx = lx - px;
+    float dy = ly - py;
+    float2 s;
+    s.x = ax + m00 * dx + m01 * dy;
+    s.y = ay + m10 * dx + m11 * dy;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdTransformWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((float)(inAx))((float)(inAy))((float)(inPx))((float)(inPy))
+    ((float)(inM00))((float)(inM01))((float)(inM10))((float)(inM11)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapTransform(mrdLx_, mrdLy_, inAx, inAy, inPx, inPy, inM00, inM01,
+                                       inM10, inM11));
+    }
+}
+
+#include "mrd_through_mix.h"
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_THROUGH_SHAKE_KERNEL */

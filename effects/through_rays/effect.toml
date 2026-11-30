@@ -1,0 +1,116 @@
+# T8-49 MRD Through Rays — effect manifest
+slug = "through_rays"
+display = "MRD Through Rays"
+match = "MRD_ThroughRays"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Cross-dissolves to the Transition To layer through bursts of light rays: beams stream from the bright parts of both sides away from Center, peaking at Peak Intensity halfway and fading toward the ends as Progress moves from 0 to 100%. Threshold picks the emitting areas; Ray Length, Falloff and Samples shape the beams. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "light paths: device exp/cos/sin/pow ulps move bilinear taps along rays x image gradient"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "knee"
+type = "float"
+label = "Knee"
+default = 5.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 35.0]
+
+[[params]]
+id = "ray_length"
+type = "float"
+label = "Ray Length"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "falloff"
+type = "float"
+label = "Falloff"
+default = 50.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "peak_intensity"
+type = "float"
+label = "Peak Intensity"
+default = 600.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 64.0
+min = 4.0
+max = 512.0
+slider_min = 8.0
+slider_max = 256.0
+precision = 0
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [255, 255, 255]

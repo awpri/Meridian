@@ -1,0 +1,86 @@
+# T3-13 MRD Polar Warp — effect manifest
+slug = "warp_polar"
+display = "MRD Polar Warp"
+match = "MRD_WarpPolar"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Wraps the image into a disk (Rect to Polar) or unrolls a disk back into a rectangle (Polar to Rect). The picture's height maps between Inner and Outer Radius (percent of half the frame's shorter side) and its width runs clockwise from 12 o'clock around Center; Repeats tiles it around the circle and Angle turns it."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Rect to Polar", "Polar to Rect"]
+default = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "inner_radius"
+type = "float"
+label = "Inner Radius"
+default = 0.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "outer_radius"
+type = "float"
+label = "Outer Radius"
+default = 100.0
+min = 1.0
+max = 400.0
+slider_min = 1.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "angle"
+type = "angle"
+label = "Angle"
+default = 0.0
+
+[[params]]
+id = "repeats"
+type = "float"
+label = "Repeats"
+default = 1.0
+min = 1.0
+max = 64.0
+slider_min = 1.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 1
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

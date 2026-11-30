@@ -1,0 +1,146 @@
+# T2-29 MRD Aurora — effect manifest
+slug = "aurora"
+display = "MRD Aurora"
+match = "MRD_Aurora"
+category = "Light"
+archetype = "neighborhood"
+time_varying = true   # animates with time
+gpu = ["metal"]
+
+docs = "Northern lights: a curtain of light hangs from a curve through four points (Point 1..4, left to right), rippling along its length (Ripple Amplitude, Ripple Wavelength, Ripple Speed) and rising Curtain Height into the sky in folded rays (Fold Size, Fold Speed), shading from Bottom Color to Top Color. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/sin/atan2 ulps x steep falloffs"
+
+[[params]]
+id = "point1"
+type = "point"
+label = "Point 1"
+default = [5.0, 55.0]
+
+[[params]]
+id = "point2"
+type = "point"
+label = "Point 2"
+default = [35.0, 45.0]
+
+[[params]]
+id = "point3"
+type = "point"
+label = "Point 3"
+default = [65.0, 55.0]
+
+[[params]]
+id = "point4"
+type = "point"
+label = "Point 4"
+default = [95.0, 40.0]
+
+[[params]]
+id = "ripple_amplitude"
+type = "float"
+label = "Ripple Amplitude"
+default = 20.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "ripple_wavelength"
+type = "float"
+label = "Ripple Wavelength"
+default = 300.0
+min = 4.0
+max = 10000.0
+slider_min = 20.0
+slider_max = 1500.0
+precision = 1
+
+[[params]]
+id = "ripple_speed"
+type = "float"
+label = "Ripple Speed"
+default = 0.5
+min = -100.0
+max = 100.0
+slider_min = -5.0
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "curtain_height"
+type = "float"
+label = "Curtain Height"
+default = 250.0
+min = 1.0
+max = 10000.0
+slider_min = 10.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "fold_size"
+type = "float"
+label = "Fold Size"
+default = 40.0
+min = 1.0
+max = 1000.0
+slider_min = 4.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "fold_speed"
+type = "float"
+label = "Fold Speed"
+default = 0.3
+min = -100.0
+max = 100.0
+slider_min = -3.0
+slider_max = 3.0
+precision = 2
+
+[[params]]
+id = "bottom_color"
+type = "color"
+label = "Bottom Color"
+default = [60, 255, 140]
+
+[[params]]
+id = "top_color"
+type = "color"
+label = "Top Color"
+default = [150, 60, 255]
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 70.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

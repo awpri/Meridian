@@ -1,0 +1,79 @@
+# T4-07 MRD Etching — effect manifest
+slug = "etching"
+display = "MRD Etching"
+match = "MRD_Etching"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "An etching / lithograph look from two sets of engraved lines whose thickness follows the layer's darkness: the first set covers all tones, the second (at Cross Angle to it) cuts in over the darker half. Lines Frequency sets the density (lines per 100 full-resolution pixels); Smooth Source evens the lines out."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 16
+notes = "line screens: floor() line/stroke boundaries may flip on the device (<=0.5% of values); 16-bit tones move a line edge inside its antialiased pixel (~10 LSB16)"
+
+[[params]]
+id = "lines_frequency"
+type = "float"
+label = "Lines Frequency"
+default = 15.0
+min = 0.5
+max = 200.0
+slider_min = 2.0
+slider_max = 50.0
+precision = 2
+
+[[params]]
+id = "angle"
+type = "angle"
+label = "Angle"
+default = 30.0
+
+[[params]]
+id = "cross_angle"
+type = "angle"
+label = "Cross Angle"
+default = 75.0
+
+[[params]]
+id = "line_weight"
+type = "float"
+label = "Line Weight"
+default = 90.0
+min = 1.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "smooth_source"
+type = "float"
+label = "Smooth Source"
+default = 1.5
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "ink_color"
+type = "color"
+label = "Ink Color"
+default = [0, 0, 0]
+
+[[params]]
+id = "paper_color"
+type = "color"
+label = "Paper Color"
+default = [255, 255, 255]

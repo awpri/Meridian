@@ -1,0 +1,38 @@
+/* T5-08 MRD Math Ops — the two-layer blend kernel; mirrors mrd::BlendRender. Values = MrdBlendValues. */
+#ifndef MRD_MATH_OPS_KERNEL
+#define MRD_MATH_OPS_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_blend_device.h"
+
+GF_KERNEL_FUNCTION(MrdBlend,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_BLEND_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int ax = (int)inXY.x + inOffAX;
+        int ay = (int)inXY.y + inOffAY;
+        int bx = (int)inXY.x + inOffBX;
+        int by = (int)inXY.y + inOffBY;
+        float4 a;
+        a.x = 0.0f; a.y = 0.0f; a.z = 0.0f; a.w = 0.0f;
+        if (ax >= 0 && ay >= 0 && ax < inAW && ay < inAH) a = ReadFloat4(inA, ay * inAPitch + ax, !!in16f);
+        float4 b;
+        b.x = 0.0f; b.y = 0.0f; b.z = 0.0f; b.w = 0.0f;
+        if (inHasB && bx >= 0 && by >= 0 && bx < inBW && by < inBH) b = ReadFloat4(inB, by * inBPitch + bx, !!in16f);
+        float4 o = MrdBlendPixel(a, b, inMode, inKind, inSwap, inOpacity, inUseConst, inK0, inK1, inK2, inAdjust,
+                                 inDA0, inDA1, inDA2, inLA0, inLA1, inLA2, inSatA, inDB0, inDB1, inDB2, inLB0,
+                                 inLB1, inLB2, inSatB);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_MATH_OPS_KERNEL */

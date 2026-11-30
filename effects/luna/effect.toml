@@ -1,0 +1,173 @@
+# T2-32 MRD Moon — effect manifest
+slug = "luna"
+display = "MRD Moon"
+match = "MRD_Moon"
+category = "Generate"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Renders the Moon over the layer: a lit sphere at Center, Radius full-resolution pixels across, with procedural seas (Maria), craters and fine Detail on its face (Seed and Rotation pick and turn the face). Phase runs from new (0%) through full (50%) back to new (100%) — waxing moons are lit from the right, waning from the left, and Terminator Angle turns the lighting. The surface follows the real Moon's lighting law, so a full moon looks flat and bright to its edge. Earthshine faintly lights the dark side; Glow adds an atmospheric halo around the disc (Glow Size, Glow Color) that brightens with the phase, and Haze tints the disc toward the Haze Color, as low in a hazy sky. Moon Only renders on transparency."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "surface coordinates through device atan2/asin/exp ulps: crater rims and the terminator move slightly"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 40.0]
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 120.0
+min = 1.0
+max = 20000.0
+slider_min = 10.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "phase"
+type = "float"
+label = "Phase"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "terminator_angle"
+type = "angle"
+label = "Terminator Angle"
+default = 0.0
+
+[[params]]
+id = "rotation"
+type = "angle"
+label = "Rotation"
+default = 0.0
+
+[[params]]
+id = "moon_color"
+type = "color"
+label = "Moon Color"
+default = [236, 230, 214]
+
+[[params]]
+id = "maria"
+type = "float"
+label = "Maria"
+default = 70.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "craters"
+type = "float"
+label = "Craters"
+default = 45.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 50.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "earthshine"
+type = "float"
+label = "Earthshine"
+default = 20.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "glow"
+type = "float"
+label = "Glow"
+default = 30.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "glow_size"
+type = "float"
+label = "Glow Size"
+default = 60.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "glow_color"
+type = "color"
+label = "Glow Color"
+default = [255, 240, 215]
+
+[[params]]
+id = "haze"
+type = "float"
+label = "Haze"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "haze_color"
+type = "color"
+label = "Haze Color"
+default = [210, 130, 80]
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "moon_only"
+type = "checkbox"
+label = "Moon Only"
+default = false

@@ -1,0 +1,56 @@
+# T6-01 MRD Static Grain — effect manifest
+slug = "grain_static"
+display = "MRD Static Grain"
+match = "MRD_GrainStatic"
+category = "Stylize"
+archetype = "point"
+gpu = ["metal"]
+time_varying = true   # new noise every frame when Animate is on
+
+docs = "Adds color and/or monochrome random noise to every pixel, with no coherency between pixels — a raw sensor/video noise look (unlike film grain it is per rendered pixel, so it changes with the output resolution). Color Amplitude adds independent noise per channel, Mono Amplitude the same noise to all three; Animate draws new noise every frame; Seed picks another pattern."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "color_amplitude"
+type = "float"
+label = "Color Amplitude"
+default = 6.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "mono_amplitude"
+type = "float"
+label = "Mono Amplitude"
+default = 6.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "animate"
+type = "checkbox"
+label = "Animate"
+default = true
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

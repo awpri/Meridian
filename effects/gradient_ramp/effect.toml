@@ -1,0 +1,189 @@
+# T5-07 MRD Gradient Ramp — effect manifest
+slug = "gradient_ramp"
+display = "MRD Gradient Ramp"
+match = "MRD_GradientRamp"
+category = "Generate"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "A gradient of up to six color stops (Stops; each a Color and a Position along the gradient) from Start to End, as a Linear, Radial, Angular, Reflected or Diamond shape, blended Linear or Smooth between stops and optionally repeated or mirrored past End. Dither breaks up banding; Opacity blends the gradient over the layer."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-5
+gpu_outlier_frac = 0.001
+notes = "gradient parameter from device sqrt/atan2/division ulps; a pixel exactly on a stop or a repeat seam may pick the neighbouring segment"
+
+[[params]]
+id = "shape"
+type = "popup"
+label = "Shape"
+items = ["Linear", "Radial", "Angular", "Reflected", "Diamond"]
+default = 1
+
+[[params]]
+id = "start"
+type = "point"
+label = "Start"
+default = [20.0, 50.0]
+
+[[params]]
+id = "end"
+type = "point"
+label = "End"
+default = [80.0, 50.0]
+
+[[params]]
+id = "stops"
+type = "float"
+label = "Stops"
+default = 5.0
+min = 2.0
+max = 6.0
+slider_min = 2.0
+slider_max = 6.0
+precision = 0
+
+[[params]]
+id = "interpolation"
+type = "popup"
+label = "Interpolation"
+items = ["Linear", "Smooth"]
+default = 1
+
+[[params]]
+id = "repeat"
+type = "popup"
+label = "Repeat"
+items = ["None", "Repeat", "Mirror"]
+default = 1
+
+[[params]]
+id = "color_1"
+type = "color"
+label = "Color 1"
+default = [0, 0, 0]
+
+[[params]]
+id = "position_1"
+type = "float"
+label = "Position 1"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color_2"
+type = "color"
+label = "Color 2"
+default = [70, 30, 120]
+
+[[params]]
+id = "position_2"
+type = "float"
+label = "Position 2"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color_3"
+type = "color"
+label = "Color 3"
+default = [230, 80, 60]
+
+[[params]]
+id = "position_3"
+type = "float"
+label = "Position 3"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color_4"
+type = "color"
+label = "Color 4"
+default = [255, 200, 90]
+
+[[params]]
+id = "position_4"
+type = "float"
+label = "Position 4"
+default = 75.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color_5"
+type = "color"
+label = "Color 5"
+default = [255, 255, 255]
+
+[[params]]
+id = "position_5"
+type = "float"
+label = "Position 5"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color_6"
+type = "color"
+label = "Color 6"
+default = [255, 255, 255]
+
+[[params]]
+id = "position_6"
+type = "float"
+label = "Position 6"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "dither"
+type = "float"
+label = "Dither"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "opacity"
+type = "float"
+label = "Opacity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

@@ -1,0 +1,56 @@
+/* T3-25 MRD Tile Scramble — per-tile random shift/flip; mirrors mrd::MapTileScramble. Values = MrdTileScrambleValues. */
+#ifndef MRD_WARP_TILE_SCRAMBLE_KERNEL
+#define MRD_WARP_TILE_SCRAMBLE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapTileScramble. */
+GF_DEVICE_FUNCTION float2 MrdMapTileScramble(float lx, float ly, float tw, float th, float amount,
+                                             int flip, int saltI, float invDsx, float invDsy,
+                                             float dsx, float dsy)
+{
+    unsigned int salt = (unsigned int)saltI;
+    float fx = lx * invDsx;
+    float fy = ly * invDsy;
+    float tix = floor(fx / tw);
+    float tiy = floor(fy / th);
+    unsigned int ui = (unsigned int)(int)tix;
+    unsigned int uj = (unsigned int)(int)tiy;
+    float ox = (MrdHash01(ui, uj, salt) * 2.0f - 1.0f) * amount;
+    float oy = (MrdHash01(ui, uj, salt ^ 0x51ED2701u) * 2.0f - 1.0f) * amount;
+    float qx = fx;
+    float qy = fy;
+    if (flip)
+    {
+        unsigned int bits = MrdHash32(ui, uj, salt ^ 0x1B56C4E9u);
+        if (bits & 1u) qx = (tix * 2.0f + 1.0f) * tw - fx;
+        if (bits & 2u) qy = (tiy * 2.0f + 1.0f) * th - fy;
+    }
+    float2 s;
+    s.x = (qx + ox) * dsx;
+    s.y = (qy + oy) * dsy;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdTileScramble,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((float)(inTw))((float)(inTh))((float)(inAmount))((int)(inFlip))((int)(inSalt))
+    ((float)(inInvDsx))((float)(inInvDsy))((float)(inDsx))((float)(inDsy)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapTileScramble(mrdLx_, mrdLy_, inTw, inTh, inAmount, inFlip, inSalt,
+                                          inInvDsx, inInvDsy, inDsx, inDsy));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_TILE_SCRAMBLE_KERNEL */

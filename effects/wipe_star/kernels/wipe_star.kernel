@@ -1,0 +1,60 @@
+/* T8-04 MRD Star Wipe — field: radial distance over an angular spike profile,
+** clamped so corners complete at progress 1. Mirrors mrd::StarWipeRender;
+** values = MrdStarWipeValues. */
+#ifndef MRD_WIPE_STAR_KERNEL
+#define MRD_WIPE_STAR_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_transition_support.h"
+
+#if GF_DEVICE_TARGET_HLSL
+    #ifndef fmax
+        #define fmax max
+    #endif
+#endif
+
+GF_KERNEL_FUNCTION(MrdStarWipe,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WIPE_VALUES_PREFIX
+    ((float)(inCx))((float)(inCy))((float)(inInvMaxDist))((float)(inPoints))
+    ((float)(inDepth))((float)(inRotRad))((float)(inSharp)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float px = inLayerX0 + (float)inXY.x + 0.5f;
+        float py = inLayerY0 + (float)inXY.y + 0.5f;
+        float dx = px - inCx;
+        float dy = py - inCy;
+        float r = sqrt(dx * dx + dy * dy) * inInvMaxDist;
+        float ang = atan2(dy, dx);
+        /* lobe = 1 on a ray, 0 between; sharp reshapes (1 = cosine star). */
+        float lobe = 0.5f - 0.5f * cos(inPoints * (ang - inRotRad));
+        float shape = (1.0f - inDepth) + inDepth * pow(lobe, inSharp);
+        float f = r / fmax(shape, 1e-3f);
+        MRD_WIPE_APPLY(f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+void MrdStarWipe_CUDA(float const* a, float const* b, float* dst, int aP, int bP, int dP,
+    int in16f, int dW, int dH, int aW, int aH, int bW, int bH, int oAX, int oAY, int oBX,
+    int oBY, int hasB, float lx0, float ly0, float prog, float soft, int inv, MRD_WIPE_EDGE_CUDA_PARAMS,
+    float cx, float cy, float invMax, float points, float depth, float rotRad, float sharp)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dW + 15) / 16, (dH + 15) / 16, 1);
+    MrdStarWipe<<<gridDim, blockDim, 0>>>((float4 const*)a, (float4 const*)b, (float4*)dst,
+        aP, bP, dP, in16f, dW, dH, aW, aH, bW, bH, oAX, oAY, oBX, oBY, hasB,
+        lx0, ly0, prog, soft, inv, MRD_WIPE_EDGE_CUDA_ARGS, cx, cy, invMax, points, depth, rotRad, sharp);
+    cudaDeviceSynchronize();
+}
+#endif
+
+#endif  /* MRD_WIPE_STAR_KERNEL */

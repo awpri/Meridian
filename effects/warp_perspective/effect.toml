@@ -1,0 +1,80 @@
+# T3-12 MRD Perspective — effect manifest
+slug = "warp_perspective"
+display = "MRD Perspective"
+match = "MRD_WarpPerspective"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Tilts the layer in 3D space as if it were a card seen through a camera. Tilt, Swing and Roll rotate it about its horizontal, vertical and viewing axes; Z Distance sets the camera distance as a percentage of the frame diagonal (smaller = stronger perspective); Center is where the card's middle lands. Edges Repeat or Mirror tile the plane to the horizon."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.005
+notes = "projective map: near the horizon/vanishing line (w -> 0) source coords diverge, so 1-ulp differences move samples across Repeat/Mirror tiles; <=0.5% of values"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "tilt"
+type = "angle"
+label = "Tilt"
+default = 25.0
+
+[[params]]
+id = "swing"
+type = "angle"
+label = "Swing"
+default = 0.0
+
+[[params]]
+id = "roll"
+type = "angle"
+label = "Roll"
+default = 0.0
+
+[[params]]
+id = "z_distance"
+type = "float"
+label = "Z Distance"
+default = 150.0
+min = 10.0
+max = 2000.0
+slider_min = 30.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "scale"
+type = "float"
+label = "Scale"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 10.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 1
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

@@ -1,0 +1,69 @@
+/* T2-18 MRD Flare Designer — the free-lens kernel (six designed elements); mirrors mrd::FreeLensRender. Values = MrdFreeLensValues. */
+#ifndef MRD_FREE_LENS_KERNEL
+#define MRD_FREE_LENS_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_gather_device.h"
+#include "mrd_freelens_device.h"
+
+GF_KERNEL_FUNCTION(MrdFreeLens,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_FREELENS_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        float4 S;
+        S.x = 0.0f; S.y = 0.0f; S.z = 0.0f; S.w = 0.0f;
+        if (sx >= 0 && sy >= 0 && sx < inSrcW && sy < inSrcH) S = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+        float lx = inLayerX0 + (float)inXY.x + 0.5f;
+        float ly = inLayerY0 + (float)inXY.y + 0.5f;
+        float gr = 0.0f;
+        float gg = 0.0f;
+        float gb = 0.0f;
+        float4 c;
+        c = MrdLensElement(inK0, inN0, inPos0, inSz0, inSo0, inIn0, inR0, inG0, inB0, inRot0,
+                           inDs0, inLx, inLy, inPx, inPy, inBright, lx, ly);
+        gr += c.x;
+        gg += c.y;
+        gb += c.z;
+        c = MrdLensElement(inK1, inN1, inPos1, inSz1, inSo1, inIn1, inR1, inG1, inB1, inRot1,
+                           inDs1, inLx, inLy, inPx, inPy, inBright, lx, ly);
+        gr += c.x;
+        gg += c.y;
+        gb += c.z;
+        c = MrdLensElement(inK2, inN2, inPos2, inSz2, inSo2, inIn2, inR2, inG2, inB2, inRot2,
+                           inDs2, inLx, inLy, inPx, inPy, inBright, lx, ly);
+        gr += c.x;
+        gg += c.y;
+        gb += c.z;
+        c = MrdLensElement(inK3, inN3, inPos3, inSz3, inSo3, inIn3, inR3, inG3, inB3, inRot3,
+                           inDs3, inLx, inLy, inPx, inPy, inBright, lx, ly);
+        gr += c.x;
+        gg += c.y;
+        gb += c.z;
+        c = MrdLensElement(inK4, inN4, inPos4, inSz4, inSo4, inIn4, inR4, inG4, inB4, inRot4,
+                           inDs4, inLx, inLy, inPx, inPy, inBright, lx, ly);
+        gr += c.x;
+        gg += c.y;
+        gb += c.z;
+        c = MrdLensElement(inK5, inN5, inPos5, inSz5, inSo5, inIn5, inR5, inG5, inB5, inRot5,
+                           inDs5, inLx, inLy, inPx, inPy, inBright, lx, ly);
+        gr += c.x;
+        gg += c.y;
+        gb += c.z;
+        float4 o = MrdGLightOver(S, gr, gg, gb, inOnly);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_FREE_LENS_KERNEL */

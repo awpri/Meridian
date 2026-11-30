@@ -1,0 +1,48 @@
+/* T8-68 MRD Lightning To Edges — the zap-fan kernels (edge points, bolts); mirror mrd::ZapFanRender. Values = MrdZapFanValues. */
+#ifndef MRD_ZAP_TO_KERNEL
+#define MRD_ZAP_TO_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_gather_device.h"
+#include "mrd_zapfan_device.h"
+
+GF_KERNEL_FUNCTION(MrdZapFanPoints,
+    ((GF_PTR_READ_ONLY(float4))(inObj))
+    ((GF_PTR(float4))(outP)),
+    MRD_ZAPFAN_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inN && inXY.y == 0u)
+    {
+        float4 o = MrdZapFanPoint(inObj, inObjPitch, inObjW, inObjH, inHasObj, !!in16f, inUseLuma, inBlur, inThr, inGx,
+                                  inGy, inLw, inLh, inOx0, inOy0, (int)inXY.x, (unsigned int)inSalt);
+        WriteFloat4(o, outP, (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdZapFan,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inObj))
+    ((GF_PTR_READ_ONLY(float4))(inP))
+    ((GF_PTR(float4))(outDst)),
+    MRD_ZAPFAN_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdZapFanPixel(inSrc, inSrcPitch, inSrcW, inSrcH, inObj, inObjPitch, inObjW, inObjH, inHasObj, inP,
+                                  !!in16f, (int)inXY.x, (int)inXY.y, inOffX, inOffY, inOx0, inOy0, inMode, inN,
+                                  inUseLuma, inBlur, inThr, inPx, inPy, inLen, inSpread, inAmp, inCell, inTau, inGain,
+                                  inOct, inWc, inWg, inCi, inGi, inColR, inColG, inColB, inOnly, inShow,
+                                  (unsigned int)inSalt, inLayerX0, inLayerY0);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_ZAP_TO_KERNEL */

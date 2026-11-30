@@ -1,0 +1,104 @@
+/* T8-52 MRD Tile Scatter — frame-anchored tiles: A's fly apart and shrink,
+** B's fly in and grow; smoothstep premultiplied crossfade. Gather: each
+** pixel searches the tiles that can reach it and keeps the top (z-hash)
+** one. Mirrors mrd::TileScatterRender / TileSide / TileScatterReach
+** (core/src/transition_x.cpp); values = MrdTileScatterValues. */
+#ifndef MRD_TILE_SCATTER_KERNEL
+#define MRD_TILE_SCATTER_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_transition_support.h"
+
+/* One side at flight fraction t: the covering tile's source pixel, or
+** transparent where no tile covers (mirrors TileSide). */
+GF_DEVICE_FUNCTION float4 MrdTileSide(GF_PTR_READ_ONLY(float4) img, int pitch, int w, int h,
+                                      int has, int x, int y, int ox, int oy, float t,
+                                      float layerX0, float layerY0, float tile, float spread,
+                                      float shrink, unsigned int salt, float dsx, float dsy,
+                                      bool is16f)
+{
+    float4 none;
+    none.x = 0.0f; none.y = 0.0f; none.z = 0.0f; none.w = 0.0f;
+    if (t <= 0.0f)
+    {
+        return MrdSampleOr0(img, pitch, w, h, x + ox, y + oy, has, is16f);
+    }
+    float scale = 1.0f - shrink * t;
+    if (scale <= 1e-4f)
+    {
+        return none;
+    }
+    float halfT = 0.5f * tile;
+    float pfx = (layerX0 + (float)x + 0.5f) / dsx;
+    float pfy = (layerY0 + (float)y + 0.5f) / dsy;
+    int ti = (int)floor(pfx / tile);
+    int tj = (int)floor(pfy / tile);
+    int reach = (int)ceil(spread * t) + 1;
+    float travel = spread * tile * t;
+    float bestZ = -1.0f;
+    float sx = 0.0f;
+    float sy = 0.0f;
+    for (int j = tj - reach; j <= tj + reach; ++j)
+    {
+        for (int i = ti - reach; i <= ti + reach; ++i)
+        {
+            unsigned int ui = (unsigned int)i;
+            unsigned int uj = (unsigned int)j;
+            float dirx = MrdHash01(ui, uj, salt) * 2.0f - 1.0f;
+            float diry = MrdHash01(ui, uj, salt ^ 0x51ED2701u) * 2.0f - 1.0f;
+            float speed = 0.35f + 0.65f * MrdHash01(ui, uj, salt ^ 0x68E31DA4u);
+            float z = MrdHash01(ui, uj, salt ^ 0x1B56C4E9u);
+            float cx = ((float)i + 0.5f) * tile;
+            float cy = ((float)j + 0.5f) * tile;
+            float mx = cx + dirx * travel * speed;
+            float my = cy + diry * travel * speed;
+            float lx = (pfx - mx) / scale;
+            float ly = (pfy - my) / scale;
+            if (lx >= -halfT && lx < halfT && ly >= -halfT && ly < halfT && z > bestZ)
+            {
+                bestZ = z;
+                sx = cx + lx;
+                sy = cy + ly;
+            }
+        }
+    }
+    if (bestZ < 0.0f)
+    {
+        return none;
+    }
+    int ix = (int)floor(sx * dsx - layerX0);
+    int iy = (int)floor(sy * dsy - layerY0);
+    return MrdSampleOr0(img, pitch, w, h, ix + ox, iy + oy, has, is16f);
+}
+
+GF_KERNEL_FUNCTION(MrdTileScatter,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WIPE_VALUES_PREFIX
+    ((float)(inTile))((float)(inSpread))((float)(inShrink))((int)(inSalt))
+    ((float)(inDsx))((float)(inDsy)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float p = inProgress < 0.0f ? 0.0f : (inProgress > 1.0f ? 1.0f : inProgress);
+        float m = p * p * (3.0f - 2.0f * p);
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float4 a = MrdTileSide(inA, inAPitch, inAW, inAH, 1, x, y, inOffAX, inOffAY, p,
+                               inLayerX0, inLayerY0, inTile, inSpread, inShrink,
+                               (unsigned int)inSalt, inDsx, inDsy, !!in16f);
+        float4 b = MrdTileSide(inB, inBPitch, inBW, inBH, inHasB, x, y, inOffBX, inOffBY,
+                               1.0f - p, inLayerX0, inLayerY0, inTile, inSpread, inShrink,
+                               (unsigned int)inSalt ^ 0x7F4A7C15u, inDsx, inDsy, !!in16f);
+        WriteFloat4(MrdPremultMix(a, b, m), outDst, y * inDstPitch + x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_TILE_SCATTER_KERNEL */

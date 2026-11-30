@@ -1,0 +1,79 @@
+# T7-02 MRD Retime — effect manifest
+slug = "retime"
+display = "MRD Retime"
+match = "MRD_Retime"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+time_varying = true   # frame offsets follow the absolute time
+
+docs = "Plays the layer at Speed percent (negative plays backwards) around Anchor Frame, where retimed and real time meet. Frame Blend builds the in-between times from the two nearest source frames; off, it picks the nearest one. Motion Compensated (with Frame Blend on) first finds how the picture moved between those two frames — a block-matching motion field: every Block Size pixels of the picture is matched within Search Range pixels, the vectors are median-smoothed and interpolated across blocks — and slides each frame along it to the in-between moment before blending, so motion stays crisp and smooth in slow motion instead of ghosting as two overlapped copies. It cannot invent what a motion uncovers, flat areas carry no motion of their own (they take their neighbors' vectors) and motion beyond Search Range falls back toward a plain blend. (Block matching, not dense optical flow.)"
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+notes = "blends of frames that were each rounded to 8 bits round once more (up to one extra LSB). Motion Compensated: the motion field is integer arithmetic (every device finds the same vectors); its bilinear interpolation, the bilinear taps along it and the 8 / 16-bit rounding of the matched frames can flip a vector in a flat / ambiguous block, so a few pixels may differ more"
+
+[[params]]
+id = "speed"
+type = "float"
+label = "Speed"
+default = 50.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "anchor_frame"
+type = "float"
+label = "Anchor Frame"
+default = 0.0
+min = 0.0
+max = 1000000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 0
+
+[[params]]
+id = "frame_blend"
+type = "checkbox"
+label = "Frame Blend"
+default = true
+
+[[params]]
+id = "motion_compensated"
+type = "checkbox"
+label = "Motion Compensated"
+default = true
+
+[[params]]
+id = "block_size"
+type = "float"
+label = "Block Size"
+default = 16.0
+min = 8.0
+max = 128.0
+slider_min = 8.0
+slider_max = 64.0
+precision = 0
+
+[[params]]
+id = "search_range"
+type = "float"
+label = "Search Range"
+default = 32.0
+min = 4.0
+max = 200.0
+slider_min = 4.0
+slider_max = 100.0
+precision = 0

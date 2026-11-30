@@ -1,0 +1,60 @@
+# T6-15 MRD Scanlines Mono — effect manifest
+slug = "scanlines_mono"
+display = "MRD Scanlines Mono"
+match = "MRD_ScanlinesMono"
+category = "Film"
+archetype = "point"
+gpu = ["metal"]
+time_varying = true   # animated noise changes every frame
+
+docs = "Turns the picture into a black-and-white monitor image with horizontal scan lines. Line Spacing is in full-resolution pixels; Darkness sets how dark the gaps get; Noise adds grain that changes every frame when animated."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+notes = "device pow()/cos() ulps, magnified on HDR values"
+
+[[params]]
+id = "line_spacing"
+type = "float"
+label = "Line Spacing"
+default = 4.0
+min = 1.0
+max = 200.0
+slider_min = 1.0
+slider_max = 40.0
+precision = 1
+
+[[params]]
+id = "darkness"
+type = "float"
+label = "Darkness"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "noise"
+type = "float"
+label = "Noise"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "animate_noise"
+type = "checkbox"
+label = "Animate Noise"
+default = true

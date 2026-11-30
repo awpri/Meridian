@@ -1,0 +1,56 @@
+# T4-21 MRD Tritone — effect manifest
+slug = "tritone"
+display = "MRD Tritone"
+match = "MRD_Tritone"
+category = "Stylize"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Maps the image's brightness onto three colors: Shadows, Midtones and Highlights. Midpoint sets which brightness gets the pure midtone color."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "shadows"
+type = "color"
+label = "Shadows"
+default = [10, 12, 40]
+
+[[params]]
+id = "midtones"
+type = "color"
+label = "Midtones"
+default = [185, 70, 90]
+
+[[params]]
+id = "highlights"
+type = "color"
+label = "Highlights"
+default = [255, 240, 205]
+
+[[params]]
+id = "midpoint"
+type = "float"
+label = "Midpoint"
+default = 50.0
+min = 1.0
+max = 99.0
+slider_min = 1.0
+slider_max = 99.0
+precision = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

@@ -1,0 +1,100 @@
+# T2-19 MRD Prism Lens — effect manifest
+slug = "prism_lens"
+display = "MRD Prism Lens"
+match = "MRD_PrismLens"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Shoots the layer through a faceted prism filter: outside a clear center (Clear Radius), Facets wedges around Center each show the image shifted outward by Shift (full-resolution pixels), split into color by Dispersion, with facet edges softened by Edge Softness. Mix blends with the plain image."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "facet sectors from atan2 + floor(): pixels on a facet boundary may pick the neighboring facet on the device (<=0.5% of values)"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "clear_radius"
+type = "float"
+label = "Clear Radius"
+default = 120.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 800.0
+precision = 1
+
+[[params]]
+id = "facets"
+type = "float"
+label = "Facets"
+default = 6.0
+min = 1.0
+max = 12.0
+slider_min = 1.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "rotation"
+type = "angle"
+label = "Rotation"
+default = 0.0
+
+[[params]]
+id = "shift"
+type = "float"
+label = "Shift"
+default = 60.0
+min = -2000.0
+max = 2000.0
+slider_min = -300.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "dispersion"
+type = "float"
+label = "Dispersion"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "edge_softness"
+type = "angle"
+label = "Edge Softness"
+default = 4.0
+
+[[params]]
+id = "mix"
+type = "float"
+label = "Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

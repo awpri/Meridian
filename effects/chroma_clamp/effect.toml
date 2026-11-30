@@ -1,0 +1,77 @@
+# T5-03 MRD Chroma Clamp — effect manifest
+slug = "chroma_clamp"
+display = "MRD Chroma Clamp"
+match = "MRD_ChromaClamp"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Keeps color saturation under a limit — for broadcast-safe output or taming neon colors — and can also scale saturation and brightness or clamp brightness into a range. Max Chroma is a percentage of the most saturated possible color."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "max_chroma"
+type = "float"
+label = "Max Chroma"
+default = 80.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "chroma_scale"
+type = "float"
+label = "Chroma Scale"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "luma_scale"
+type = "float"
+label = "Luma Scale"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "clamp_luma"
+type = "checkbox"
+label = "Clamp Luma"
+default = false
+
+[[params]]
+id = "min_luma"
+type = "float"
+label = "Min Luma"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "max_luma"
+type = "float"
+label = "Max Luma"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

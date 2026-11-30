@@ -1,0 +1,229 @@
+# T8-67 MRD Lightning From Edges — effect manifest
+slug = "zap_from"
+display = "MRD Lightning From Edges"
+match = "MRD_LightningFromEdges"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+time_varying = true   # Wiggle Speed / Endpoint Rate animate with time
+
+docs = "Shoots lightning outward from the edges of the objects in the From Object layer, over this layer. The edges are where From Object's alpha (or luma, Edges From) changes by more than Threshold across Blur Object pixels; each of the Bolts starts at a random edge point (Seed; Endpoint Rate picks new ones that many times a second) and runs up to Bolt Length away from the object, turned off the edge's normal by up to Spread. The bolts crackle like MRD Energy Zap — Amplitude, Detail Size, Detail, Jaggedness, Wiggle Speed — with a white core in a colored glow, fading toward their tips. Show Edges to tune Threshold and Blur Object. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "lightning (the Energy Zap primitive): hashed knots with floor() cell boundaries and device exp/sqrt/cos ulps x steep core falloffs flip a few values; the edge points come from the same box sums in the same order on every device"
+
+[[params]]
+id = "object"
+type = "layer"
+label = "From Object"
+
+[[params]]
+id = "edges_from"
+type = "popup"
+label = "Edges From"
+items = ["Alpha", "Luma"]
+default = 1
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 30.0
+min = 1.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "blur_object"
+type = "float"
+label = "Blur Object"
+default = 2.0
+min = 0.0
+max = 8.0
+slider_min = 0.0
+slider_max = 8.0
+precision = 1
+
+[[params]]
+id = "bolts"
+type = "float"
+label = "Bolts"
+default = 6.0
+min = 1.0
+max = 16.0
+slider_min = 1.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "bolt_length"
+type = "float"
+label = "Bolt Length"
+default = 60.0
+min = 1.0
+max = 2000.0
+slider_min = 1.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spread"
+type = "float"
+label = "Spread"
+default = 30.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 90.0
+precision = 1
+
+[[params]]
+id = "amplitude"
+type = "float"
+label = "Amplitude"
+default = 12.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "detail_size"
+type = "float"
+label = "Detail Size"
+default = 20.0
+min = 1.0
+max = 500.0
+slider_min = 1.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 4.0
+min = 1.0
+max = 6.0
+slider_min = 1.0
+slider_max = 6.0
+precision = 0
+
+[[params]]
+id = "jaggedness"
+type = "float"
+label = "Jaggedness"
+default = 50.0
+min = 10.0
+max = 90.0
+slider_min = 10.0
+slider_max = 90.0
+precision = 1
+
+[[params]]
+id = "wiggle_speed"
+type = "float"
+label = "Wiggle Speed"
+default = 1.0
+min = 0.0
+max = 30.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "core_width"
+type = "float"
+label = "Core Width"
+default = 1.5
+min = 0.1
+max = 50.0
+slider_min = 0.1
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "glow_width"
+type = "float"
+label = "Glow Width"
+default = 8.0
+min = 0.1
+max = 200.0
+slider_min = 0.1
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "core_intensity"
+type = "float"
+label = "Core Intensity"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "glow_intensity"
+type = "float"
+label = "Glow Intensity"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "glow_color"
+type = "color"
+label = "Glow Color"
+default = [110, 150, 255]
+
+[[params]]
+id = "endpoint_rate"
+type = "float"
+label = "Endpoint Rate"
+default = 0.0
+min = 0.0
+max = 60.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false
+
+[[params]]
+id = "show"
+type = "popup"
+label = "Show"
+items = ["Result", "Edges"]
+default = 1

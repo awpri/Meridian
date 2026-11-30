@@ -1,0 +1,174 @@
+# T4-05 MRD Oil Paint — effect manifest
+slug = "oil_paint"
+display = "MRD Oil Paint"
+match = "MRD_OilPaint"
+category = "Stylize"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "An oil-painting look: thick brush strokes (Stroke Length x Stroke Width) carrying the image color, with Impasto relief — the paint ridges and stroke bodies catch a light from Light Angle. Strokes sit on a jittered grid (Brush Size) and run along the image's edges (Follow Edges), at a fixed Angle or at random, turned by up to Angle Variation; Detail adds a finer layer of half-size strokes where the image is busy. Bristles streak each stroke (Bristle Density stripes), Color Variation varies their tone, Mix blends over the original. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 128
+depth_outlier_frac = 0.005
+notes = "stroke direction from device atan2/cos/sin and bilinear luma taps: a pixel on a stroke edge or where two strokes swap z-order can flip (<=0.5%); 8/16-bit input rounding tilts stroke directions (a few 16-bit LSBs along stroke edges) and can flip a posterize step or a stroke edge (<=0.5% of values)"
+
+[[params]]
+id = "brush_size"
+type = "float"
+label = "Brush Size"
+default = 22.0
+min = 2.0
+max = 1000.0
+slider_min = 4.0
+slider_max = 120.0
+precision = 1
+
+[[params]]
+id = "stroke_length"
+type = "float"
+label = "Stroke Length"
+default = 36.0
+min = 1.0
+max = 2000.0
+slider_min = 2.0
+slider_max = 240.0
+precision = 1
+
+[[params]]
+id = "stroke_width"
+type = "float"
+label = "Stroke Width"
+default = 14.0
+min = 1.0
+max = 1000.0
+slider_min = 1.0
+slider_max = 120.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "popup"
+label = "Direction"
+items = ["Follow Edges", "Fixed Angle", "Random"]
+default = 1
+
+[[params]]
+id = "angle"
+type = "angle"
+label = "Angle"
+default = 45.0
+
+[[params]]
+id = "angle_variation"
+type = "float"
+label = "Angle Variation"
+default = 20.0
+min = 0.0
+max = 360.0
+slider_min = 0.0
+slider_max = 180.0
+precision = 1
+
+[[params]]
+id = "jitter"
+type = "float"
+label = "Jitter"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "bristles"
+type = "float"
+label = "Bristles"
+default = 50.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "bristle_density"
+type = "float"
+label = "Bristle Density"
+default = 3.0
+min = 0.5
+max = 20.0
+slider_min = 0.5
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "color_variation"
+type = "float"
+label = "Color Variation"
+default = 8.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "impasto"
+type = "float"
+label = "Impasto"
+default = 60.0
+min = 0.0
+max = 300.0
+slider_min = 0.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "light_angle"
+type = "angle"
+label = "Light Angle"
+default = 135.0
+
+[[params]]
+id = "mix"
+type = "float"
+label = "Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

@@ -1,0 +1,48 @@
+# T0-08 MRD Threshold — effect manifest
+slug = "threshold"
+display = "MRD Threshold"
+match = "MRD_Threshold"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Converts the image to black and white by comparing luminance against Level. Softness widens the cutoff into a smooth ramp instead of a hard step, and Invert swaps black and white. Alpha is preserved."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+depth_outlier_frac = 0.001
+notes = "hard/near-hard steps: 16-bit input rounding (<=1.5e-5) flips pixels sitting on the threshold"
+
+[[params]]
+id = "level"
+type = "float"
+label = "Level"
+default = 0.5
+min = 0.0
+max = 1.0
+slider_min = 0.0
+slider_max = 1.0
+precision = 3
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 0.0
+min = 0.0
+max = 0.5
+slider_min = 0.0
+slider_max = 0.25
+precision = 3
+
+[[params]]
+id = "invert"
+type = "checkbox"
+label = "Invert"
+default = false

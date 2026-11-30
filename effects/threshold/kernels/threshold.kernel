@@ -1,0 +1,82 @@
+/* T0-08 MRD Threshold — single-source GPU kernel (point op).
+** Mirrors mrd::ThresholdRender / ThresholdCurve (core/src/pointops.cpp).
+** Value order pinned by MrdThresholdValues in core/kernels/mrd_kernel_values.h.
+** Luma = Rec.709 (0.2126 R, 0.7152 G, 0.0722 B) — keep in sync with
+** core/include/mrd/pointops.h. GPU worlds are BGRA: .z = R, .y = G, .x = B.
+*/
+#ifndef MRD_THRESHOLD_KERNEL
+#define MRD_THRESHOLD_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+GF_KERNEL_FUNCTION(MrdThreshold,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inOffX))
+    ((int)(inOffY))
+    ((float)(inLevel))
+    ((float)(inSoftness))
+    ((int)(inInvert)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        float4 s = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+
+        float luma = s.z * 0.2126f + s.y * 0.7152f + s.x * 0.0722f;
+
+        float e0 = inLevel - inSoftness;
+        float e1 = inLevel + inSoftness;
+        float t;
+        if (e1 - e0 < 1e-6f)
+        {
+            t = (luma >= inLevel) ? 1.0f : 0.0f;
+        }
+        else
+        {
+            float u = (luma - e0) / (e1 - e0);
+            u = u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);
+            t = u * u * (3.0f - 2.0f * u);
+        }
+        if (inInvert)
+        {
+            t = 1.0f - t;
+        }
+
+        s.x = t;
+        s.y = t;
+        s.z = t;
+        /* s.w (alpha) preserved */
+        WriteFloat4(s, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launcher — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdThreshold_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int offX, int offY,
+    float level, float softness, int invert)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdThreshold<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, dstW, dstH, offX, offY, level, softness, invert);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_THRESHOLD_KERNEL */

@@ -1,0 +1,131 @@
+# T1-19 MRD Rack Defocus Comp — effect manifest
+slug = "rack_defocus_comp"
+display = "MRD Rack Defocus Comp"
+match = "MRD_RackDefocusComp"
+category = "Blur & Focus"
+archetype = "two_input"
+gpu = ["metal"]
+
+docs = "Composites the Foreground layer over this layer (the background) while defocusing each by its own amount, as a lens racking focus between planes: the Foreground's alpha is its matte, and an optional Middle layer is composited between the two with its own defocus. Each defocus spreads pixels into the iris shape (Iris Points, Roundness, Iris Rotation — as MRD Rack Defocus), with Use Gamma and Highlight Threshold / Boost making bright spots bloom into bokeh. Defocus amounts are circle-of-confusion radii in full-resolution pixels (at most 63 render pixels)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "three Rack Defocus gathers (aperture metric via device sqrt/cos/sin, pow gamma domain) composited: device transcendental ulps"
+
+[[params]]
+id = "foreground"
+type = "layer"
+label = "Foreground"
+
+[[params]]
+id = "middle"
+type = "layer"
+label = "Middle"
+
+[[params]]
+id = "foreground_defocus"
+type = "float"
+label = "Foreground Defocus"
+default = 0.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "middle_defocus"
+type = "float"
+label = "Middle Defocus"
+default = 6.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "background_defocus"
+type = "float"
+label = "Background Defocus"
+default = 12.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "iris_points"
+type = "float"
+label = "Iris Points"
+default = 6.0
+min = 0.0
+max = 12.0
+slider_min = 0.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "roundness"
+type = "float"
+label = "Roundness"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "iris_rotation"
+type = "angle"
+label = "Iris Rotation"
+default = 0.0
+
+[[params]]
+id = "use_gamma"
+type = "checkbox"
+label = "Use Gamma"
+default = true
+
+[[params]]
+id = "gamma"
+type = "float"
+label = "Gamma"
+default = 2.2
+min = 0.1
+max = 5.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "highlight_threshold"
+type = "float"
+label = "Highlight Threshold"
+default = 75.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "highlight_boost"
+type = "float"
+label = "Highlight Boost"
+default = 0.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1

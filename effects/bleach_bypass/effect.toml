@@ -1,0 +1,38 @@
+# T6-07 MRD Bleach Bypass — effect manifest
+slug = "bleach_bypass"
+display = "MRD Bleach Bypass"
+match = "MRD_BleachBypass"
+category = "Film"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Simulates skipping the bleach step in film processing: silver stays in the image, giving harsher contrast and muted, desaturated color. Amount blends with the original; Contrast pushes the look further."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "contrast"
+type = "float"
+label = "Contrast"
+default = 115.0
+min = 0.0
+max = 300.0
+slider_min = 50.0
+slider_max = 200.0
+precision = 1

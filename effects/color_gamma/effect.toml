@@ -1,0 +1,71 @@
+# T5-01 MRD Gamma — effect manifest
+slug = "color_gamma"
+display = "MRD Gamma"
+match = "MRD_Gamma"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Applies a gamma curve to the image, overall and per channel. Values above 1 brighten the midtones, below 1 darken them; black and white stay put. Direction Remove Gamma applies the inverse curve (useful to undo a known gamma). Negative HDR values are mirrored rather than clipped."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+notes = "device pow()/cos() ulps, magnified on HDR values"
+
+[[params]]
+id = "gamma"
+type = "float"
+label = "Gamma"
+default = 1.0
+min = 0.05
+max = 20.0
+slider_min = 0.2
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "red_gamma"
+type = "float"
+label = "Red Gamma"
+default = 1.0
+min = 0.05
+max = 20.0
+slider_min = 0.2
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "green_gamma"
+type = "float"
+label = "Green Gamma"
+default = 1.0
+min = 0.05
+max = 20.0
+slider_min = 0.2
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "blue_gamma"
+type = "float"
+label = "Blue Gamma"
+default = 1.0
+min = 0.05
+max = 20.0
+slider_min = 0.2
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "direction"
+type = "popup"
+label = "Direction"
+items = ["Apply Gamma", "Remove Gamma"]
+default = 1

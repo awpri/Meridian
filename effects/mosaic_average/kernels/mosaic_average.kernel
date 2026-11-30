@@ -1,0 +1,47 @@
+/* T0-07 MRD Mosaic Average — the averaged-cell mosaic kernels (cells, lookup); mirror mrd::CellAvgRender. Values = MrdCellAvgValues. */
+#ifndef MRD_MOSAIC_AVERAGE_KERNEL
+#define MRD_MOSAIC_AVERAGE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_cellavg_device.h"
+
+GF_KERNEL_FUNCTION(MrdCellAvgCells,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outCells)),
+    MRD_CELLAVG_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inCw && inXY.y < (unsigned int)inCh)
+    {
+        float4 o = MrdCellAvgCell(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, inKx0 + (int)inXY.x,
+                                  inKy0 + (int)inXY.y, inSx0, inSy0, inInvDsx, inInvDsy, inCell);
+        WriteFloat4(o, outCells, (int)inXY.y * inCPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdCellAvg,
+    ((GF_PTR_READ_ONLY(float4))(inCells))
+    ((GF_PTR(float4))(outDst)),
+    MRD_CELLAVG_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int j = MrdCellAvgIndex(inLy0 + (int)inXY.y, inInvDsy, inCell) - inKy0;
+        int i = MrdCellAvgIndex(inLx0 + (int)inXY.x, inInvDsx, inCell) - inKx0;
+        float4 c = ReadFloat4(inCells, j * inCPitch + i, !!in16f);
+        float inv = c.w > 1e-6f ? 1.0f / c.w : 0.0f;
+        float4 o;
+        o.z = c.z * inv;
+        o.y = c.y * inv;
+        o.x = c.x * inv;
+        o.w = c.w;
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_MOSAIC_AVERAGE_KERNEL */

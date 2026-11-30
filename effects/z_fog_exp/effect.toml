@@ -1,0 +1,97 @@
+# T6-28 MRD Z Fog Exponential — effect manifest
+slug = "z_fog_exp"
+display = "MRD Z Fog Exponential"
+match = "MRD_ZFogExp"
+category = "Utility"
+archetype = "time"   # the estimated depth (Depth Source) averages over neighbouring frames
+gpu = ["metal"]
+
+docs = "Depth fog with an exponential falloff, like real atmosphere: nothing in front of Near, then 1 - exp(-Density x distance past Near), up to Fog Amount, in Fog Color. Depth Source chooses where the depth comes from: Depth Layer (only the Depth layer: with none connected there is no depth and no fog is added), Layer Brightness (the Depth layer, else this layer's own brightness: the original behavior and the default; white = far, Invert Depth for white = near), Estimated (Classic) (the depth engine's multi-cue estimate of this layer's own video, as MRD Depth Estimate at its default settings, averaged over five frames) or Estimated (AI) (a neural network, Depth Anything V2 Small through Core ML: it copes with smoke, interiors and flat scenes the Classic cues cannot; Apple silicon / macOS, needs its model file, and while the model is missing the Depth Source label says so and the Classic estimate is used instead). With an Estimated source the Depth layer is greyed out and the depth is far = white, so leave Invert Depth off or turn it on to invert the estimate. Depth Smooth (full-resolution pixels) softens a noisy depth pass."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+gpu_outlier_frac = 0.002
+depth_lsb16 = 32
+ai_gpu_eps = 1e-4
+ai_depth_lsb8 = 16.0
+ai_depth_lsb16 = 1024
+ai_gpu_outlier_frac = 0.0
+ai_depth_outlier_frac = 0.0
+notes = "fog ramps on a (smoothed) depth luma: exp/division ulps; a narrow Near..Far scales 16-bit depth rounding. Depth Source = Estimated (Classic): the sweep stays inside the default tolerances. Depth Source / Method = Estimated (AI) (the ai_* keys, measured on the Metal rig with the real model, CHANGELOG 2026-10-07): a network turns a handful of input bytes that round differently (8 / 16 bpc vs 32f: 7 of 812,224 bytes of a 64 x 48 test frame differ by one level; the GPU path's cells differ from the CPU's by float ulps) into up to 5e-3 of difference in its near-ness map (mean 1e-3: fp16 inference is not stable at that scale), which the effect's gain then multiplies; the GPU path (the same network on the cells the Metal chain made) agrees with the CPU path to 4.5e-7 (5 sets: 8-bit vs 32f max 3.9 LSB, 16-bit 20 LSB16.)"
+
+[[params]]
+id = "depth"
+type = "layer"
+label = "Depth"
+enabled_when = { param = "depth_source", in = [1, 2] }   # greyed out for the Estimated sources: the estimate ignores it
+
+[[params]]
+id = "depth_smooth"
+type = "float"
+label = "Depth Smooth"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "invert_depth"
+type = "checkbox"
+label = "Invert Depth"
+default = false
+
+[[params]]
+id = "fog_color"
+type = "color"
+label = "Fog Color"
+default = [200, 210, 225]
+
+[[params]]
+id = "fog_amount"
+type = "float"
+label = "Fog Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "near"
+type = "float"
+label = "Near"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "density"
+type = "float"
+label = "Density"
+default = 3.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "depth_source"
+type = "popup"
+label = "Depth Source"
+items = ["Depth Layer - a depth map you provide", "Layer Brightness - Depth layer, else this layer", "Estimated (Classic) - computed from this video", "Estimated (AI) - neural network, needs its model"]
+default = 2
+depth_ai_item = 4

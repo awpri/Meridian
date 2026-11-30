@@ -1,0 +1,61 @@
+# T4-18 MRD Pseudo Color — effect manifest
+slug = "pseudo_color"
+display = "MRD Pseudo Color"
+match = "MRD_PseudoColor"
+category = "Stylize"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Colors the image by brightness, running the hue around the color wheel from dark to light — thermal-camera and false-color looks. Cycles sets how many times the hues repeat, Hue Offset rotates them, and Keep Brightness shades the colors by the original brightness."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "cycles"
+type = "float"
+label = "Cycles"
+default = 1.0
+min = 0.05
+max = 20.0
+slider_min = 0.1
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "hue_offset"
+type = "angle"
+label = "Hue Offset"
+default = 0.0
+
+[[params]]
+id = "saturation"
+type = "float"
+label = "Saturation"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "keep_brightness"
+type = "checkbox"
+label = "Keep Brightness"
+default = true
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

@@ -1,0 +1,92 @@
+# T8-53 MRD Through Vortex — effect manifest
+slug = "through_vortex"
+display = "MRD Through Vortex"
+match = "MRD_ThroughVortex"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through a whirlpool: the outgoing layer twists away around Center — up to Peak Twist at the halfway point, easing to none at Radius (full-resolution pixels) — and the incoming layer untwists into place. Peak Spin also rotates the whole frame at the midpoint; Twist Speed keeps the vortex turning over time. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 500.0
+min = 1.0
+max = 8000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "peak_twist"
+type = "angle"
+label = "Peak Twist"
+default = 540.0
+
+[[params]]
+id = "peak_spin"
+type = "angle"
+label = "Peak Spin"
+default = 0.0
+
+[[params]]
+id = "twist_speed"
+type = "float"
+label = "Twist Speed"
+default = 0.0
+min = -3600.0
+max = 3600.0
+slider_min = -360.0
+slider_max = 360.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false

@@ -1,0 +1,43 @@
+# T7-04 MRD Time Displacement — effect manifest
+slug = "time_displacement"
+display = "MRD Time Displacement"
+match = "MRD_TimeDisplacement"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Shifts each pixel in time by the brightness of the Time Map layer: white pixels show the frame Max Displacement frames away (negative = earlier), black ones the current frame, greys in between (neighbouring frames blended). Invert Map swaps the ends."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+depth_lsb8 = 2.0
+notes = "blends of frames that were each rounded to 8 bits round once more (up to one extra LSB)"
+
+[[params]]
+id = "time_map"
+type = "layer"
+label = "Time Map"
+
+[[params]]
+id = "max_displacement"
+type = "float"
+label = "Max Displacement"
+default = -8.0
+min = -15.0
+max = 15.0
+slider_min = -15.0
+slider_max = 15.0
+precision = 0
+
+[[params]]
+id = "invert_map"
+type = "checkbox"
+label = "Invert Map"
+default = false

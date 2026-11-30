@@ -1,0 +1,27 @@
+# T0-07 MRD Mosaic — effect manifest
+slug = "mosaic"
+display = "MRD Mosaic"
+match = "MRD_Mosaic"
+category = "Stylize"
+archetype = "neighborhood"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Pixelates the image into square cells. Cell Size is in full-resolution pixels, so previews match the final render, and the grid stays locked to the layer frame. Each cell shows its center pixel for a crisp look; an averaged-cell mode is planned."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "cell_size"
+type = "float"
+label = "Cell Size"
+default = 16.0
+min = 2.0
+max = 512.0
+slider_min = 2.0
+slider_max = 100.0
+precision = 1

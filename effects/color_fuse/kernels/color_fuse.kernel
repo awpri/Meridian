@@ -1,0 +1,30 @@
+/* T5-04 MRD Look Blend — the look engine kernel (catalog ColorFuse); mirrors mrd::LookRender. Values = MrdLookValues. */
+#ifndef MRD_COLOR_FUSE_KERNEL
+#define MRD_COLOR_FUSE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_looks_device.h"
+
+GF_KERNEL_FUNCTION(MrdLookFuse,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_LOOK_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 s = ReadFloat4(inSrc, ((int)inXY.y + inOffY) * inSrcPitch + (int)inXY.x + inOffX, !!in16f);
+        float4 o = s;
+        if (inActive != 0)
+            o = MrdLookPixel(s, inHostTf, inLutTf, inConvert, inLook0, inLook1, inLook2, inMix0, inMix1, inMix2,
+                             inAmount, inM0, inM1, inM2, inM3, inM4, inM5, inM6, inM7, inM8, inN0, inN1, inN2, inN3,
+                             inN4, inN5, inN6, inN7, inN8);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_COLOR_FUSE_KERNEL */

@@ -1,0 +1,350 @@
+# T1-14 MRD Convolve — effect manifest
+slug = "convolve"
+display = "MRD Convolve"
+match = "MRD_Convolve"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Filters the layer with a 5x5 convolution matrix: blur, sharpen, edge-detect, emboss or any custom kernel. Preset picks a built-in kernel (Custom uses the M11..M55 matrix; M33 is the center). Normalize divides by the sum of the weights when it is not zero; Scale and Offset then adjust the result, and Absolute Value folds negative results (useful for edge kernels). Alpha either keeps the original alpha or convolves it too (premultiplied)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+depth_lsb16 = 48.0
+notes = "25-tap weighted sums: FMA contraction ulps x matrix gain; 16bpc input quantization is amplified by sum|w| x Scale (edge kernels at 200%+: ~17 LSB16)"
+
+[[params]]
+id = "preset"
+type = "popup"
+label = "Preset"
+items = ["Custom", "Blur 3x3", "Gaussian 5x5", "Sharpen", "Sharpen More", "Edge Detect", "Emboss", "Sobel Horizontal", "Sobel Vertical"]
+default = 1
+
+[[params]]
+id = "m11"
+type = "float"
+label = "M11"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m12"
+type = "float"
+label = "M12"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m13"
+type = "float"
+label = "M13"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m14"
+type = "float"
+label = "M14"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m15"
+type = "float"
+label = "M15"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m21"
+type = "float"
+label = "M21"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m22"
+type = "float"
+label = "M22"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m23"
+type = "float"
+label = "M23"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m24"
+type = "float"
+label = "M24"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m25"
+type = "float"
+label = "M25"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m31"
+type = "float"
+label = "M31"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m32"
+type = "float"
+label = "M32"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m33"
+type = "float"
+label = "M33"
+default = 1.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m34"
+type = "float"
+label = "M34"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m35"
+type = "float"
+label = "M35"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m41"
+type = "float"
+label = "M41"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m42"
+type = "float"
+label = "M42"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m43"
+type = "float"
+label = "M43"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m44"
+type = "float"
+label = "M44"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m45"
+type = "float"
+label = "M45"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m51"
+type = "float"
+label = "M51"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m52"
+type = "float"
+label = "M52"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m53"
+type = "float"
+label = "M53"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m54"
+type = "float"
+label = "M54"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "m55"
+type = "float"
+label = "M55"
+default = 0.0
+min = -1000.0
+max = 1000.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "normalize"
+type = "checkbox"
+label = "Normalize"
+default = true
+
+[[params]]
+id = "scale"
+type = "float"
+label = "Scale"
+default = 100.0
+min = -10000.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "offset"
+type = "float"
+label = "Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "alpha"
+type = "popup"
+label = "Alpha"
+items = ["Keep", "Convolve"]
+default = 1
+
+[[params]]
+id = "absolute_value"
+type = "checkbox"
+label = "Absolute Value"
+default = false
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

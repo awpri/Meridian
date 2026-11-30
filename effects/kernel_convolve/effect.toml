@@ -1,0 +1,85 @@
+# T1-15 MRD Kernel Convolve — effect manifest
+slug = "kernel_convolve"
+display = "MRD Kernel Convolve"
+match = "MRD_KernelConvolve"
+category = "Blur & Focus"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Convolves the layer with the image of the Kernel Layer: a copy of the kernel's shape is stamped on every point of the layer, weighted by its brightness, so bright spots take the kernel's shape (a disc gives a defocus, a star a glare). Size is the kernel's width in full-resolution pixels (up to 33 render pixels); Kernel From picks what in the kernel layer weights it (Invert Kernel flips it); Highlights boosts bright spots before the convolution; Brightness scales the result, Mix blends over the original. Without a kernel layer the kernel is a disc. The kernel layer should be no larger than this layer."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+depth_lsb16 = 64
+notes = "sums of up to 33x33 taps (same order) and pow highlight boost: device pow ulps; 8/16-bit kernel and source rounding x the gamma boost"
+
+[[params]]
+id = "kernel_layer"
+type = "layer"
+label = "Kernel Layer"
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 21.0
+min = 1.0
+max = 400.0
+slider_min = 1.0
+slider_max = 64.0
+precision = 1
+
+[[params]]
+id = "kernel_from"
+type = "popup"
+label = "Kernel From"
+items = ["Luminance x Alpha", "Alpha", "Luminance"]
+default = 1
+
+[[params]]
+id = "invert_kernel"
+type = "checkbox"
+label = "Invert Kernel"
+default = false
+
+[[params]]
+id = "highlights"
+type = "float"
+label = "Highlights"
+default = 200.0
+min = 100.0
+max = 800.0
+slider_min = 100.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "brightness"
+type = "float"
+label = "Brightness"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "mix"
+type = "float"
+label = "Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

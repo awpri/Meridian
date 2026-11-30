@@ -1,0 +1,101 @@
+/* T0-05 MRD Vignette — single-source GPU kernel (frame-relative point op).
+** Mirrors mrd::VignetteRender / VignetteFactor (core/src/vignette.cpp) — all
+** field parameters precomputed host-side. Value order pinned by
+** MrdVignetteValues in core/kernels/mrd_kernel_values.h.
+*/
+#ifndef MRD_VIGNETTE_KERNEL
+#define MRD_VIGNETTE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+#if GF_DEVICE_TARGET_HLSL
+    #define fabs abs
+#endif
+
+GF_KERNEL_FUNCTION(MrdVignette,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inOffX))
+    ((int)(inOffY))
+    ((float)(inLayerX0))
+    ((float)(inLayerY0))
+    ((float)(inCx))
+    ((float)(inCy))
+    ((float)(inInvRx))
+    ((float)(inInvRy))
+    ((float)(inInner))
+    ((float)(inOuter))
+    ((float)(inAmount))
+    ((float)(inExponent)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        float4 s = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+
+        float px = inLayerX0 + (float)inXY.x + 0.5f;
+        float py = inLayerY0 + (float)inXY.y + 0.5f;
+        float u = fabs((px - inCx) * inInvRx);
+        float v = fabs((py - inCy) * inInvRy);
+        float d;
+        if (inExponent < 2.001f)   /* ellipse fast path (roundness >= 0) */
+        {
+            d = sqrt((u * u + v * v) * 0.5f);
+        }
+        else                       /* superellipse: boxier, corners still d ~= 1 */
+        {
+            d = pow((pow(u, inExponent) + pow(v, inExponent)) * 0.5f, 1.0f / inExponent);
+        }
+
+        float t;
+        if (inOuter - inInner < 1e-6f)
+        {
+            t = (d >= inOuter) ? 1.0f : 0.0f;
+        }
+        else
+        {
+            float w = (d - inInner) / (inOuter - inInner);
+            w = w < 0.0f ? 0.0f : (w > 1.0f ? 1.0f : w);
+            t = w * w * (3.0f - 2.0f * w);
+        }
+        float f = 1.0f - inAmount * t;
+
+        s.x *= f;
+        s.y *= f;
+        s.z *= f;
+        /* s.w (alpha) preserved */
+        WriteFloat4(s, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launcher — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdVignette_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int offX, int offY,
+    float layerX0, float layerY0, float cx, float cy,
+    float invRx, float invRy, float inner, float outer, float amount, float exponent)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdVignette<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, dstW, dstH, offX, offY,
+        layerX0, layerY0, cx, cy, invRx, invRy, inner, outer, amount, exponent);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_VIGNETTE_KERNEL */

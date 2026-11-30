@@ -1,0 +1,55 @@
+/* T8-03 MRD Rectangle Wipe — field: per-axis-normalized Chebyshev distance.
+** Mirrors mrd::RectWipeRender; values = MrdRectWipeValues. */
+#ifndef MRD_WIPE_RECT_KERNEL
+#define MRD_WIPE_RECT_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_transition_support.h"
+
+#if GF_DEVICE_TARGET_HLSL
+    #ifndef fabs
+        #define fabs abs
+    #endif
+    #ifndef fmax
+        #define fmax max
+    #endif
+#endif
+
+GF_KERNEL_FUNCTION(MrdRectWipe,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WIPE_VALUES_PREFIX
+    ((float)(inCx))((float)(inCy))((float)(inInvHx))((float)(inInvHy)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float px = inLayerX0 + (float)inXY.x + 0.5f;
+        float py = inLayerY0 + (float)inXY.y + 0.5f;
+        float u = fabs(px - inCx) * inInvHx;
+        float v = fabs(py - inCy) * inInvHy;
+        MRD_WIPE_APPLY(fmax(u, v));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+void MrdRectWipe_CUDA(float const* a, float const* b, float* dst, int aP, int bP, int dP,
+    int in16f, int dW, int dH, int aW, int aH, int bW, int bH, int oAX, int oAY, int oBX,
+    int oBY, int hasB, float lx0, float ly0, float prog, float soft, int inv, MRD_WIPE_EDGE_CUDA_PARAMS,
+    float cx, float cy, float ihx, float ihy)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dW + 15) / 16, (dH + 15) / 16, 1);
+    MrdRectWipe<<<gridDim, blockDim, 0>>>((float4 const*)a, (float4 const*)b, (float4*)dst,
+        aP, bP, dP, in16f, dW, dH, aW, aH, bW, bH, oAX, oAY, oBX, oBY, hasB,
+        lx0, ly0, prog, soft, inv, MRD_WIPE_EDGE_CUDA_ARGS, cx, cy, ihx, ihy);
+    cudaDeviceSynchronize();
+}
+#endif
+
+#endif  /* MRD_WIPE_RECT_KERNEL */

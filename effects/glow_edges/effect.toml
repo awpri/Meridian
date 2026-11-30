@@ -1,0 +1,83 @@
+# T2-04 MRD Edge Glow — effect manifest
+slug = "glow_edges"
+display = "MRD Edge Glow"
+match = "MRD_GlowEdges"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]
+
+docs = "Glows from the edges of the layer — its internal contrast edges and its silhouette — in a chosen color, so thin and small objects glow as much as large ones and the source's colors do not tint the light. Edge Threshold ignores faint edges, Edge Gain strengthens the rest; Width sets the glow spread (full-resolution pixels)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "extract + separable exp-weighted scales + composite through float intermediates: device exp/division ulps"
+
+[[params]]
+id = "edge_threshold"
+type = "float"
+label = "Edge Threshold"
+default = 5.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "edge_gain"
+type = "float"
+label = "Edge Gain"
+default = 400.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "width"
+type = "float"
+label = "Width"
+default = 12.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 300.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "glow_color"
+type = "color"
+label = "Glow Color"
+default = [120, 200, 255]
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Add", "Screen"]
+default = 1
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

@@ -1,0 +1,211 @@
+# T8-42 MRD Through Lens Flare — effect manifest
+slug = "through_lens_flare"
+display = "MRD Through Lens Flare"
+match = "MRD_ThroughLensFlare"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Cross-dissolves to the Transition To layer behind a lens flare that sweeps from Light Start to Light End as Progress runs, peaking at Peak Brightness at the halfway point: glow and hot core, anamorphic streak, star rays, a dispersed halo and a trail of ghosts through Flare Center. Sizes follow Scale (percent of a tenth of the frame diagonal). Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/cos/sin/pow ulps x steep falloffs"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "light_start"
+type = "point"
+label = "Light Start"
+default = [15.0, 30.0]
+
+[[params]]
+id = "light_end"
+type = "point"
+label = "Light End"
+default = [85.0, 25.0]
+
+[[params]]
+id = "flare_center"
+type = "point"
+label = "Flare Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "peak_brightness"
+type = "float"
+label = "Peak Brightness"
+default = 200.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 600.0
+precision = 1
+
+[[params]]
+id = "scale"
+type = "float"
+label = "Scale"
+default = 100.0
+min = 1.0
+max = 2000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [255, 240, 225]
+
+[[params]]
+id = "glow_size"
+type = "float"
+label = "Glow Size"
+default = 1.5
+min = 0.0
+max = 20.0
+slider_min = 0.0
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "glow_intensity"
+type = "float"
+label = "Glow Intensity"
+default = 150.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "streak_length"
+type = "float"
+label = "Streak Length"
+default = 6.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 15.0
+precision = 2
+
+[[params]]
+id = "streak_intensity"
+type = "float"
+label = "Streak Intensity"
+default = 60.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "streak_angle"
+type = "angle"
+label = "Streak Angle"
+default = 0.0
+
+[[params]]
+id = "ray_count"
+type = "float"
+label = "Ray Count"
+default = 8.0
+min = 0.0
+max = 32.0
+slider_min = 0.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "ray_intensity"
+type = "float"
+label = "Ray Intensity"
+default = 40.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "halo_intensity"
+type = "float"
+label = "Halo Intensity"
+default = 30.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "ghost_count"
+type = "float"
+label = "Ghost Count"
+default = 8.0
+min = 0.0
+max = 16.0
+slider_min = 0.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "ghost_intensity"
+type = "float"
+label = "Ghost Intensity"
+default = 30.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "ghost_size"
+type = "float"
+label = "Ghost Size"
+default = 0.6
+min = 0.0
+max = 10.0
+slider_min = 0.0
+slider_max = 3.0
+precision = 2
+
+[[params]]
+id = "ghost_seed"
+type = "float"
+label = "Ghost Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

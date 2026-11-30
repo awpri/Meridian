@@ -1,0 +1,135 @@
+# T8-65 MRD Whip Pan — effect manifest
+slug = "whip_pan"
+display = "MRD Whip Pan"
+match = "MRD_WhipPan"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "A whip transition to the Transition To layer: the outgoing layer whips out — rotating by Rotate, shifting by Shift X / Shift Y (percent of the frame) and scaling to Scale — and the incoming layer whips in from the opposite move, cutting over within Dissolve Width (percent of the transition, around the middle). Whip chooses which layers move. RGB Split (full-resolution pixels) fringes the colors along the move, strongest mid-whip; Motion Blur (percent of the transition covered by the shutter) smears it. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "card maps: device division/sqrt ulps in the homography and the one-pixel coverage ramp x image gradient; bilinear floor() boundaries flip a few taps"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "rotate"
+type = "angle"
+label = "Rotate"
+default = 20.0
+
+[[params]]
+id = "shift_x"
+type = "float"
+label = "Shift X"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -150.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "shift_y"
+type = "float"
+label = "Shift Y"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -150.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "scale"
+type = "float"
+label = "Scale"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "whip"
+type = "popup"
+label = "Whip"
+items = ["Out and In", "Out Only", "In Only"]
+default = 1
+
+[[params]]
+id = "rgb_split"
+type = "float"
+label = "RGB Split"
+default = 0.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "dissolve_width"
+type = "float"
+label = "Dissolve Width"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "motion_blur"
+type = "float"
+label = "Motion Blur"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "blur_samples"
+type = "float"
+label = "Blur Samples"
+default = 16.0
+min = 1.0
+max = 32.0
+slider_min = 1.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "easing"
+type = "popup"
+label = "Easing"
+items = ["Linear", "Smooth", "Ease In", "Ease Out", "Whip"]
+default = 5

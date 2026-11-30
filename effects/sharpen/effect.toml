@@ -1,0 +1,38 @@
+# T0-02 MRD Sharpen — effect manifest
+slug = "sharpen"
+display = "MRD Sharpen"
+match = "MRD_Sharpen"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Sharpens the image with an unsharp mask: the difference between the image and a Gaussian-blurred copy is scaled by Amount and added back. Radius sets the size of detail that gets enhanced; larger values emphasize broader structures. Alpha is left untouched and the layer bounds never grow."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 5.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1

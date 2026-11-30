@@ -1,0 +1,54 @@
+/* T8-44 MRD Luma Dissolve — field = premultiplied Rec.709 luma of A, B or
+** their average. Mirrors mrd::LumaDissolveRender (core/src/transition_x.cpp);
+** values = MrdLumaDissolveValues. */
+#ifndef MRD_LUMA_DISSOLVE_KERNEL
+#define MRD_LUMA_DISSOLVE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_transition_support.h"
+
+/* Mirrors mrd::LumaPremult01 (BGRA: .z red, .y green, .x blue, .w alpha). */
+GF_DEVICE_FUNCTION float MrdLumaPremult01(float4 c)
+{
+    float l = (0.2126f * c.z + 0.7152f * c.y + 0.0722f * c.x) * c.w;
+    return l < 0.0f ? 0.0f : (l > 1.0f ? 1.0f : l);
+}
+
+GF_KERNEL_FUNCTION(MrdLumaDissolve,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WIPE_VALUES_PREFIX
+    ((int)(inSource)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 a = MrdSampleOr0(inA, inAPitch, inAW, inAH,
+                                (int)inXY.x + inOffAX, (int)inXY.y + inOffAY, 1, !!in16f);
+        float4 b = MrdSampleOr0(inB, inBPitch, inBW, inBH,
+                                (int)inXY.x + inOffBX, (int)inXY.y + inOffBY, inHasB, !!in16f);
+        float f;
+        if (inSource == 1)
+        {
+            f = MrdLumaPremult01(a);
+        }
+        else if (inSource == 2)
+        {
+            f = MrdLumaPremult01(b);
+        }
+        else
+        {
+            f = 0.5f * (MrdLumaPremult01(a) + MrdLumaPremult01(b));
+        }
+        float m = MrdTransitionMatte(f, inProgress, inSoftness, inInvert);
+        WriteFloat4(MrdPremultMix(a, b, m), outDst, (int)inXY.y * inDstPitch + (int)inXY.x,
+                    !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_LUMA_DISSOLVE_KERNEL */

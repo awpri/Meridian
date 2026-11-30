@@ -1,0 +1,49 @@
+# T1-05 MRD Edge-Aware Blur — effect manifest
+slug = "edge_aware_blur"
+display = "MRD Edge-Aware Blur"
+match = "MRD_EdgeAwareBlur"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Blurs regions of similar color while keeping the edges between different colors sharp (a bilateral filter): skin, skies and flat areas smooth out, outlines stay crisp. Radius is the blur reach in full-resolution pixels (at most 20 render pixels); Tolerance is how different two colors may be and still blend."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "device exp ulps in spatial x range weights"
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 6.0
+min = 0.0
+max = 40.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 1
+
+[[params]]
+id = "tolerance"
+type = "float"
+label = "Tolerance"
+default = 15.0
+min = 0.1
+max = 100.0
+slider_min = 1.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

@@ -1,0 +1,156 @@
+# T8-45 MRD Through Datamosh — effect manifest
+slug = "through_pixel_mosh"
+display = "MRD Through Datamosh"
+match = "MRD_ThroughDatamosh"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through a datamosh glitch: blocks of both layers pull and smear their picture along a flowing motion field, the share of corrupted blocks and the size of the moves peaking (Peak Corruption) at the halfway point and clearing toward the ends. Sizes are in full-resolution pixels. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_outlier_frac = 0.002
+notes = "block hash / value-noise vectors are bit-identical; bilinear pulls x image gradient: FMA/division ulps; floor() block and cell boundaries flip a few values"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "peak_corruption"
+type = "float"
+label = "Peak Corruption"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "block_size"
+type = "float"
+label = "Block Size"
+default = 16.0
+min = 2.0
+max = 512.0
+slider_min = 4.0
+slider_max = 64.0
+precision = 1
+
+[[params]]
+id = "flow_direction"
+type = "angle"
+label = "Flow Direction"
+default = 90.0
+
+[[params]]
+id = "flow"
+type = "float"
+label = "Flow"
+default = 30.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "turbulence"
+type = "float"
+label = "Turbulence"
+default = 40.0
+min = 0.0
+max = 5000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "turbulence_scale"
+type = "float"
+label = "Turbulence Scale"
+default = 240.0
+min = 4.0
+max = 10000.0
+slider_min = 20.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "smear"
+type = "float"
+label = "Smear"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "chroma_split"
+type = "float"
+label = "Chroma Split"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "glitch_rate"
+type = "float"
+label = "Glitch Rate"
+default = 6.0
+min = 0.0
+max = 120.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "evolve"
+type = "float"
+label = "Evolve"
+default = 20.0
+min = -5000.0
+max = 5000.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

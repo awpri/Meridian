@@ -1,0 +1,90 @@
+# T1-24 MRD Convolve Comp — effect manifest (catalog ConvolveComp)
+slug = "convolve_comp"
+display = "MRD Convolve Comp"
+match = "MRD_ConvolveComp"
+category = "Blur & Focus"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Convolves a foreground and this layer (the background) with the image of the Kernel Layer, each at its own size, then composites the foreground over the background using the foreground's alpha as the matte. A copy of the kernel's shape is stamped on every point of each layer, weighted by its brightness: a disc gives a defocus (like MRD Rack Defocus Comp), a star a glare. Foreground Size and Background Size are the kernel's width in full-resolution pixels (up to 33 render pixels; 1 leaves that layer sharp), so either or both can be blurred. Kernel From picks what in the kernel layer weights it (Invert Kernel flips it); Highlights boosts bright spots before the convolution; Brightness scales the result. Without a kernel layer the kernel is a disc. The kernel layer should be no larger than this layer."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+depth_lsb16 = 64
+notes = "as MRD Kernel Convolve: sums of up to 33x33 taps (same order) and a pow highlight boost, twice, then one premultiplied over; 8/16-bit rounding x the gamma boost"
+
+[[params]]
+id = "foreground"
+type = "layer"
+label = "Foreground"
+
+[[params]]
+id = "kernel_layer"
+type = "layer"
+label = "Kernel Layer"
+
+[[params]]
+id = "foreground_size"
+type = "float"
+label = "Foreground Size"
+default = 1.0
+min = 1.0
+max = 400.0
+slider_min = 1.0
+slider_max = 64.0
+precision = 1
+
+[[params]]
+id = "background_size"
+type = "float"
+label = "Background Size"
+default = 21.0
+min = 1.0
+max = 400.0
+slider_min = 1.0
+slider_max = 64.0
+precision = 1
+
+[[params]]
+id = "kernel_from"
+type = "popup"
+label = "Kernel From"
+items = ["Luminance x Alpha", "Alpha", "Luminance"]
+default = 1
+
+[[params]]
+id = "invert_kernel"
+type = "checkbox"
+label = "Invert Kernel"
+default = false
+
+[[params]]
+id = "highlights"
+type = "float"
+label = "Highlights"
+default = 200.0
+min = 100.0
+max = 800.0
+slider_min = 100.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "brightness"
+type = "float"
+label = "Brightness"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1

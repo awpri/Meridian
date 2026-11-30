@@ -1,0 +1,132 @@
+/* T7-08 MRD Stabilize — stabilization v1 / v2 kernels (signature, SAD search, pick, path fit, apply); mirror mrd::StabRender. Values = MrdStab{,Fit,Sig,Apply}Values. */
+#ifndef MRD_STABILIZE_KERNEL
+#define MRD_STABILIZE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+#include "mrd_stab_device.h"
+
+GF_KERNEL_FUNCTION(MrdStabSig,
+    ((GF_PTR_READ_ONLY(float4))(inCur))
+    ((GF_PTR(float4))(outG)),
+    MRD_STABSIG_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < 16u && inXY.y == 0u)
+    {
+        float4 o;
+        o.x = (float)MrdStabSigCell(inCur, inCurPitch, inCurW, inCurH, !!in16f, inLw, inLh, inCx0, inCy0, (int)inXY.x);
+        o.y = 0.0f;
+        o.z = 0.0f;
+        o.w = 0.0f;
+        WriteFloat4(o, outG, (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdStabSad,
+    ((GF_PTR_READ_ONLY(float4))(inCur))
+    ((GF_PTR_READ_ONLY(float4))(inFrm))
+    ((GF_PTR_READ_ONLY(float4))(inG))
+    ((GF_PTR(float4))(outSad)),
+    MRD_STAB_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    int n = 2 * inR + 1;
+    if (inXY.x < (unsigned int)n && inXY.y < (unsigned int)n)
+    {
+        float4 o;
+        if (MrdStabUsePreset(inG, !!in16f, inPreset, inSigCheck, inSigLo, inSigHi) != 0)
+        {
+            /* Analyzed and the frame matches its signature: no search. -1 can never be a SAD (marks the table for MrdStabPick). */
+            o.x = -1.0f;
+            o.y = -1.0f;
+            o.z = -1.0f;
+            o.w = -1.0f;
+        }
+        else if (inRegions == 4)
+        {
+            o = MrdStabSad4At(inCur, inCurPitch, inCurW, inCurH, inFrm, inFrmPitch, inFrmW, inFrmH, !!in16f, inGx,
+                              inGy, inLw, inLh, inR, inCx0, inCy0, inFx0, inFy0, (int)inXY.x - inR,
+                              (int)inXY.y - inR);
+        }
+        else
+        {
+            o.x = MrdStabSadAt(inCur, inCurPitch, inCurW, inCurH, inFrm, inFrmPitch, inFrmW, inFrmH, !!in16f, inGx,
+                               inGy, inLw, inLh, inR, inCx0, inCy0, inFx0, inFy0, (int)inXY.x - inR,
+                               (int)inXY.y - inR);
+            o.y = 0.0f;
+            o.z = 0.0f;
+            o.w = 0.0f;
+        }
+        WriteFloat4(o, outSad, (int)inXY.y * inSadPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdStabPick,
+    ((GF_PTR_READ_ONLY(float4))(inCur))
+    ((GF_PTR_READ_ONLY(float4))(inFrm))
+    ((GF_PTR_READ_ONLY(float4))(inSad))
+    ((GF_PTR(float4))(outD)),
+    MRD_STAB_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x == 0u && inXY.y == 0u)
+    {
+        float4 o;
+        o.x = 0.0f;
+        o.y = 0.0f;
+        o.z = 0.0f;
+        o.w = 0.0f;
+        if (inValid != 0 && !(inPreset != 0 && ReadFloat4(inSad, 0, !!in16f).x < 0.0f))
+            o = MrdStabPickAt(inCur, inCurPitch, inCurW, inCurH, inFrm, inFrmPitch, inFrmW, inFrmH, inSad, inSadPitch,
+                              !!in16f, inGx, inGy, inLw, inLh, inR, inCx0, inCy0, inFx0, inFy0, inSubpixel, inWt,
+                              inRegions, inQ, inI0, inI1, inJ0, inJ1);
+        WriteFloat4(o, outD, inK, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdStabFit,
+    ((GF_PTR_READ_ONLY(float4))(inD))
+    ((GF_PTR_READ_ONLY(float4))(inG))
+    ((GF_PTR(float4))(outP)),
+    MRD_STABFIT_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x == 0u && inXY.y == 0u)
+    {
+        float4 o;
+        if (MrdStabUsePreset(inG, !!in16f, inPreset, inSigCheck, inSigLo, inSigHi) != 0)
+        {
+            o.x = inPmx;
+            o.y = inPmy;
+            o.z = inPa;
+            o.w = inPb;
+        }
+        else
+        {
+            o = MrdStabFitPath(inD, !!in16f, inN, inRegions, inGx, inGy, inLw, inLh, inR, inCurWt, inAmount, inMaxCorr);
+        }
+        WriteFloat4(o, outP, 0, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdStabApply,
+    ((GF_PTR_READ_ONLY(float4))(inCur))
+    ((GF_PTR_READ_ONLY(float4))(inP))
+    ((GF_PTR(float4))(outDst)),
+    MRD_STABAPPLY_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdStabApplyPixel(inCur, inCurPitch, inCurW, inCurH, inP, !!in16f, inZoom, inEdge, inLw, inLh,
+                                     inLayerX0, inLayerY0, inCx0, inCy0, (int)inXY.x, (int)inXY.y);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_STABILIZE_KERNEL */

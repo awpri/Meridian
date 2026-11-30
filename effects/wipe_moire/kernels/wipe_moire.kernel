@@ -1,0 +1,55 @@
+/* T8-14 MRD Moire Wipe — field: interference of two ring patterns around
+** separated centers (product of cosines over corner-normalized radii).
+** Trig field — shares the documented cos/atan2 parity budget.
+** Mirrors mrd::MoireWipeRender; values = MrdMoireWipeValues. */
+#ifndef MRD_WIPE_MOIRE_KERNEL
+#define MRD_WIPE_MOIRE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_transition_support.h"
+
+GF_KERNEL_FUNCTION(MrdMoireWipe,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WIPE_VALUES_PREFIX
+    ((float)(inC1X))((float)(inC1Y))((float)(inC2X))((float)(inC2Y))
+    ((float)(inFreq))((float)(inInvMaxDist)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float px = inLayerX0 + (float)inXY.x + 0.5f;
+        float py = inLayerY0 + (float)inXY.y + 0.5f;
+        float d1x = px - inC1X;
+        float d1y = py - inC1Y;
+        float d2x = px - inC2X;
+        float d2y = py - inC2Y;
+        float r1 = sqrt(d1x * d1x + d1y * d1y) * inInvMaxDist;
+        float r2 = sqrt(d2x * d2x + d2y * d2y) * inInvMaxDist;
+        float kTwoPi = 6.28318530717958647692f;
+        float f = 0.5f + 0.5f * cos(r1 * inFreq * kTwoPi) * cos(r2 * inFreq * kTwoPi);
+        MRD_WIPE_APPLY(f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+void MrdMoireWipe_CUDA(float const* a, float const* b, float* dst, int aP, int bP, int dP,
+    int in16f, int dW, int dH, int aW, int aH, int bW, int bH, int oAX, int oAY, int oBX,
+    int oBY, int hasB, float lx0, float ly0, float prog, float soft, int inv, MRD_WIPE_EDGE_CUDA_PARAMS,
+    float c1x, float c1y, float c2x, float c2y, float freq, float invMaxDist)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dW + 15) / 16, (dH + 15) / 16, 1);
+    MrdMoireWipe<<<gridDim, blockDim, 0>>>((float4 const*)a, (float4 const*)b, (float4*)dst,
+        aP, bP, dP, in16f, dW, dH, aW, aH, bW, bH, oAX, oAY, oBX, oBY, hasB,
+        lx0, ly0, prog, soft, inv, MRD_WIPE_EDGE_CUDA_ARGS, c1x, c1y, c2x, c2y, freq, invMaxDist);
+    cudaDeviceSynchronize();
+}
+#endif
+
+#endif  /* MRD_WIPE_MOIRE_KERNEL */

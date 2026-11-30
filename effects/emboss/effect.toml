@@ -1,0 +1,83 @@
+# T4-09 MRD Emboss — effect manifest
+slug = "emboss"
+display = "MRD Emboss"
+match = "MRD_Emboss"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Embosses the layer using the brightness of the Bumps layer as a relief map: slopes facing the light brighten, slopes facing away darken, flat areas keep their color. Bumps defaults to the layer itself; bright is raised. Bumps Smooth (full-resolution pixels) rounds the relief; Light Direction is where the light comes from. Output Gray Relief shows the lighting alone."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "separable gaussian sums + sqrt/pow lighting (ulps x Bump Height); lens modes add bilinear floor() flips at <=0.2% of values"
+
+[[params]]
+id = "bumps"
+type = "layer"
+label = "Bumps"
+
+[[params]]
+id = "bump_height"
+type = "float"
+label = "Bump Height"
+default = 4.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "bumps_smooth"
+type = "float"
+label = "Bumps Smooth"
+default = 2.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "light_direction"
+type = "angle"
+label = "Light Direction"
+default = -45.0
+
+[[params]]
+id = "light_elevation"
+type = "float"
+label = "Light Elevation"
+default = 45.0
+min = 1.0
+max = 90.0
+slider_min = 1.0
+slider_max = 90.0
+precision = 1
+
+[[params]]
+id = "ambient"
+type = "float"
+label = "Ambient"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "output"
+type = "popup"
+label = "Output"
+items = ["Shaded Source", "Gray Relief"]
+default = 1

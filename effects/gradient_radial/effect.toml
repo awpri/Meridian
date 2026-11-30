@@ -1,0 +1,64 @@
+# T0-09 MRD Radial Gradient — effect manifest (generator archetype; first
+# effect using Point and Color param types)
+slug = "gradient_radial"
+display = "MRD Radial Gradient"
+match = "MRD_GradientRadial"
+category = "Generate"
+archetype = "generator"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Draws a circular gradient from Inner Color at Center to Outer Color at Radius, with a smooth or linear falloff. Radius is a percentage of the frame's half-diagonal, so 100% reaches the corners from the center. Blend mixes the gradient over the layer; at 100% the output is the pure opaque gradient."
+
+[version]
+major = 1
+minor = 0
+bug = 1
+stage = "develop"
+build = 2
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 75.0
+min = 1.0
+max = 500.0
+slider_min = 10.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "inner_color"
+type = "color"
+label = "Inner Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "outer_color"
+type = "color"
+label = "Outer Color"
+default = [0, 0, 0]
+
+[[params]]
+id = "falloff"
+type = "popup"
+label = "Falloff"
+items = ["Smooth", "Linear"]
+default = 1
+
+[[params]]
+id = "blend"
+type = "float"
+label = "Blend"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

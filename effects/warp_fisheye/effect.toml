@@ -1,0 +1,62 @@
+# T3-10 MRD Fisheye — effect manifest
+slug = "warp_fisheye"
+display = "MRD Fisheye"
+match = "MRD_WarpFisheye"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Bulges the image out from Center like a fisheye lens (positive Amount) or pinches it inward (negative Amount). Radius is a percentage of the frame's half-diagonal; beyond it the image is untouched. Edges picks what shows where the lens pulls in space from outside the frame."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 50.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 100.0
+min = 1.0
+max = 400.0
+slider_min = 10.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 1
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

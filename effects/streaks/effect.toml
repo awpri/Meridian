@@ -1,0 +1,168 @@
+# T9-06 MRD Streaks — effect manifest
+slug = "streaks"
+display = "MRD Streaks"
+match = "MRD_Streaks"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Smears the highlights of the layer along a path and lays the smear back over the picture, for a long-exposure trail or a soft beam of light. Threshold and Knee choose which highlights take part. The smear travels from the From transformation to the To transformation (scale, rotation and offset about Center); both are positions along the smear, not moments in time. Intensity and Tint set the brightness and color of what is added."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+depth_lsb16 = 16.0
+notes = "transform chain: device cos/sin ulps x bilinear taps; the threshold knee x Intensity amplifies 16-bit input rounding"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "from_scale"
+type = "float"
+label = "From Scale"
+default = 100.0
+min = 1.0
+max = 10000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "from_rotation"
+type = "angle"
+label = "From Rotation"
+default = 0.0
+
+[[params]]
+id = "from_offset_x"
+type = "float"
+label = "From Offset X"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "from_offset_y"
+type = "float"
+label = "From Offset Y"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "to_scale"
+type = "float"
+label = "To Scale"
+default = 130.0
+min = 1.0
+max = 10000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "to_rotation"
+type = "angle"
+label = "To Rotation"
+default = 0.0
+
+[[params]]
+id = "to_offset_x"
+type = "float"
+label = "To Offset X"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "to_offset_y"
+type = "float"
+label = "To Offset Y"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 48.0
+min = 1.0
+max = 512.0
+slider_min = 4.0
+slider_max = 128.0
+precision = 0
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "knee"
+type = "float"
+label = "Knee"
+default = 10.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [255, 250, 240]
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = false

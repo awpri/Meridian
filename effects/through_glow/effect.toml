@@ -1,0 +1,75 @@
+# T8-40 MRD Through Glow — effect manifest (dissolve-through-X)
+slug = "through_glow"
+display = "MRD Through Glow"
+match = "MRD_ThroughGlow"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Cross-dissolves to the Transition To layer through a glow bloom: both sides glow up to Peak Intensity at the halfway point and settle back as Progress moves from 0 to 100%. Frames at 0% and 100% are exact copies of the outgoing and incoming layers. Threshold sets which highlights bloom, Width the bloom size in full-resolution pixels, and Blend the Add/Screen compositing."
+
+[version]
+major = 1
+minor = 0
+bug = 1
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 0.6
+min = 0.0
+max = 1.0
+slider_min = 0.0
+slider_max = 1.0
+precision = 3
+
+[[params]]
+id = "width"
+type = "float"
+label = "Width"
+default = 60.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "peak_intensity"
+type = "float"
+label = "Peak Intensity"
+default = 200.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Blend"
+items = ["Add", "Screen"]
+default = 1

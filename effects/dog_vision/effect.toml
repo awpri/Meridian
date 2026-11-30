@@ -1,0 +1,27 @@
+# T5-15 MRD Dog Vision — effect manifest
+slug = "dog_vision"
+display = "MRD Dog Vision"
+match = "MRD_DogVision"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Shows the picture as a dog might see it: with two color receptors instead of three, reds and greens collapse toward yellows and browns while blues stay distinct. Amount blends with the original."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

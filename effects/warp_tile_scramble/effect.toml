@@ -1,0 +1,84 @@
+# T3-25 MRD Tile Scramble — effect manifest
+slug = "warp_tile_scramble"
+display = "MRD Tile Scramble"
+match = "MRD_WarpTileScramble"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Breaks the picture into tiles that each show the image shifted by a random amount, like a wall of small, slightly misaligned mirrors. Tile Width/Height and Amount are in full-resolution pixels; Flip Tiles also mirrors tiles at random; Seed reshuffles."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.01
+notes = "bilinear weights: FMA/division ulps; <=1% outliers where a sample lands on a floor() boundary"
+
+[[params]]
+id = "tile_width"
+type = "float"
+label = "Tile Width"
+default = 64.0
+min = 2.0
+max = 2000.0
+slider_min = 8.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "tile_height"
+type = "float"
+label = "Tile Height"
+default = 64.0
+min = 2.0
+max = 2000.0
+slider_min = 8.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 24.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "flip"
+type = "checkbox"
+label = "Flip Tiles"
+default = false
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false

@@ -1,0 +1,117 @@
+# T8-80 MRD Zoom Pull — effect manifest (catalog HyperPull: z-space push into a dissolve)
+slug = "hyper_pull"
+display = "MRD Zoom Pull"
+match = "MRD_ZoomPull"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # Shake jolts follow the time
+
+docs = "Transitions to the Transition To layer with a hyperspace pull: the outgoing layer is pulled away from the camera, shrinking by up to Zoom Range stops (each stop halves the size) as it dissolves away, while the incoming layer rushes in from close up, shrinking to its normal size — one continuous move backward. Burst smears both along the zoom (a fraction of the zoom's own motion, sampled with Samples taps); Spin twists the move; Shake jolts the whole frame a little (Shake, full-resolution pixels at its peak; Shake Rate jolts per second). The edges of each layer are held where the zoom uncovers them. Frames at 0% and 100% are exact copies of the outgoing and incoming layers. (MRD Zoom Push moves the other way.)"
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "the zoom burst averages samples through device exp / sin / cos transforms; edge pixels of a high-contrast fixture amplify the ulps"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "zoom_range"
+type = "float"
+label = "Zoom Range"
+default = 2.5
+min = 0.0
+max = 8.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "burst"
+type = "float"
+label = "Burst"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "spin"
+type = "angle"
+label = "Spin"
+default = 0.0
+
+[[params]]
+id = "shake"
+type = "float"
+label = "Shake"
+default = 10.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "shake_rate"
+type = "float"
+label = "Shake Rate"
+default = 15.0
+min = 0.0
+max = 120.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 1.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 48.0
+min = 1.0
+max = 128.0
+slider_min = 4.0
+slider_max = 96.0
+precision = 0

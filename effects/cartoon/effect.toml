@@ -1,0 +1,95 @@
+# T4-01 MRD Cartoon — effect manifest
+slug = "cartoon"
+display = "MRD Cartoon"
+match = "MRD_Cartoon"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "A cartoon look: colors are smoothed with an edge-preserving (bilateral) filter so flat areas flatten but edges stay crisp, optionally posterized into Levels, and dark outlines are drawn along the edges. Smoothness is in full-resolution pixels; Color Tolerance sets how different two colors may be and still blend."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.005
+depth_lsb8 = 2.0
+depth_lsb16 = 64
+notes = "posterize steps and outline thresholds are steep: an input LSB moves a pixel across a soft step (<=0.5% device flips; 8/16-bit budgets for the steps)"
+
+[[params]]
+id = "smoothness"
+type = "float"
+label = "Smoothness"
+default = 4.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 15.0
+precision = 2
+
+[[params]]
+id = "color_tolerance"
+type = "float"
+label = "Color Tolerance"
+default = 12.0
+min = 0.1
+max = 100.0
+slider_min = 1.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "levels"
+type = "float"
+label = "Levels"
+default = 6.0
+min = 0.0
+max = 32.0
+slider_min = 0.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "level_softness"
+type = "float"
+label = "Level Softness"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "outline_strength"
+type = "float"
+label = "Outline Strength"
+default = 10.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 2
+
+[[params]]
+id = "outline_threshold"
+type = "float"
+label = "Outline Threshold"
+default = 30.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "outline_color"
+type = "color"
+label = "Outline Color"
+default = [10, 10, 15]

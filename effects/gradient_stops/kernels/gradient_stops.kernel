@@ -1,0 +1,40 @@
+/* MRD Gradient Stops — the multi-stop gradient kernel (up to 16 stops, RGBA); mirrors mrd::GradStopsRender. Values = MrdGradStopsValues. */
+#ifndef MRD_GRADIENT_STOPS_KERNEL
+#define MRD_GRADIENT_STOPS_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_gradstops_device.h"
+
+GF_KERNEL_FUNCTION(MrdGradStops,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GRADSTOPS_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        float4 S;
+        S.x = 0.0f; S.y = 0.0f; S.z = 0.0f; S.w = 0.0f;
+        if (sx >= 0 && sy >= 0 && sx < inSrcW && sy < inSrcH) S = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+        float lx = inLayerX0 + (float)inXY.x + 0.5f;
+        float ly = inLayerY0 + (float)inXY.y + 0.5f;
+        float4 o = MrdGradStopsPixel(S, lx, ly, inShape, inRepeat, inSmooth, inN, inSx, inSy, inEx, inEy, inOpacity, inDither,
+                                     inP0, inR0, inG0, inB0, inA0, inP1, inR1, inG1, inB1, inA1, inP2, inR2, inG2, inB2,
+                                     inA2, inP3, inR3, inG3, inB3, inA3, inP4, inR4, inG4, inB4, inA4, inP5, inR5, inG5,
+                                     inB5, inA5, inP6, inR6, inG6, inB6, inA6, inP7, inR7, inG7, inB7, inA7, inP8, inR8,
+                                     inG8, inB8, inA8, inP9, inR9, inG9, inB9, inA9, inP10, inR10, inG10, inB10, inA10,
+                                     inP11, inR11, inG11, inB11, inA11, inP12, inR12, inG12, inB12, inA12, inP13, inR13,
+                                     inG13, inB13, inA13, inP14, inR14, inG14, inB14, inA14, inP15, inR15, inG15, inB15,
+                                     inA15);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_GRADIENT_STOPS_KERNEL */

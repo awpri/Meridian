@@ -1,0 +1,65 @@
+# T7-09 MRD Motion Detect — effect manifest
+slug = "motion_detect"
+display = "MRD Motion Detect"
+match = "MRD_MotionDetect"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Finds what moved: compares each pixel's brightness with the same pixel in the Compare With frame and marks the difference above Threshold (with Softness). Output: the motion Matte, the layer with moving areas tinted Highlight Color, or only the moving areas kept (alpha)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+depth_lsb8 = 32
+depth_lsb16 = 128
+depth_outlier_frac = 0.01
+notes = "the matte is a smoothstep of a luma difference with slope 1/Softness (25 at the default 4%): 8/16-bit input rounding of both frames is amplified accordingly, and with Softness 0 a pixel at the threshold flips the whole matte (<=1% of values)"
+
+[[params]]
+id = "compare_with"
+type = "popup"
+label = "Compare With"
+items = ["Previous Frame", "2 Frames Back", "4 Frames Back", "Next Frame"]
+default = 1
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 4.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 4.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "output"
+type = "popup"
+label = "Output"
+items = ["Matte", "Highlight Motion", "Keep Moving Areas"]
+default = 1
+
+[[params]]
+id = "highlight_color"
+type = "color"
+label = "Highlight Color"
+default = [255, 60, 40]

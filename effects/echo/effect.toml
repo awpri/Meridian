@@ -1,0 +1,72 @@
+# T7-15 MRD Echo — effect manifest
+slug = "echo"
+display = "MRD Echo"
+match = "MRD_Echo"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Trails the layer with Echoes copies of itself from other frames, Echo Frames apart (negative = earlier frames, positive = later). The current frame shows at Starting Intensity and each echo is Decay times fainter than the one before. Operator: Add, Screen, Maximum, Behind (echoes stacked behind the current frame) or Average."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+depth_lsb8 = 2.0
+notes = "folds up to 16 frames: 8-bit rounding of each frame can add up to one extra LSB"
+
+[[params]]
+id = "echoes"
+type = "float"
+label = "Echoes"
+default = 6.0
+min = 1.0
+max = 15.0
+slider_min = 1.0
+slider_max = 15.0
+precision = 0
+
+[[params]]
+id = "echo_frames"
+type = "float"
+label = "Echo Frames"
+default = -2.0
+min = -60.0
+max = 60.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 0
+
+[[params]]
+id = "starting_intensity"
+type = "float"
+label = "Starting Intensity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "decay"
+type = "float"
+label = "Decay"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "operator"
+type = "popup"
+label = "Operator"
+items = ["Add", "Screen", "Maximum", "Behind", "Average"]
+default = 2

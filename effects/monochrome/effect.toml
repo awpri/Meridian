@@ -1,0 +1,66 @@
+# T4-23 MRD Monochrome — effect manifest
+slug = "monochrome"
+display = "MRD Monochrome"
+match = "MRD_Monochrome"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Converts to black and white with adjustable channel weights, like shooting through a colored lens filter (more red darkens blue skies). The weights are normalized so overall brightness holds steady; Tint colors the result."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "red_weight"
+type = "float"
+label = "Red Weight"
+default = 30.0
+min = -200.0
+max = 300.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "green_weight"
+type = "float"
+label = "Green Weight"
+default = 59.0
+min = -200.0
+max = 300.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "blue_weight"
+type = "float"
+label = "Blue Weight"
+default = 11.0
+min = -200.0
+max = 300.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [255, 255, 255]
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

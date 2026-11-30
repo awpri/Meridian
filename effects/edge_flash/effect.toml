@@ -1,0 +1,121 @@
+# T9-03 MRD Edge Flash — effect manifest
+slug = "edge_flash"
+display = "MRD Edge Flash"
+match = "MRD_EdgeFlash"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]
+
+docs = "Composites this layer (the Front) over the Back layer with light flashing between them, as if exposed on film together: the Front's highlights glow out onto the Back around its edges, and the Back's highlights glow in over the Front's edges. Threshold and Knee pick the light (in the Glow Color); Front Width / Back Width set each glow's size (full-resolution pixels) and Front Flash / Back Flash its strength; Intensity scales both, added or screened (Glow Only shows just the flashes)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "two extracts + separable exp-weighted scales + an alpha mix + a premultiplied over, through float intermediates: device exp/division ulps"
+
+[[params]]
+id = "back"
+type = "layer"
+label = "Back"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "knee"
+type = "float"
+label = "Knee"
+default = 10.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "front_width"
+type = "float"
+label = "Front Width"
+default = 20.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "back_width"
+type = "float"
+label = "Back Width"
+default = 20.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "front_flash"
+type = "float"
+label = "Front Flash"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "back_flash"
+type = "float"
+label = "Back Flash"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 100.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "glow_color"
+type = "color"
+label = "Glow Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Add", "Screen"]
+default = 1
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

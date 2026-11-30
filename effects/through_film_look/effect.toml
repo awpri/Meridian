@@ -1,0 +1,271 @@
+# T8-36 MRD Through Film Look — effect manifest
+slug = "through_film_look"
+display = "MRD Through Film Look"
+match = "MRD_ThroughFilmLook"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through a film look that swells to its full Peak Strength at the halfway point: soft focus and halation, the film grade, a vignette and grain, plus an exposure Flash (stops) at the midpoint. The grade controls are those of MRD Film Look. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "24 bilinear soft-focus taps (device cos/sin/exp ulps), pow contrast curve, value-noise grain on floor() cell boundaries"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "peak_strength"
+type = "float"
+label = "Peak Strength"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "flash"
+type = "float"
+label = "Flash"
+default = 1.0
+min = -6.0
+max = 6.0
+slider_min = -2.0
+slider_max = 3.0
+precision = 2
+
+[[params]]
+id = "exposure"
+type = "float"
+label = "Exposure"
+default = 0.0
+min = -6.0
+max = 6.0
+slider_min = -3.0
+slider_max = 3.0
+precision = 2
+
+[[params]]
+id = "contrast"
+type = "float"
+label = "Contrast"
+default = 115.0
+min = 10.0
+max = 400.0
+slider_min = 50.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "toe"
+type = "float"
+label = "Toe"
+default = 3.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 1
+
+[[params]]
+id = "shoulder"
+type = "float"
+label = "Shoulder"
+default = 40.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "saturation"
+type = "float"
+label = "Saturation"
+default = 85.0
+min = 0.0
+max = 300.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "temperature"
+type = "float"
+label = "Temperature"
+default = 10.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "tint"
+type = "float"
+label = "Tint"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "fade"
+type = "float"
+label = "Fade"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "fade_color"
+type = "color"
+label = "Fade Color"
+default = [40, 32, 60]
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "soft_radius"
+type = "float"
+label = "Soft Radius"
+default = 6.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 40.0
+precision = 1
+
+[[params]]
+id = "halation"
+type = "float"
+label = "Halation"
+default = 30.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "halation_threshold"
+type = "float"
+label = "Halation Threshold"
+default = 75.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "halation_color"
+type = "color"
+label = "Halation Color"
+default = [255, 90, 40]
+
+[[params]]
+id = "vignette"
+type = "float"
+label = "Vignette"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "vignette_size"
+type = "float"
+label = "Vignette Size"
+default = 55.0
+min = 0.0
+max = 150.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "vignette_softness"
+type = "float"
+label = "Vignette Softness"
+default = 50.0
+min = 1.0
+max = 150.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "grain"
+type = "float"
+label = "Grain"
+default = 6.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "grain_size"
+type = "float"
+label = "Grain Size"
+default = 1.6
+min = 0.5
+max = 20.0
+slider_min = 0.5
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

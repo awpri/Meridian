@@ -1,0 +1,1 @@
+/* preprocess stub — the real Metal stdlib is re-included at runtime compile (aegl/src/gpu_metal.mm) */

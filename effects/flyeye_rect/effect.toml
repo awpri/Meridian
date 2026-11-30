@@ -1,0 +1,91 @@
+# T3-35 MRD Fly's Eye Rect — effect manifest
+slug = "flyeye_rect"
+display = "MRD Fly's Eye Rect"
+match = "MRD_FlyEyeRect"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Breaks the picture into a grid of rectangular lenses, like an insect's compound eye or a wall of glass blocks. Cell Width and Height are in full-resolution pixels. Each cell is a little lens: Lens Zoom magnifies inside it, and Follow chooses between each lens showing what lies beneath it (100%) and every lens showing the same view around Source Center (0%)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.005
+notes = "bilinear weights: FMA/division ulps; <=0.5% outliers where a sample lands on a floor() boundary"
+
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "cell_width"
+type = "float"
+label = "Cell Width"
+default = 80.0
+min = 2.0
+max = 4000.0
+slider_min = 8.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "cell_height"
+type = "float"
+label = "Cell Height"
+default = 80.0
+min = 2.0
+max = 4000.0
+slider_min = 8.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "lens_zoom"
+type = "float"
+label = "Lens Zoom"
+default = 150.0
+min = 5.0
+max = 2000.0
+slider_min = 20.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "follow"
+type = "float"
+label = "Follow"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "source_center"
+type = "point"
+label = "Source Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

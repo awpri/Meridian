@@ -1,0 +1,121 @@
+# T2-07 MRD Ring Glow — effect manifest
+slug = "glow_rings"
+display = "MRD Ring Glow"
+match = "MRD_GlowRings"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]
+
+docs = "Glows of colored rings around the bright parts of the layer: each color channel forms a ring at its own distance (Red/Green/Blue Radius, full-resolution pixels) with a shared Thickness, so the rings separate into color. Width Rel X and Y stretch the rings horizontally or vertically (percent)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "extract + separable exp-weighted scales + composite through float intermediates: device exp/division ulps"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "red_radius"
+type = "float"
+label = "Red Radius"
+default = 30.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "green_radius"
+type = "float"
+label = "Green Radius"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blue_radius"
+type = "float"
+label = "Blue Radius"
+default = 50.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "thickness"
+type = "float"
+label = "Thickness"
+default = 16.0
+min = 1.0
+max = 1000.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "width_rel_x"
+type = "float"
+label = "Width Rel X"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "width_rel_y"
+type = "float"
+label = "Width Rel Y"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 400.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Add", "Screen"]
+default = 1
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

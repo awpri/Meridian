@@ -1,0 +1,45 @@
+# T7-03 MRD Time Average — effect manifest
+slug = "time_average"
+display = "MRD Time Average"
+match = "MRD_TimeAverage"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Averages Frames consecutive frames of the layer — trailing behind the current frame, centered on it or leading it — with Box (equal) or Triangle (the current frame weighted most) weighting: smooths noise and flicker in still areas and turns motion into a blur."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+notes = "frame folds in the same order on the device; premultiply round trips"
+
+[[params]]
+id = "frames"
+type = "float"
+label = "Frames"
+default = 5.0
+min = 2.0
+max = 16.0
+slider_min = 2.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "window"
+type = "popup"
+label = "Window"
+items = ["Trailing", "Centered", "Leading"]
+default = 1
+
+[[params]]
+id = "weighting"
+type = "popup"
+label = "Weighting"
+items = ["Box", "Triangle"]
+default = 1

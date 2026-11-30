@@ -1,0 +1,59 @@
+# T5-08 MRD Math Ops — effect manifest
+slug = "math_ops"
+display = "MRD Math Ops"
+match = "MRD_MathOps"
+category = "Utility"
+archetype = "two_input"
+gpu = ["metal"]
+
+docs = "Applies a math operation to this layer's colors against a constant Value color or the Operand layer: add, subtract, multiply, divide, screen, difference, min, max, average and the rest of the blend-mode set. The layer's alpha is kept; Amount (times the operand layer's alpha) fades the result."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-3
+gpu_outlier_frac = 0.005
+depth_lsb8 = 2.0
+depth_lsb16 = 64
+notes = "Divide (divisor floored at 1e-4) reaches ~1e4 where one ulp is ~5e-4 and OpenCL single division may differ by up to 2.5 ulp; dodge/burn/hard mix/darker-lighter color knees flip rarely on the device; 8/16-bit input rounding x those slopes"
+
+[[params]]
+id = "operation"
+type = "popup"
+label = "Operation"
+items = ["Normal", "Add", "Subtract", "Multiply", "Screen", "Overlay", "Soft Light", "Hard Light", "Color Dodge", "Color Burn", "Linear Burn", "Vivid Light", "Linear Light", "Pin Light", "Hard Mix", "Difference", "Exclusion", "Darken", "Lighten", "Darker Color", "Lighter Color", "Divide", "Average", "Hue", "Saturation", "Color", "Luminosity"]
+default = 4
+
+[[params]]
+id = "operand"
+type = "popup"
+label = "Operand"
+items = ["Value", "Layer"]
+default = 1
+
+[[params]]
+id = "value"
+type = "color"
+label = "Value"
+default = [128, 128, 128]
+
+[[params]]
+id = "operand_layer"
+type = "layer"
+label = "Operand Layer"
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

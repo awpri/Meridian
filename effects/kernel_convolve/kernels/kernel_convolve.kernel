@@ -1,0 +1,118 @@
+/* T1-15 MRD Kernel Convolve — the kernel-layer convolution; mirrors mrd::ConvolveWeights / ConvolveRender. Values = MrdConvolveValues. */
+#ifndef MRD_KERNEL_CONVOLVE_KERNEL
+#define MRD_KERNEL_CONVOLVE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+#include "mrd_convolve_device.h"
+
+GF_KERNEL_FUNCTION(MrdConvolvePrep,
+    ((GF_PTR_READ_ONLY(float4))(inK))
+    ((GF_PTR(float4))(outW)),
+    MRD_CONVOLVE_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    int n = 2 * inR + 1;
+    if (inXY.x < (unsigned int)n && inXY.y < (unsigned int)n)
+    {
+        int i = (int)inXY.x;
+        int j = (int)inXY.y;
+        float wv;
+        if (inHasK == 0)
+        {
+            int dx = i - inR;
+            int dy = j - inR;
+            wv = (float)(dx * dx + dy * dy) <= (float)(inR * inR) + 0.5f ? 1.0f : 0.0f;
+        }
+        else
+        {
+            float sx = ((float)i + 0.5f) / (float)n * (float)inKW;
+            float sy = ((float)j + 0.5f) / (float)n * (float)inKH;
+            wv = MrdConvWeight(MrdWarpSample(inK, inKPitch, inKW, inKH, sx, sy, 4, !!in16f), inKind, inInvert);
+        }
+        float4 o;
+        o.x = wv; o.y = 0.0f; o.z = 0.0f; o.w = 0.0f;
+        WriteFloat4(o, outW, j * inWPitch + i, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdConvolve,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inW))
+    ((GF_PTR(float4))(outDst)),
+    MRD_CONVOLVE_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int n = 2 * inR + 1;
+        int cx = (int)inXY.x + inOffX;
+        int cy = (int)inXY.y + inOffY;
+        float4 S;
+        S.x = 0.0f; S.y = 0.0f; S.z = 0.0f; S.w = 0.0f;
+        if (cx >= 0 && cy >= 0 && cx < inAW && cy < inAH) S = ReadFloat4(inA, cy * inAPitch + cx, !!in16f);
+        float ar = 0.0f;
+        float ag = 0.0f;
+        float ab = 0.0f;
+        float aa = 0.0f;
+        float ws = 0.0f;
+        for (int j = 0; j < n; ++j)
+        {
+            for (int i = 0; i < n; ++i)
+            {
+                float wv = ReadFloat4(inW, j * inWPitch + i, !!in16f).x;
+                ws += wv;
+                if (wv <= 0.0f) continue;
+                int tx = cx - (i - inR);
+                int ty = cy - (j - inR);
+                if (tx < 0 || ty < 0 || tx >= inAW || ty >= inAH) continue;
+                float4 t = ReadFloat4(inA, ty * inAPitch + tx, !!in16f);
+                float tr = t.z > 0.0f ? t.z : 0.0f;
+                float tg = t.y > 0.0f ? t.y : 0.0f;
+                float tb = t.x > 0.0f ? t.x : 0.0f;
+                if (inGamma != 1.0f)
+                {
+                    tr = pow(tr, inGamma);
+                    tg = pow(tg, inGamma);
+                    tb = pow(tb, inGamma);
+                }
+                float k2 = t.w * wv;
+                ar += tr * k2;
+                ag += tg * k2;
+                ab += tb * k2;
+                aa += k2;
+            }
+        }
+        float4 c;
+        c.x = 0.0f; c.y = 0.0f; c.z = 0.0f; c.w = 0.0f;
+        if (aa > 1e-9f && ws > 0.0f)
+        {
+            float orr = ar / aa;
+            float og = ag / aa;
+            float ob = ab / aa;
+            if (inGamma != 1.0f)
+            {
+                float ig = 1.0f / inGamma;
+                orr = pow(orr, ig);
+                og = pow(og, ig);
+                ob = pow(ob, ig);
+            }
+            c.z = orr * inGain;
+            c.y = og * inGain;
+            c.x = ob * inGain;
+            c.w = aa / ws;
+        }
+        float4 o;
+        o.z = S.z + (c.z - S.z) * inMix;
+        o.y = S.y + (c.y - S.y) * inMix;
+        o.x = S.x + (c.x - S.x) * inMix;
+        o.w = S.w + (c.w - S.w) * inMix;
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_KERNEL_CONVOLVE_KERNEL */

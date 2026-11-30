@@ -1,0 +1,72 @@
+# T7-14 MRD Reverse — effect manifest
+slug = "reverse"
+display = "MRD Reverse"
+match = "MRD_Reverse"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+time_varying = true   # frame offsets follow the absolute time
+
+docs = "Plays the clip backwards. Frame Range plays the stretch from Start Frame to End Frame backwards (the rest of the clip is untouched). Each Edit cuts the clip into pieces Edit Length frames long and plays each piece backwards in place (1 2 3 4 5 6 7 8 9 10 becomes 5 4 3 2 1 10 9 8 7 6 at length 5). Whole Clip plays the entire clip from its last frame to its first; Clip Length (frames) sets how long the clip is, 0 = the layer's duration."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+notes = "frame folds in the same order on the device; premultiply round trips"
+
+[[params]]
+id = "start_frame"
+type = "float"
+label = "Start Frame"
+default = 0.0
+min = 0.0
+max = 1000000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 0
+
+[[params]]
+id = "end_frame"
+type = "float"
+label = "End Frame"
+default = 48.0
+min = 0.0
+max = 1000000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 0
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Frame Range", "Each Edit", "Whole Clip"]
+default = 1
+
+[[params]]
+id = "edit_length"
+type = "float"
+label = "Edit Length"
+default = 5.0
+min = 1.0
+max = 100000.0
+slider_min = 1.0
+slider_max = 120.0
+precision = 0
+
+[[params]]
+id = "clip_length"
+type = "float"
+label = "Clip Length"
+default = 0.0
+min = 0.0
+max = 1000000.0
+slider_min = 0.0
+slider_max = 3000.0
+precision = 0

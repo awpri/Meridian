@@ -1,0 +1,78 @@
+/* T8-75 MRD Film Roll — MrdFilmRollComp (the roll, mirrors RollPixel in render.cpp; values =
+** MrdFilmRollValues), the gather engine kernel (op 10, film damage) + the shared MrdThroughMix. */
+#ifndef MRD_FILM_ROLL_KERNEL
+#define MRD_FILM_ROLL_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_gather_device.h"
+
+GF_KERNEL_FUNCTION(MrdGather,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GATHER_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdGatherPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, (int)inXY.x,
+                                  (int)inXY.y, inOffX, inOffY, inLayerX0, inLayerY0, inInvDsx,
+                                  inInvDsy, inEdge, inOp, inI0, inI1, inI2, inI3,
+                                  (unsigned int)inSalt, inP0, inP1, inP2, inP3, inP4, inP5, inP6,
+                                  inP7, inP8, inP9, inP10, inP11, inP12, inP13, inP14, inP15,
+                                  inP16, inP17, inP18, inP19, inP20, inP21, inP22, inP23, inP24,
+                                  inP25, inP26, inP27, inP28, inP29, inP30, inP31);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+/* MUST match mrd::MrdFilmRollValues. */
+#define MRD_FILMROLL_VALUES \
+    ((int)(inAPitch))((int)(inBPitch))((int)(inSPitch))((int)(in16f))((int)(inAW))((int)(inAH)) \
+    ((int)(inBW))((int)(inBH))((int)(inSW))((int)(inSH))((int)(inHasB))((int)(inMargin)) \
+    ((float)(inLayerX0))((float)(inLayerY0))((float)(inAx0))((float)(inAy0))((float)(inBx0))((float)(inBy0)) \
+    ((float)(inH))((float)(inLine))((float)(inOffset))((float)(inLr))((float)(inLg))((float)(inLb))
+
+GF_KERNEL_FUNCTION(MrdFilmRollComp,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outS)),
+    MRD_FILMROLL_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inSW && inXY.y < (unsigned int)inSH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float lx = inLayerX0 + (float)(x - inMargin) + 0.5f;
+        float ly = inLayerY0 + (float)(y - inMargin) + 0.5f;
+        float4 o;
+        o.x = 0.0f; o.y = 0.0f; o.z = 0.0f; o.w = 0.0f;
+        if (ly >= 0.0f && ly < inH)
+        {
+            float t = ly + inOffset;
+            if (t < inH)
+            {
+                o = MrdWarpSample(inA, inAPitch, inAW, inAH, lx - inAx0, t - inAy0, 1, !!in16f);
+            }
+            else if (t < inH + inLine)
+            {
+                o.z = inLr; o.y = inLg; o.x = inLb; o.w = 1.0f;
+            }
+            else if (inHasB != 0)
+            {
+                o = MrdWarpSample(inB, inBPitch, inBW, inBH, lx - inBx0, t - inH - inLine - inBy0, 1, !!in16f);
+            }
+        }
+        WriteFloat4(o, outS, y * inSPitch + x, !!in16f);
+    }
+}
+
+#include "mrd_through_mix.h"
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_FILM_ROLL_KERNEL */

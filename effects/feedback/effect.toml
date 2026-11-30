@@ -1,0 +1,163 @@
+# T7-17 MRD Feedback — effect manifest
+slug = "feedback"
+display = "MRD Feedback"
+match = "MRD_Feedback"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Video feedback: echoes of earlier frames, each one zoomed (Zoom per echo), turned (Rotate per echo) and shifted (Drift per echo, full-resolution pixels) once more than the last around Center, screened over the current frame (or stacked behind it — visible where the layer is transparent — or added) — tunnels, spirals and trails. Starting Intensity and Decay set the echo strengths. Distortion also bends each echo further than the last: Bubble swells it around Center like a bubble (Bubble sets how strongly, Bubble Size how wide, in percent of the layer's half height) — the catalog's Feedback Bubble; Lens displaces it along the gradient of the Lens Layer's brightness, so the echoes slide off its slopes (Lens Amount) — the catalog's Feedback Distort. Each echo is built from the layer's earlier frames, not from the previous output, so scrubbing never needs earlier renders."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+notes = "affine echo taps: bilinear weights / cos-sin-pow of the per-echo transform (host, double) -> device FMA ulps; a 16-frame fold adds up to one 8-bit LSB"
+
+[[params]]
+id = "echoes"
+type = "float"
+label = "Echoes"
+default = 6.0
+min = 1.0
+max = 15.0
+slider_min = 1.0
+slider_max = 15.0
+precision = 0
+
+[[params]]
+id = "echo_frames"
+type = "float"
+label = "Echo Frames"
+default = -2.0
+min = -60.0
+max = 60.0
+slider_min = -10.0
+slider_max = 10.0
+precision = 0
+
+[[params]]
+id = "starting_intensity"
+type = "float"
+label = "Starting Intensity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "decay"
+type = "float"
+label = "Decay"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "zoom"
+type = "float"
+label = "Zoom"
+default = 92.0
+min = 10.0
+max = 200.0
+slider_min = 50.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "rotate"
+type = "angle"
+label = "Rotate"
+default = 6.0
+
+[[params]]
+id = "drift_x"
+type = "float"
+label = "Drift X"
+default = 0.0
+min = -500.0
+max = 500.0
+slider_min = -50.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "drift_y"
+type = "float"
+label = "Drift Y"
+default = 0.0
+min = -500.0
+max = 500.0
+slider_min = -50.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "operator"
+type = "popup"
+label = "Operator"
+items = ["Add", "Screen", "Maximum", "Behind", "Average"]
+default = 2
+
+[[params]]
+id = "distortion"
+type = "popup"
+label = "Distortion"
+items = ["None", "Bubble", "Lens"]
+default = 1
+
+[[params]]
+id = "bubble"
+type = "float"
+label = "Bubble"
+default = 30.0
+min = 0.0
+max = 95.0
+slider_min = 0.0
+slider_max = 90.0
+precision = 1
+
+[[params]]
+id = "bubble_size"
+type = "float"
+label = "Bubble Size"
+default = 80.0
+min = 5.0
+max = 400.0
+slider_min = 10.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "lens_layer"
+type = "layer"
+label = "Lens Layer"
+
+[[params]]
+id = "lens_amount"
+type = "float"
+label = "Lens Amount"
+default = 40.0
+min = -1000.0
+max = 1000.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1

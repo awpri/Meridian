@@ -1,0 +1,63 @@
+/* T8-78 MRD Through Bubble — the warp_bubble engine kernels (copied from
+** effects/warp_bubble; keep in sync) + the shared MrdThroughMix. */
+#ifndef MRD_THROUGH_BUBBLE_KERNEL
+#define MRD_THROUGH_BUBBLE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapBubble (same set loop / salts / accumulation order). */
+GF_DEVICE_FUNCTION float2 MrdMapBubble(float lx, float ly, int count,
+                                       float cell0, float amp0, float shx0, float shy0, int oct0,
+                                       int salt0, float cell1, float amp1, float shx1, float shy1,
+                                       int oct1, int salt1, float invDsx, float invDsy, float dsx,
+                                       float dsy)
+{
+    float fx = lx * invDsx;
+    float fy = ly * invDsy;
+    float ox = 0.0f;
+    float oy = 0.0f;
+    for (int i = 0; i < count; ++i)
+    {
+        float cell = i == 0 ? cell0 : cell1;
+        float amp = i == 0 ? amp0 : amp1;
+        float shx = i == 0 ? shx0 : shx1;
+        float shy = i == 0 ? shy0 : shy1;
+        int oct = i == 0 ? oct0 : oct1;
+        unsigned int salt = (unsigned int)(i == 0 ? salt0 : salt1);
+        float nx = MrdFbm01(fx - shx, fy - shy, cell, salt, oct);
+        float ny = MrdFbm01(fx - shx, fy - shy, cell, salt ^ 0x68E31DA4u, oct);
+        ox += (nx - 0.5f) * 2.0f * amp;
+        oy += (ny - 0.5f) * 2.0f * amp;
+    }
+    float2 s;
+    s.x = lx + ox * dsx;
+    s.y = ly + oy * dsy;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdBubbleWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inCount))
+    ((float)(inCell0))((float)(inAmp0))((float)(inShx0))((float)(inShy0))((int)(inOct0))((int)(inSalt0))
+    ((float)(inCell1))((float)(inAmp1))((float)(inShx1))((float)(inShy1))((int)(inOct1))((int)(inSalt1))
+    ((float)(inInvDsx))((float)(inInvDsy))((float)(inDsx))((float)(inDsy)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapBubble(mrdLx_, mrdLy_, inCount, inCell0, inAmp0, inShx0, inShy0,
+                                    inOct0, inSalt0, inCell1, inAmp1, inShx1, inShy1, inOct1,
+                                    inSalt1, inInvDsx, inInvDsy, inDsx, inDsy));
+    }
+}
+#include "mrd_through_mix.h"
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_THROUGH_BUBBLE_KERNEL */

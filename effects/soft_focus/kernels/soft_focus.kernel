@@ -1,0 +1,46 @@
+/* T1-06 MRD Soft Focus — the shared per-channel blur kernels (H into an apron'd intermediate, V + post/combine); mirrors mrd::ChanBlurRender. Values = MrdChanBlurValues. */
+#ifndef MRD_SOFT_FOCUS_KERNEL
+#define MRD_SOFT_FOCUS_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+#include "mrd_chanblur_device.h"
+
+GF_KERNEL_FUNCTION(MrdChanBlurH,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_CHANBLUR_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdChanBlurHPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f,
+                                     (int)inXY.x + inOffX, (int)inXY.y + inOffY, inRadius,
+                                     inFilter, inEdge, inPre, inW0, inW1, inW2, inW3);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdChanBlurV,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inAux))
+    ((GF_PTR(float4))(outDst)),
+    MRD_CHANBLUR_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdChanBlurVPixel(inSrc, inSrcPitch, (int)inXY.x, (int)inXY.y + inOffY,
+                                     inRadius, inFilter, inW0, inW1, inW2, inW3, inPost,
+                                     inCombine, inQ0, inQ1, inQ2, inQ3, inQ4, inAux, inAuxPitch,
+                                     inAuxW, inAuxH, (int)inXY.x + inAuxOffX,
+                                     (int)inXY.y + inAuxOffY, inEdge, !!in16f);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_SOFT_FOCUS_KERNEL */

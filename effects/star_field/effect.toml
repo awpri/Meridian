@@ -1,0 +1,173 @@
+# T2-28 MRD Star Field — effect manifest
+slug = "star_field"
+display = "MRD Star Field"
+match = "MRD_StarField"
+category = "Light"
+archetype = "neighborhood"
+time_varying = true   # animates with time
+gpu = ["metal"]
+
+docs = "A night sky: two layers of stars (the second finer and denser) on a jittered grid of Star Spacing (full-resolution pixels), with Density, a brightness spread (Brightness Falloff: higher = fewer bright stars), color temperature variation, twinkle and drift, plus an optional soft nebula haze. Mode adds the stars over the layer, or renders an opaque sky that replaces it."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/cos/sin/pow ulps x steep falloffs"
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Over Layer", "Sky"]
+default = 1
+
+[[params]]
+id = "density"
+type = "float"
+label = "Density"
+default = 35.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "star_spacing"
+type = "float"
+label = "Star Spacing"
+default = 40.0
+min = 4.0
+max = 2000.0
+slider_min = 8.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "star_size"
+type = "float"
+label = "Star Size"
+default = 0.9
+min = 0.05
+max = 50.0
+slider_min = 0.1
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "brightness_falloff"
+type = "float"
+label = "Brightness Falloff"
+default = 3.0
+min = 0.1
+max = 20.0
+slider_min = 0.5
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 200.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "color_variation"
+type = "float"
+label = "Color Variation"
+default = 60.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "twinkle"
+type = "float"
+label = "Twinkle"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "twinkle_speed"
+type = "float"
+label = "Twinkle Speed"
+default = 2.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "nebula"
+type = "float"
+label = "Nebula"
+default = 25.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "nebula_size"
+type = "float"
+label = "Nebula Size"
+default = 300.0
+min = 4.0
+max = 10000.0
+slider_min = 20.0
+slider_max = 1500.0
+precision = 1
+
+[[params]]
+id = "nebula_color"
+type = "color"
+label = "Nebula Color"
+default = [110, 80, 190]
+
+[[params]]
+id = "drift_angle"
+type = "angle"
+label = "Drift Angle"
+default = 0.0
+
+[[params]]
+id = "drift_speed"
+type = "float"
+label = "Drift Speed"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

@@ -1,0 +1,59 @@
+/* T8-51 MRD Static Dissolve — noise-ordered reveal (pixel static or smooth
+** speckle) + monochrome static overlay peaking mid-transition. Mirrors
+** mrd::StaticDissolveRender (core/src/transition_x.cpp); values =
+** MrdStaticDissolveValues (inStaticAmount arrives envelope-scaled). */
+#ifndef MRD_STATIC_DISSOLVE_KERNEL
+#define MRD_STATIC_DISSOLVE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_transition_support.h"
+
+GF_KERNEL_FUNCTION(MrdStaticDissolve,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WIPE_VALUES_PREFIX
+    ((int)(inStyle))((float)(inSize))((int)(inSalt))((int)(inStaticSalt))
+    ((float)(inStaticAmount))((float)(inInvDsx))((float)(inInvDsy)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float size = inSize > 1.0f ? inSize : 1.0f;
+        float fx = (inLayerX0 + (float)inXY.x + 0.5f) * inInvDsx;
+        float fy = (inLayerY0 + (float)inXY.y + 0.5f) * inInvDsy;
+        float f;
+        if (inStyle == 2)
+        {
+            f = (MrdValueNoise01(fx, fy, size, (unsigned int)inSalt) - 0.5f) * 2.2f + 0.5f;
+        }
+        else
+        {
+            f = MrdHash01((unsigned int)(int)floor(fx / size), (unsigned int)(int)floor(fy / size),
+                          (unsigned int)inSalt);
+        }
+        f = f < 0.0f ? 0.0f : (f > 1.0f ? 1.0f : f);
+        float m = MrdTransitionMatte(f, inProgress, inSoftness, inInvert);
+        float4 a = MrdSampleOr0(inA, inAPitch, inAW, inAH,
+                                (int)inXY.x + inOffAX, (int)inXY.y + inOffAY, 1, !!in16f);
+        float4 b = MrdSampleOr0(inB, inBPitch, inBW, inBH,
+                                (int)inXY.x + inOffBX, (int)inXY.y + inOffBY, inHasB, !!in16f);
+        float4 o = MrdPremultMix(a, b, m);
+        if (inStaticAmount > 0.0f)
+        {
+            float n = MrdHash01((unsigned int)(int)floor(fx), (unsigned int)(int)floor(fy),
+                                (unsigned int)inStaticSalt);
+            o.z = o.z + (n - o.z) * inStaticAmount;
+            o.y = o.y + (n - o.y) * inStaticAmount;
+            o.x = o.x + (n - o.x) * inStaticAmount;
+        }
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_STATIC_DISSOLVE_KERNEL */

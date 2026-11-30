@@ -1,0 +1,75 @@
+# T3-18 MRD Vortex — effect manifest
+slug = "warp_vortex"
+display = "MRD Vortex"
+match = "MRD_WarpVortex"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+time_varying = true   # Twist Speed animates with time
+
+docs = "Twists the image into a whirlpool around Center. Twist is the rotation at the very center, easing to none at Radius (full-resolution pixels); Angle Offset rotates the whole image as well. Twist Speed spins the vortex automatically over time, in degrees per second."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "radius"
+type = "float"
+label = "Radius"
+default = 300.0
+min = 1.0
+max = 8000.0
+slider_min = 10.0
+slider_max = 1500.0
+precision = 1
+
+[[params]]
+id = "twist"
+type = "angle"
+label = "Twist"
+default = 180.0
+
+[[params]]
+id = "angle_offset"
+type = "angle"
+label = "Angle Offset"
+default = 0.0
+
+[[params]]
+id = "twist_speed"
+type = "float"
+label = "Twist Speed"
+default = 0.0
+min = -3600.0
+max = 3600.0
+slider_min = -360.0
+slider_max = 360.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 4
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = false

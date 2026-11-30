@@ -1,0 +1,62 @@
+# T4-15 MRD Halftone Rings — effect manifest
+slug = "halftone_rings"
+display = "MRD Halftone Rings"
+match = "MRD_HalftoneRings"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "A duotone line screen of concentric rings around Center: each ring's line is as thick as the layer is dark there, drawn in Dark Color on Light Color. Ring Spacing is in full-resolution pixels; Smooth Source removes detail first so the lines stay even."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 16
+notes = "screen cells: a pixel on a floor() cell boundary may pick the neighboring cell on the device (<=0.5% of values); elsewhere sqrt/box-filter ulps. 16-bit tones move a dot or ring edge inside its antialiased pixel by up to ~10 LSB16 (edge position ~ sqrt(tone))"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "ring_spacing"
+type = "float"
+label = "Ring Spacing"
+default = 8.0
+min = 1.0
+max = 500.0
+slider_min = 2.0
+slider_max = 60.0
+precision = 2
+
+[[params]]
+id = "smooth_source"
+type = "float"
+label = "Smooth Source"
+default = 1.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "dark_color"
+type = "color"
+label = "Dark Color"
+default = [25, 30, 70]
+
+[[params]]
+id = "light_color"
+type = "color"
+label = "Light Color"
+default = [245, 238, 220]

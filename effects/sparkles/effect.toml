@@ -1,0 +1,169 @@
+# T9-07 MRD Sparkles — effect manifest
+slug = "sparkles"
+display = "MRD Sparkles"
+match = "MRD_Sparkles"
+category = "Light"
+archetype = "neighborhood"
+time_varying = true   # sparkles twinkle with time
+gpu = ["metal"]
+
+docs = "A field of twinkling star glints: a jittered grid of Cell Size (full-resolution pixels) holds a sparkle with probability Density; each flashes on and off (Twinkle Speed, Twinkle Sharpness) as a hot core with 4 or 8 tapering rays of up to Size. Bright Areas limits the sparkles to where the layer is brighter than that level; a Matte layer limits them to where the matte is on (its luma or alpha, per Matte Channel) — each sparkle weighted by the matte at its center, so none is cut by the matte's edge."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic star shapes: device exp/cos/sin/pow ulps x steep falloffs"
+
+[[params]]
+id = "cell_size"
+type = "float"
+label = "Cell Size"
+default = 40.0
+min = 4.0
+max = 4000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "density"
+type = "float"
+label = "Density"
+default = 35.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 30.0
+min = 1.0
+max = 4000.0
+slider_min = 2.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "ray_width"
+type = "float"
+label = "Ray Width"
+default = 1.2
+min = 0.1
+max = 50.0
+slider_min = 0.2
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "core"
+type = "float"
+label = "Core"
+default = 150.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "points"
+type = "popup"
+label = "Points"
+items = ["4", "8"]
+default = 1
+
+[[params]]
+id = "rotation"
+type = "angle"
+label = "Rotation"
+default = 0.0
+
+[[params]]
+id = "intensity"
+type = "float"
+label = "Intensity"
+default = 150.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "twinkle_speed"
+type = "float"
+label = "Twinkle Speed"
+default = 1.5
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "twinkle_sharpness"
+type = "float"
+label = "Twinkle Sharpness"
+default = 3.0
+min = 0.1
+max = 50.0
+slider_min = 0.5
+slider_max = 12.0
+precision = 2
+
+[[params]]
+id = "bright_areas"
+type = "float"
+label = "Bright Areas"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "tint"
+type = "color"
+label = "Tint"
+default = [255, 250, 235]
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false
+
+[[params]]
+id = "matte"
+type = "layer"
+label = "Matte"
+
+[[params]]
+id = "matte_channel"
+type = "popup"
+label = "Matte Channel"
+items = ["Luma", "Alpha"]
+default = 1

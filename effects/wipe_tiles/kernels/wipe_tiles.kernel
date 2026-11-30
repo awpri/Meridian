@@ -1,0 +1,67 @@
+/* T8-09 MRD Tiles Wipe — field: diagonal tile cascade with cell-local bloom.
+** Mirrors mrd::TilesWipeRender; values = MrdTilesWipeValues. */
+#ifndef MRD_WIPE_TILES_KERNEL
+#define MRD_WIPE_TILES_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_transition_support.h"
+
+#if GF_DEVICE_TARGET_HLSL
+    #ifndef fabs
+        #define fabs abs
+    #endif
+    #ifndef fmax
+        #define fmax max
+    #endif
+#endif
+
+GF_KERNEL_FUNCTION(MrdTilesWipe,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WIPE_VALUES_PREFIX
+    ((float)(inCell))((float)(inInvDsx))((float)(inInvDsy))((float)(inInvDiag))
+    ((int)(inFill)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float cell = fmax(inCell, 1.0f);
+        float px = inLayerX0 + (float)inXY.x + 0.5f;
+        float py = inLayerY0 + (float)inXY.y + 0.5f;
+        float fx = px * inInvDsx / cell;
+        float fy = py * inInvDsy / cell;
+        float ixf = floor(fx);
+        float iyf = floor(fy);
+        float lx = fx - ixf;
+        float ly = fy - iyf;
+        float bx = fabs(lx - 0.5f);
+        float by = fabs(ly - 0.5f);
+        float ch = inFill == 2 ? sqrt(bx * bx + by * by) * 1.41421356237f
+                 : inFill == 3 ? 0.5f
+                               : 2.0f * fmax(bx, by);
+        float f = (ixf + iyf + ch) * inInvDiag;
+        MRD_WIPE_APPLY(f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+void MrdTilesWipe_CUDA(float const* a, float const* b, float* dst, int aP, int bP, int dP,
+    int in16f, int dW, int dH, int aW, int aH, int bW, int bH, int oAX, int oAY, int oBX,
+    int oBY, int hasB, float lx0, float ly0, float prog, float soft, int inv, MRD_WIPE_EDGE_CUDA_PARAMS,
+    float cell, float idsx, float idsy, float invDiag, int fill)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dW + 15) / 16, (dH + 15) / 16, 1);
+    MrdTilesWipe<<<gridDim, blockDim, 0>>>((float4 const*)a, (float4 const*)b, (float4*)dst,
+        aP, bP, dP, in16f, dW, dH, aW, aH, bW, bH, oAX, oAY, oBX, oBY, hasB,
+        lx0, ly0, prog, soft, inv, MRD_WIPE_EDGE_CUDA_ARGS, cell, idsx, idsy, invDiag, fill);
+    cudaDeviceSynchronize();
+}
+#endif
+
+#endif  /* MRD_WIPE_TILES_KERNEL */

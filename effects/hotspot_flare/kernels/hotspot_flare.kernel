@@ -1,0 +1,172 @@
+/* T2-17 MRD Hotspot Flare — the hotspot finder + the shared gather kernel (op 15) with the light from it; mirrors mrd::FindHotspot + mrd::GatherPixel. Values = MrdHotspotValues / MrdGatherTValues. */
+#ifndef MRD_HOTSPOT_FLARE_KERNEL
+#define MRD_HOTSPOT_FLARE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_gather_device.h"
+#include "mrd_hotspot_device.h"
+
+GF_KERNEL_FUNCTION(MrdHotspot,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outT)),
+    MRD_HOTSPOT_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x == 0u && inXY.y == 0u)
+    {
+        float4 o = MrdHotspotFind(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, inGx, inGy, inLw, inLh, inBox, inCx0,
+                                  inCy0);
+        WriteFloat4(o, outT, 0, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdGatherTracked,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inT))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GATHERT_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 t = ReadFloat4(inT, 0, !!in16f);
+        float lpx = t.x + inTrackOffX;
+        float lpy = t.y + inTrackOffY;
+        float br = inP4 * MrdHotspotFade(t.z, inMinB);
+        float4 o = MrdGatherPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, (int)inXY.x,
+                                  (int)inXY.y, inOffX, inOffY, inLayerX0, inLayerY0, inInvDsx,
+                                  inInvDsy, inEdge, inOp, inI0, inI1, inI2, inI3,
+                                  (unsigned int)inSalt, lpx, lpy, inP2, inP3, br, inP5, inP6,
+                                  inP7, inP8, inP9, inP10, inP11, inP12, inP13, inP14, inP15,
+                                  inP16, inP17, inP18, inP19, inP20, inP21, inP22, inP23, inP24,
+                                  inP25, inP26, inP27, inP28, inP29, inP30, inP31);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdHotspots,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outT)),
+    MRD_HOTSPOTS_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x == 0u && inXY.y == 0u)
+    {
+        int fi[6];
+        int fj[6];
+        int count = 0;
+        int nn = inN < 1 ? 1 : (inN > 6 ? 6 : inN);
+        float4 zero;
+        zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f; zero.w = 0.0f;
+        for (int k = 0; k < 6; ++k) WriteFloat4(zero, outT, k, !!in16f);
+        for (int k = 0; k < nn; ++k)
+        {
+            int bi = 0;
+            int bj = 0;
+            float best = -1e30f;
+            for (int j = 0; j < inGy; ++j)
+                for (int i = 0; i < inGx; ++i)
+                {
+                    bool near = false;
+                    for (int q = 0; q < count; ++q)
+                    {
+                        int di = i - fi[q];
+                        int dj = j - fj[q];
+                        if ((di < 0 ? -di : di) <= inSep && (dj < 0 ? -dj : dj) <= inSep) near = true;
+                    }
+                    if (near) continue;
+                    float l = MrdHotspotLuma(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, inGx, inGy, inLw, inLh, inBox,
+                                             inCx0, inCy0, i, j);
+                    if (l > best)
+                    {
+                        best = l;
+                        bi = i;
+                        bj = j;
+                    }
+                }
+            if (k > 0 && !(best > 0.0f)) break;
+            float sw = 0.0f;
+            float sx = 0.0f;
+            float sy = 0.0f;
+            float thr = 0.5f * best;
+            for (int j = bj - 2; j <= bj + 2; ++j)
+                for (int i = bi - 2; i <= bi + 2; ++i)
+                {
+                    if (i < 0 || j < 0 || i >= inGx || j >= inGy) continue;
+                    float wt = MrdHotspotLuma(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, inGx, inGy, inLw, inLh, inBox,
+                                              inCx0, inCy0, i, j) - thr;
+                    if (wt <= 0.0f) continue;
+                    sw += wt;
+                    sx += wt * ((float)MrdHotspotGridPos(i, inGx, inLw) + 0.5f);
+                    sy += wt * ((float)MrdHotspotGridPos(j, inGy, inLh) + 0.5f);
+                }
+            float4 o;
+            if (best > 0.0f && sw > 0.0f)
+            {
+                o.x = sx / sw;
+                o.y = sy / sw;
+            }
+            else
+            {
+                o.x = (float)inLw * 0.5f;
+                o.y = (float)inLh * 0.5f;
+            }
+            o.z = best > 0.0f ? best : 0.0f;
+            o.w = 1.0f;
+            WriteFloat4(o, outT, k, !!in16f);
+            fi[count] = bi;
+            fj[count] = bj;
+            count = count + 1;
+        }
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdGatherTrackedMulti,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inT))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GATHERTM_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float gr = 0.0f;
+        float gg = 0.0f;
+        float gb = 0.0f;
+        float l0 = ReadFloat4(inT, 0, !!in16f).z;
+        for (int k = 0; k < inSpots; ++k)
+        {
+            float4 t = ReadFloat4(inT, k, !!in16f);
+            if (t.w == 0.0f) continue;
+            float lpx = t.x + inTrackOffX;
+            float lpy = t.y + inTrackOffY;
+            float rel = l0 > 0.0f ? t.z / l0 : 1.0f;
+            float br = inP4 * (MrdHotspotFade(t.z, inMinB) * (rel * rel));
+            float4 L = MrdGatherPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, (int)inXY.x,
+                                      (int)inXY.y, inOffX, inOffY, inLayerX0, inLayerY0, inInvDsx,
+                                      inInvDsy, inEdge, inOp, inI0, inI1, inI2, inI3,
+                                      (unsigned int)inSalt, lpx, lpy, inP2, inP3, br, inP5, inP6,
+                                      inP7, inP8, inP9, inP10, inP11, inP12, inP13, inP14, inP15,
+                                      inP16, inP17, inP18, inP19, inP20, inP21, inP22, inP23, inP24,
+                                      inP25, inP26, inP27, 1.0f, inP29, inP30, inP31);
+            gr += L.z * L.w;
+            gg += L.y * L.w;
+            gb += L.x * L.w;
+        }
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        float4 S;
+        S.x = 0.0f; S.y = 0.0f; S.z = 0.0f; S.w = 0.0f;
+        if (sx >= 0 && sy >= 0 && sx < inSrcW && sy < inSrcH) S = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+        float4 o = MrdGLightOver(S, gr, gg, gb, inP28 > 0.5f ? 1 : 0);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_HOTSPOT_FLARE_KERNEL */

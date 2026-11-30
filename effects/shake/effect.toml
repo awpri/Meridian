@@ -1,0 +1,118 @@
+# T7-07 MRD Shake — effect manifest
+slug = "shake"
+display = "MRD Shake"
+match = "MRD_Shake"
+category = "Time"
+archetype = "warp"
+gpu = ["metal"]
+time_varying = true   # shakes with time
+
+docs = "A procedural camera shake: the layer wobbles by up to Amplitude X / Y (full-resolution pixels), Rotation and Zoom, following smooth random motion Frequency times per second with Detail layers of finer jitter — deterministic from Seed, so it renders the same every time. Hide Edges scales the layer up just enough to keep the frame edges out of view; otherwise Edges fills what is revealed."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "affine warp at arbitrary angles: bilinear weights, FMA/division ulps; <=0.2% outliers on floor() boundaries"
+
+[[params]]
+id = "amplitude_x"
+type = "float"
+label = "Amplitude X"
+default = 20.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "amplitude_y"
+type = "float"
+label = "Amplitude Y"
+default = 20.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "rotation"
+type = "float"
+label = "Rotation"
+default = 2.0
+min = 0.0
+max = 90.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "zoom"
+type = "float"
+label = "Zoom"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "frequency"
+type = "float"
+label = "Frequency"
+default = 4.0
+min = 0.0
+max = 60.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 2.0
+min = 1.0
+max = 4.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 0
+
+[[params]]
+id = "hide_edges"
+type = "checkbox"
+label = "Hide Edges"
+default = true
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 3
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

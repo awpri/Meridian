@@ -1,0 +1,122 @@
+# T3-16 MRD Warp Repeat — effect manifest
+slug = "warp_repeat"
+display = "MRD Warp Repeat"
+match = "MRD_WarpRepeat"
+category = "Distort"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Transforms the layer several times and averages the copies: Repeats copies run from the From transformation to the To transformation (scale, rotation and offset about Center), so a few repeats give distinct echoes and many give a smooth motion smear. From and To describe transformations in space, not time. Offsets are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "transform chains: device cos/sin/exp ulps x bilinear taps x image gradient"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "from_scale"
+type = "float"
+label = "From Scale"
+default = 100.0
+min = 1.0
+max = 10000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "from_rotation"
+type = "angle"
+label = "From Rotation"
+default = 0.0
+
+[[params]]
+id = "from_offset_x"
+type = "float"
+label = "From Offset X"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "from_offset_y"
+type = "float"
+label = "From Offset Y"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "to_scale"
+type = "float"
+label = "To Scale"
+default = 140.0
+min = 1.0
+max = 10000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "to_rotation"
+type = "angle"
+label = "To Rotation"
+default = 20.0
+
+[[params]]
+id = "to_offset_x"
+type = "float"
+label = "To Offset X"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "to_offset_y"
+type = "float"
+label = "To Offset Y"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "repeats"
+type = "float"
+label = "Repeats"
+default = 5.0
+min = 1.0
+max = 256.0
+slider_min = 1.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = false

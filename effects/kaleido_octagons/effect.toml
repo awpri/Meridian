@@ -1,0 +1,80 @@
+# T3-32 MRD Kaleido Octagons — effect manifest
+slug = "kaleido_octagons"
+display = "MRD Kaleido Octagons"
+match = "MRD_KaleidoOctagons"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Reflects the image into an octagonal pattern of right-triangle mirrors — eight-fold symmetry around every tile center. Size is the tile edge in full-resolution pixels; Mirror Rotation turns the pattern. The Inside controls turn and zoom the source before it is reflected, and Source Center picks which part of the picture feeds the pattern."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-pixel transcendental map (device sin/cos/atan2/pow ulps x image gradient); <=0.5% outliers at hard edges and floor() boundaries"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 180.0
+min = 2.0
+max = 8000.0
+slider_min = 10.0
+slider_max = 800.0
+precision = 1
+
+[[params]]
+id = "mirror_rotation"
+type = "angle"
+label = "Mirror Rotation"
+default = 0.0
+
+[[params]]
+id = "source_center"
+type = "point"
+label = "Source Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "inside_zoom"
+type = "float"
+label = "Inside Zoom"
+default = 100.0
+min = 1.0
+max = 2000.0
+slider_min = 10.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "inside_rotation"
+type = "angle"
+label = "Inside Rotation"
+default = 0.0
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 3
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

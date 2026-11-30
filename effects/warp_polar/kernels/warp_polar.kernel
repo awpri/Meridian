@@ -1,0 +1,53 @@
+/* T3-13 MRD Polar Warp — rect<->polar wrap; mirrors mrd::MapPolar. Values = MrdPolarWarpValues. */
+#ifndef MRD_WARP_POLAR_KERNEL
+#define MRD_WARP_POLAR_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapPolar (2*pi literal = mrd::kWarpTwoPi). */
+GF_DEVICE_FUNCTION float2 MrdMapPolar(float lx, float ly, int mode, float cx, float cy, float rIn,
+                                      float rOut, float angle, float repeats, float fw, float fh)
+{
+    float2 s;
+    if (mode == 2)
+    {
+        float th = lx / fw * 6.28318530717958647692f / repeats - angle;
+        float v = 1.0f - ly / fh;
+        float r = rIn + v * (rOut - rIn);
+        s.x = cx + r * sin(th);
+        s.y = cy - r * cos(th);
+        return s;
+    }
+    float dx = lx - cx;
+    float dy = ly - cy;
+    float r = sqrt(dx * dx + dy * dy);
+    float th = atan2(dx, -dy);
+    float u = (th + angle) / 6.28318530717958647692f * repeats;
+    u = u - floor(u);
+    float v = (r - rIn) / (rOut - rIn);
+    s.x = u * fw;
+    s.y = (1.0f - v) * fh;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdPolarWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inMode))((float)(inCx))((float)(inCy))((float)(inRIn))((float)(inROut))
+    ((float)(inAngle))((float)(inRepeats))((float)(inFw))((float)(inFh)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapPolar(mrdLx_, mrdLy_, inMode, inCx, inCy, inRIn, inROut, inAngle,
+                                   inRepeats, inFw, inFh));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_POLAR_KERNEL */

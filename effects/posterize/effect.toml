@@ -1,0 +1,50 @@
+# T4-16 MRD Posterize — effect manifest
+slug = "posterize"
+display = "MRD Posterize"
+match = "MRD_Posterize"
+category = "Stylize"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Reduces the image to a few flat levels per channel for a screen-print or poster look. Levels sets how many steps; Dither breaks up banding with a fixed fine noise pattern; Brightness Only posterizes the tones while keeping the original colors."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_outlier_frac = 0.002
+depth_outlier_frac = 0.005
+notes = "hard quantization/threshold steps: 1-ulp or 16-bit input rounding differences flip values that sit exactly on a step"
+
+[[params]]
+id = "levels"
+type = "float"
+label = "Levels"
+default = 6.0
+min = 2.0
+max = 64.0
+slider_min = 2.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "dither"
+type = "float"
+label = "Dither"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Per Channel", "Brightness Only"]
+default = 1

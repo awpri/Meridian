@@ -1,0 +1,132 @@
+# T5-12 MRD Channel Shuffle — effect manifest
+slug = "channel_shuffle"
+display = "MRD Channel Shuffle"
+match = "MRD_ChannelShuffle"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Rebuilds the image's red, green, blue and alpha channels from any source channel — swap channels, copy luma into alpha, fill with black or white, or use inverted channels — with a scale and offset on each output."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "red_from"
+type = "popup"
+label = "Red From"
+items = ["Red", "Green", "Blue", "Alpha", "Luma", "Zero", "Full", "Inverted Red", "Inverted Green", "Inverted Blue", "Inverted Alpha", "Inverted Luma"]
+default = 1
+
+[[params]]
+id = "green_from"
+type = "popup"
+label = "Green From"
+items = ["Red", "Green", "Blue", "Alpha", "Luma", "Zero", "Full", "Inverted Red", "Inverted Green", "Inverted Blue", "Inverted Alpha", "Inverted Luma"]
+default = 2
+
+[[params]]
+id = "blue_from"
+type = "popup"
+label = "Blue From"
+items = ["Red", "Green", "Blue", "Alpha", "Luma", "Zero", "Full", "Inverted Red", "Inverted Green", "Inverted Blue", "Inverted Alpha", "Inverted Luma"]
+default = 3
+
+[[params]]
+id = "alpha_from"
+type = "popup"
+label = "Alpha From"
+items = ["Red", "Green", "Blue", "Alpha", "Luma", "Zero", "Full", "Inverted Red", "Inverted Green", "Inverted Blue", "Inverted Alpha", "Inverted Luma"]
+default = 4
+
+[[params]]
+id = "red_scale"
+type = "float"
+label = "Red Scale"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "green_scale"
+type = "float"
+label = "Green Scale"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blue_scale"
+type = "float"
+label = "Blue Scale"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "alpha_scale"
+type = "float"
+label = "Alpha Scale"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "red_offset"
+type = "float"
+label = "Red Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "green_offset"
+type = "float"
+label = "Green Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "blue_offset"
+type = "float"
+label = "Blue Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "alpha_offset"
+type = "float"
+label = "Alpha Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1

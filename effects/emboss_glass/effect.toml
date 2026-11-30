@@ -1,0 +1,127 @@
+# T4-10 MRD Emboss Glass — effect manifest
+slug = "emboss_glass"
+display = "MRD Emboss Glass"
+match = "MRD_EmbossGlass"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Turns the Bumps relief into embossed glass: the layer is refracted through the relief (Distort), with a prismatic split of red and blue (Dispersion), diffuse shading and specular highlights. Bumps defaults to the layer itself; bright is raised. Bumps Smooth (full-resolution pixels) rounds the relief; Light Direction is where the light comes from."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+depth_lsb16 = 128
+notes = "separable gaussian sums + sqrt/pow lighting (ulps x Bump Height); lens reads add bilinear floor() flips at <=0.2% of values; 16-bit input quantizes the height by 3e-5, which Bump Height x Distort turns into ~5e-3 px of lens shift (~70 LSB16 at sharp edges)"
+
+[[params]]
+id = "bumps"
+type = "layer"
+label = "Bumps"
+
+[[params]]
+id = "bump_height"
+type = "float"
+label = "Bump Height"
+default = 4.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "bumps_smooth"
+type = "float"
+label = "Bumps Smooth"
+default = 2.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "light_direction"
+type = "angle"
+label = "Light Direction"
+default = -45.0
+
+[[params]]
+id = "light_elevation"
+type = "float"
+label = "Light Elevation"
+default = 45.0
+min = 1.0
+max = 90.0
+slider_min = 1.0
+slider_max = 90.0
+precision = 1
+
+[[params]]
+id = "ambient"
+type = "float"
+label = "Ambient"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "distort"
+type = "float"
+label = "Distort"
+default = 12.0
+min = -1000.0
+max = 1000.0
+slider_min = -60.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "dispersion"
+type = "float"
+label = "Dispersion"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "specular"
+type = "float"
+label = "Specular"
+default = 60.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "shininess"
+type = "float"
+label = "Shininess"
+default = 30.0
+min = 1.0
+max = 1000.0
+slider_min = 1.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "highlight_color"
+type = "color"
+label = "Highlight Color"
+default = [255, 255, 255]

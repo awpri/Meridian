@@ -1,0 +1,110 @@
+# T8-31 MRD Through Defocus — effect manifest
+slug = "through_defocus"
+display = "MRD Through Defocus"
+match = "MRD_ThroughDefocus"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Cross-dissolves to the Transition To layer through a lens defocus: both sides blur into iris-shaped bokeh that grows to Peak Radius (full-resolution pixels, at most 63 render pixels) at the halfway point and sharpens again toward the ends. Iris Points, Roundness and Iris Rotation shape the bokeh; Highlight Boost makes bright spots bloom. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "aperture metric (sqrt, polygon normals via device cos/sin) x AA edge ramp, pow gamma domain: device transcendental ulps"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "peak_radius"
+type = "float"
+label = "Peak Radius"
+default = 20.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 1
+
+[[params]]
+id = "iris_points"
+type = "float"
+label = "Iris Points"
+default = 6.0
+min = 0.0
+max = 12.0
+slider_min = 0.0
+slider_max = 12.0
+precision = 0
+
+[[params]]
+id = "roundness"
+type = "float"
+label = "Roundness"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "iris_rotation"
+type = "angle"
+label = "Iris Rotation"
+default = 0.0
+
+[[params]]
+id = "gamma"
+type = "float"
+label = "Gamma"
+default = 2.2
+min = 0.1
+max = 5.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "highlight_threshold"
+type = "float"
+label = "Highlight Threshold"
+default = 75.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "highlight_boost"
+type = "float"
+label = "Highlight Boost"
+default = 100.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1

@@ -1,0 +1,167 @@
+# T2-22 MRD Relight — effect manifest
+slug = "relight"
+display = "MRD Relight"
+match = "MRD_Relight"
+category = "Light"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Relights the layer with one or two colored point lights hanging above it: surface normals come from the Height layer's brightness (a Z or height pass — or the layer's own brightness, normal-from-luma), scaled by Bump Height and smoothed by Height Smooth; each light (Position, Height, Color, Intensity) shades by incidence with distance falloff (Falloff Distance, full-resolution pixels) and adds specular highlights (Specular, Shininess). Ambient keeps unlit areas visible."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.002
+depth_lsb16 = 32
+notes = "normals from central differences x Bump Height, pow specular: sqrt/pow ulps; 16-bit height rounding x the bump scale"
+
+[[params]]
+id = "height_layer"
+type = "layer"
+label = "Height Layer"
+
+[[params]]
+id = "height_smooth"
+type = "float"
+label = "Height Smooth"
+default = 2.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "bump_height"
+type = "float"
+label = "Bump Height"
+default = 6.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "light1_position"
+type = "point"
+label = "Light 1 Position"
+default = [30.0, 30.0]
+
+[[params]]
+id = "light1_height"
+type = "float"
+label = "Light 1 Height"
+default = 300.0
+min = 1.0
+max = 20000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "light1_color"
+type = "color"
+label = "Light 1 Color"
+default = [255, 235, 210]
+
+[[params]]
+id = "light1_intensity"
+type = "float"
+label = "Light 1 Intensity"
+default = 80.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "light2_enable"
+type = "checkbox"
+label = "Light 2 Enable"
+default = false
+
+[[params]]
+id = "light2_position"
+type = "point"
+label = "Light 2 Position"
+default = [75.0, 60.0]
+
+[[params]]
+id = "light2_height"
+type = "float"
+label = "Light 2 Height"
+default = 300.0
+min = 1.0
+max = 20000.0
+slider_min = 10.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "light2_color"
+type = "color"
+label = "Light 2 Color"
+default = [150, 190, 255]
+
+[[params]]
+id = "light2_intensity"
+type = "float"
+label = "Light 2 Intensity"
+default = 80.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "ambient"
+type = "float"
+label = "Ambient"
+default = 20.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "falloff_distance"
+type = "float"
+label = "Falloff Distance"
+default = 1000.0
+min = 1.0
+max = 100000.0
+slider_min = 50.0
+slider_max = 4000.0
+precision = 1
+
+[[params]]
+id = "specular"
+type = "float"
+label = "Specular"
+default = 30.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "shininess"
+type = "float"
+label = "Shininess"
+default = 30.0
+min = 1.0
+max = 1000.0
+slider_min = 1.0
+slider_max = 200.0
+precision = 1

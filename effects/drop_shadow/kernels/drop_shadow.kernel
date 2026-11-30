@@ -1,0 +1,137 @@
+/* T0-10 MRD Drop Shadow — single-source GPU kernels: alpha matte + composite,
+** with the shared separable blur pass in between. Mirrors mrd::DropShadowRender
+** (core/src/dropshadow.cpp) — keep in sync. Value orders pinned by
+** MrdShadowMatteValues / MrdShadowCompValues in core/kernels/mrd_kernel_values.h.
+** GPU worlds are BGRA: .w = A.
+*/
+#ifndef MRD_DROP_SHADOW_KERNEL
+#define MRD_DROP_SHADOW_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+#include "mrd_blur_pass.h"
+
+GF_KERNEL_FUNCTION(MrdShadowMatte,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inW))
+    ((int)(inH)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inW && inXY.y < (unsigned int)inH)
+    {
+        float4 s = ReadFloat4(inSrc, (int)inXY.y * inSrcPitch + (int)inXY.x, !!in16f);
+        s.x = 0.0f;   /* black shadow: rgb 0, keep only alpha */
+        s.y = 0.0f;
+        s.z = 0.0f;
+        WriteFloat4(s, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdShadowComp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inShadow))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inShadowPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inOffX))
+    ((int)(inOffY))
+    ((int)(inSrcW))
+    ((int)(inSrcH))
+    ((float)(inOpacity))
+    ((int)(inShadowOnly)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 sh = ReadFloat4(inShadow, (int)inXY.y * inShadowPitch + (int)inXY.x, !!in16f);
+        float sh_a = sh.w * inOpacity;
+
+        /* Bounds-growing: beyond the source the underlying pixel is empty. */
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        int inside = (sx >= 0 && sy >= 0 && sx < inSrcW && sy < inSrcH) ? 1 : 0;
+        int csx = min(max(sx, 0), inSrcW - 1);
+        int csy = min(max(sy, 0), inSrcH - 1);
+        float4 s = ReadFloat4(inSrc, csy * inSrcPitch + csx, !!in16f);
+        if (!inside)
+        {
+            s.x = 0.0f; s.y = 0.0f; s.z = 0.0f; s.w = 0.0f;
+        }
+
+        float4 o = s;  /* fully overwritten */
+        if (inShadowOnly)
+        {
+            o.x = 0.0f;
+            o.y = 0.0f;
+            o.z = 0.0f;
+            o.w = sh_a;
+        }
+        else
+        {
+            o.w = s.w + sh_a * (1.0f - s.w);
+            float inv = 1.0f / fmax(o.w, 1e-6f);
+            o.x = s.x * s.w * inv;   /* shadow is black: contributes no color */
+            o.y = s.y * s.w * inv;
+            o.z = s.z * s.w * inv;
+        }
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launchers — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdBlurPass_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int srcW, int srcH, int dstW, int dstH,
+    int offX, int offY, int horiz, int radius, int filter, int edge, float width,
+    int covOff, int covExtent)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdBlurPass<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, srcW, srcH, dstW, dstH,
+        offX, offY, horiz, radius, filter, edge, width, covOff, covExtent);
+    cudaDeviceSynchronize();
+}
+
+void MrdShadowMatte_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f, int w, int h)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((w + blockDim.x - 1) / blockDim.x, (h + blockDim.y - 1) / blockDim.y, 1);
+    MrdShadowMatte<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, w, h);
+    cudaDeviceSynchronize();
+}
+
+void MrdShadowComp_CUDA(
+    float const* src, float const* shadow, float* dst,
+    int srcPitch, int shadowPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int offX, int offY, int srcW, int srcH,
+    float opacity, int shadowOnly)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdShadowComp<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4 const*)shadow,
+        (float4*)dst, srcPitch, shadowPitch, dstPitch, in16f, dstW, dstH, offX, offY,
+        srcW, srcH, opacity, shadowOnly);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_DROP_SHADOW_KERNEL */

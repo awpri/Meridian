@@ -1,0 +1,171 @@
+# T8-33 MRD Through Digital Damage — effect manifest
+slug = "through_digital_damage"
+display = "MRD Through Digital Damage"
+match = "MRD_ThroughDigitalDamage"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+time_varying = true   # speeds animate with time
+
+docs = "Cross-dissolves to the Transition To layer through a burst of digital stream corruption: blocks break (shifted, pixelized, false-colored, noise) and strips tear, the Density and Tear Probability rising to their peak at the halfway point and clearing toward the ends as Progress moves from 0 to 100%. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed damage is bit-identical; bilinear ulps at block borders"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "block_size"
+type = "float"
+label = "Block Size"
+default = 16.0
+min = 1.0
+max = 1000.0
+slider_min = 2.0
+slider_max = 128.0
+precision = 1
+
+[[params]]
+id = "density"
+type = "float"
+label = "Density"
+default = 8.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "shift_weight"
+type = "float"
+label = "Shift Weight"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "pixelize_weight"
+type = "float"
+label = "Pixelize Weight"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "color_weight"
+type = "float"
+label = "Color Weight"
+default = 20.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "noise_weight"
+type = "float"
+label = "Noise Weight"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "shift_reach"
+type = "float"
+label = "Shift Reach"
+default = 3.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "color_levels"
+type = "float"
+label = "Color Levels"
+default = 6.0
+min = 2.0
+max = 256.0
+slider_min = 2.0
+slider_max = 32.0
+precision = 0
+
+[[params]]
+id = "tear_probability"
+type = "float"
+label = "Tear Probability"
+default = 5.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "tear_reach"
+type = "float"
+label = "Tear Reach"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "change_rate"
+type = "float"
+label = "Change Rate"
+default = 12.0
+min = 0.0
+max = 240.0
+slider_min = 0.0
+slider_max = 60.0
+precision = 2
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

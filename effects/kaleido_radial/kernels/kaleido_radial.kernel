@@ -1,0 +1,30 @@
+/* T3-34 MRD Kaleido Radial — kaleidoscope fold mode 5; mirrors mrd::MapKaleido (shared body, core/kernels/mrd_kaleido_device.h). Values = MrdKaleidoValues. */
+#ifndef MRD_KALEIDO_RADIAL_KERNEL
+#define MRD_KALEIDO_RADIAL_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+#include "mrd_kaleido_device.h"
+
+GF_KERNEL_FUNCTION(MrdKaleido,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inMode))((float)(inCx))((float)(inCy))((float)(inSize))((float)(inMcos))
+    ((float)(inMsin))((float)(inSlices))((float)(inInX))((float)(inInY))((float)(inM00))
+    ((float)(inM01))((float)(inM10))((float)(inM11))((float)(inFw))((float)(inFh)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapKaleido(mrdLx_, mrdLy_, inMode, inCx, inCy, inSize, inMcos, inMsin,
+                                     inSlices, inInX, inInY, inM00, inM01, inM10, inM11, inFw,
+                                     inFh));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_KALEIDO_RADIAL_KERNEL */

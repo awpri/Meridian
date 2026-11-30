@@ -1,0 +1,141 @@
+# T5-14 MRD Beauty — effect manifest
+slug = "beauty"
+display = "MRD Beauty"
+match = "MRD_Beauty"
+category = "Color"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Skin retouching: an internal skin matte — colors near Skin Color within Chroma Range, and between Luma Min and Luma Max — gets edge-preserving smoothing (Smoothing, Smoothness, Detail Tolerance), plus a Brightness lift and Warmth. Show Skin Mask to tune the matte. A Matte layer limits the effect to its bright areas (Matte Channel: its luma or alpha) — together with the skin detection, or alone with Skin Detection off."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+depth_lsb16 = 64
+notes = "bilateral range weights (exp of color distance) and smoothstep masks are steep in places: device exp ulps and 8/16-bit input rounding move the weights"
+
+[[params]]
+id = "skin_color"
+type = "color"
+label = "Skin Color"
+default = [224, 172, 140]
+
+[[params]]
+id = "chroma_range"
+type = "float"
+label = "Chroma Range"
+default = 8.0
+min = 0.5
+max = 50.0
+slider_min = 1.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "luma_min"
+type = "float"
+label = "Luma Min"
+default = 15.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "luma_max"
+type = "float"
+label = "Luma Max"
+default = 95.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "smoothing"
+type = "float"
+label = "Smoothing"
+default = 80.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "smoothness"
+type = "float"
+label = "Smoothness"
+default = 4.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 15.0
+precision = 2
+
+[[params]]
+id = "detail_tolerance"
+type = "float"
+label = "Detail Tolerance"
+default = 10.0
+min = 0.1
+max = 100.0
+slider_min = 1.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "brightness"
+type = "float"
+label = "Brightness"
+default = 8.0
+min = -100.0
+max = 100.0
+slider_min = -50.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "warmth"
+type = "float"
+label = "Warmth"
+default = 20.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "show_skin_mask"
+type = "checkbox"
+label = "Show Skin Mask"
+default = false
+
+[[params]]
+id = "skin_detection"
+type = "checkbox"
+label = "Skin Detection"
+default = true
+
+[[params]]
+id = "matte"
+type = "layer"
+label = "Matte"
+
+[[params]]
+id = "matte_channel"
+type = "popup"
+label = "Matte Channel"
+items = ["Luma", "Alpha"]
+default = 1

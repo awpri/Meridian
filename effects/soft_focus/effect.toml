@@ -1,0 +1,77 @@
+# T1-06 MRD Soft Focus — effect manifest
+slug = "soft_focus"
+display = "MRD Soft Focus"
+match = "MRD_SoftFocus"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "A soft-focus / diffusion-filter look: a blurred copy (Blur Width, full-resolution pixels) is mixed with the original (Mix), and highlights whose brightness clears Bloom Threshold glow into their surroundings in their own color (Bloom). The blur is premultiplied, so transparent areas never darken the glow."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "two separable passes of exp-weighted sums through a float intermediate: device exp/division ulps"
+
+[[params]]
+id = "blur_width"
+type = "float"
+label = "Blur Width"
+default = 30.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "mix"
+type = "float"
+label = "Mix"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "bloom"
+type = "float"
+label = "Bloom"
+default = 50.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "bloom_threshold"
+type = "float"
+label = "Bloom Threshold"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "filter"
+type = "popup"
+label = "Filter"
+items = ["Gaussian", "Triangle", "Box"]
+default = 1
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

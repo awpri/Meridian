@@ -1,0 +1,67 @@
+# T2-20 MRD Hotspots — effect manifest (catalog Hotspots: the bright areas, colors intact)
+slug = "hotspots"
+display = "MRD Hotspots"
+match = "MRD_Hotspots"
+category = "Light"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Finds the hotspots: the areas of the layer brighter than Threshold, with the layer's own colors — a bright orange lamp stays orange, never washed toward white or grey. Each pixel's three channels are scaled by one common factor, so hue and saturation are unchanged. Mode Extract keeps those areas as they are and fades everything below Threshold to black (Softness sets the width of the roll-off); Stretch Contrast also stretches the hotspots' brightness from Threshold up to full, for more contrast in the highlights. Boost scales the result, and Amount blends it with the original. Use it to see the bright areas of a clip, to raise highlight contrast without changing color, or as a matte source for glows and flares. (The old placed-spot glows are MRD Hotspot Glows.)"
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Extract", "Stretch Contrast"]
+default = 1
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 70.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "boost"
+type = "float"
+label = "Boost"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

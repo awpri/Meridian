@@ -1,0 +1,56 @@
+# T4-19 MRD Nearest Color — effect manifest
+slug = "nearest_color"
+display = "MRD Nearest Color"
+match = "MRD_NearestColor"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Collects, per pixel, the color closest to Match Color across Frames consecutive frames (trailing, centered or leading the current one): pick the background color as Match Color and moving foreground objects drop out, leaving a clean plate; pick a subject color to keep it wherever it passes. Transparent frames never win."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+depth_outlier_frac = 0.01
+notes = "a selection: 8/16-bit input rounding can change which frame is nearest for near-ties, swapping whole pixels (<=1% of values)"
+
+[[params]]
+id = "match_color"
+type = "color"
+label = "Match Color"
+default = [128, 128, 128]
+
+[[params]]
+id = "frames"
+type = "float"
+label = "Frames"
+default = 8.0
+min = 2.0
+max = 16.0
+slider_min = 2.0
+slider_max = 16.0
+precision = 0
+
+[[params]]
+id = "window"
+type = "popup"
+label = "Window"
+items = ["Trailing", "Centered", "Leading"]
+default = 2
+
+[[params]]
+id = "mix"
+type = "float"
+label = "Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

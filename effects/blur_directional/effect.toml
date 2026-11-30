@@ -1,0 +1,95 @@
+# T1-01 MRD Directional Blur — effect manifest
+slug = "blur_directional"
+display = "MRD Directional Blur"
+match = "MRD_BlurDirectional"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Blurs along one direction with a Gaussian, triangle or box filter. Direction 0 blurs horizontally, 90 vertically; Blur Length is the filter width in full-resolution pixels. Red, Green, Blue and Alpha Length scale the blur per channel (percent of Blur Length) for chromatic smears. Repeat Edge Pixels keeps the frame edges solid instead of fading them."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+notes = "exp weights + bilinear taps along an arbitrary angle: FMA/division ulps; <=0.2% outliers on floor() boundaries"
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 0.0
+
+[[params]]
+id = "blur_length"
+type = "float"
+label = "Blur Length"
+default = 20.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "filter"
+type = "popup"
+label = "Filter"
+items = ["Gaussian", "Triangle", "Box"]
+default = 1
+
+[[params]]
+id = "red_length"
+type = "float"
+label = "Red Length"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "green_length"
+type = "float"
+label = "Green Length"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blue_length"
+type = "float"
+label = "Blue Length"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "alpha_length"
+type = "float"
+label = "Alpha Length"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = false

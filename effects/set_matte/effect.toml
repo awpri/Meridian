@@ -1,0 +1,88 @@
+# T5-10 MRD Set Matte — effect manifest
+slug = "set_matte"
+display = "MRD Set Matte"
+match = "MRD_SetMatte"
+category = "Utility"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Takes the layer's matte from another layer — its alpha or its luminance — with the same feather / choke / invert tools, and replaces or multiplies the layer's own alpha. Without a Matte Layer the layer's own luminance is used (a luma key). Feather (full-resolution pixels) blurs the matte; Softness is the width of the levels ramp applied after it (100% keeps a plain feather), and Choke moves that ramp — positive shrinks the matte, negative spreads it. Invert flips the matte; View Matte shows it as gray."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+gpu_outlier_frac = 0.002
+depth_lsb8 = 2.0
+depth_lsb16 = 64
+notes = "levels on a blurred matte: Softness near 0 is a steep ramp, so input rounding x the slope (and rare device flips at the step)"
+
+[[params]]
+id = "matte_layer"
+type = "layer"
+label = "Matte Layer"
+
+[[params]]
+id = "matte_channel"
+type = "popup"
+label = "Matte Channel"
+items = ["Alpha", "Luminance"]
+default = 2
+
+[[params]]
+id = "combine"
+type = "popup"
+label = "Combine"
+items = ["Replace", "Multiply"]
+default = 1
+
+[[params]]
+id = "feather"
+type = "float"
+label = "Feather"
+default = 0.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "choke"
+type = "float"
+label = "Choke"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 100.0
+min = 0.1
+max = 100.0
+slider_min = 0.1
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "invert"
+type = "checkbox"
+label = "Invert"
+default = false
+
+[[params]]
+id = "view"
+type = "popup"
+label = "View"
+items = ["Result", "Matte"]
+default = 1

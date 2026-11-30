@@ -1,0 +1,74 @@
+# T6-18 MRD Flicker — effect manifest
+slug = "flicker"
+display = "MRD Flicker"
+match = "MRD_Flicker"
+category = "Stylize"
+archetype = "point"
+gpu = ["metal"]
+time_varying = true   # the gain is a function of time
+
+docs = "Scales the layer's brightness over time for a flickering effect, like an unstable light or old projector. Pattern picks random (smooth noise at Rate changes per second), a periodic wave at Rate, or both combined; Amount sets the swing. Color Flicker lets each channel drift independently for a flickering color cast. Seed picks another random pattern."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 20.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "rate"
+type = "float"
+label = "Rate"
+default = 12.0
+min = 0.0
+max = 240.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 2
+
+[[params]]
+id = "pattern"
+type = "popup"
+label = "Pattern"
+items = ["Random", "Wave", "Both"]
+default = 1
+
+[[params]]
+id = "wave_phase"
+type = "angle"
+label = "Wave Phase"
+default = 0.0
+
+[[params]]
+id = "color_flicker"
+type = "float"
+label = "Color Flicker"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

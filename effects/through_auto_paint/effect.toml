@@ -1,0 +1,163 @@
+# T8-77 MRD Through Auto Paint — effect manifest
+slug = "through_auto_paint"
+display = "MRD Through Auto Paint"
+match = "MRD_ThroughAutoPaint"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Dissolves to the Transition To layer through a painting: the outgoing layer turns into brush strokes that grow broader and simpler — down to a few big strokes of color — as Progress nears 50%, crossfades there into a painting of the incoming layer, which then grows finer and more detailed until the clean layer fades in. Peak Brush Size, Stroke Length and Stroke Width are the strokes at the halfway point (full-resolution pixels); the other controls are as in MRD Auto Paint. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 128
+depth_outlier_frac = 0.005
+notes = "as MRD Auto Paint: stroke orientation from image gradients (device atan2/cos/sin ulps) and hashed jitter; 16-bit gradients differ at flat areas"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "peak_brush_size"
+type = "float"
+label = "Peak Brush Size"
+default = 40.0
+min = 2.0
+max = 1000.0
+slider_min = 4.0
+slider_max = 120.0
+precision = 1
+
+[[params]]
+id = "stroke_length"
+type = "float"
+label = "Stroke Length"
+default = 60.0
+min = 1.0
+max = 2000.0
+slider_min = 2.0
+slider_max = 240.0
+precision = 1
+
+[[params]]
+id = "stroke_width"
+type = "float"
+label = "Stroke Width"
+default = 20.0
+min = 1.0
+max = 1000.0
+slider_min = 1.0
+slider_max = 120.0
+precision = 1
+
+[[params]]
+id = "direction"
+type = "popup"
+label = "Direction"
+items = ["Follow Edges", "Fixed Angle", "Random"]
+default = 1
+
+[[params]]
+id = "angle"
+type = "angle"
+label = "Angle"
+default = 45.0
+
+[[params]]
+id = "angle_variation"
+type = "float"
+label = "Angle Variation"
+default = 20.0
+min = 0.0
+max = 360.0
+slider_min = 0.0
+slider_max = 180.0
+precision = 1
+
+[[params]]
+id = "jitter"
+type = "float"
+label = "Jitter"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "bristles"
+type = "float"
+label = "Bristles"
+default = 40.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "bristle_density"
+type = "float"
+label = "Bristle Density"
+default = 3.0
+min = 0.5
+max = 20.0
+slider_min = 0.5
+slider_max = 8.0
+precision = 2
+
+[[params]]
+id = "color_variation"
+type = "float"
+label = "Color Variation"
+default = 10.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

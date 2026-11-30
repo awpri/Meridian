@@ -1,0 +1,58 @@
+# T3-08 MRD Corner Pin — effect manifest
+slug = "warp_corner_pin"
+display = "MRD Corner Pin"
+match = "MRD_WarpCornerPin"
+category = "Distort"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Pins the layer's four corners to four points with true perspective, for placing footage onto screens, signs and other flat surfaces. Drag the corner points in the Composition panel; Edges picks what fills beyond the pinned shape, and Antialias smooths its edges."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.005
+notes = "projective map: near the horizon/vanishing line (w -> 0) source coords diverge, so 1-ulp differences move samples across Repeat/Mirror tiles; <=0.5% of values"
+
+[[params]]
+id = "upper_left"
+type = "point"
+label = "Upper Left"
+default = [0.0, 0.0]
+
+[[params]]
+id = "upper_right"
+type = "point"
+label = "Upper Right"
+default = [100.0, 0.0]
+
+[[params]]
+id = "lower_left"
+type = "point"
+label = "Lower Left"
+default = [0.0, 100.0]
+
+[[params]]
+id = "lower_right"
+type = "point"
+label = "Lower Right"
+default = [100.0, 100.0]
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Repeat", "Mirror", "Hold"]
+default = 1
+
+[[params]]
+id = "antialias"
+type = "checkbox"
+label = "Antialias"
+default = true

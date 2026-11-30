@@ -1,0 +1,83 @@
+# T7-13 MRD Edit Glitch — effect manifest
+slug = "edit_glitch"
+display = "MRD Edit Glitch"
+match = "MRD_EditGlitch"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+time_varying = true   # frame offsets follow the absolute time
+
+docs = "Shuffles the edit: the clip is cut into Segment Length pieces. Jump Cuts: with Probability percent, a piece is replaced by another one up to Shuffle Range pieces earlier or later (playing from the same point within it) — seeded random jump cuts. Shuffle Whole Clip re-edits the entire clip: every piece is used exactly once, in a random but repeatable order (Probability and Shuffle Range don't apply); Clip Length (frames) sets how much of the layer is cut up, 0 = its whole duration. Seed picks another order."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+notes = "frame folds in the same order on the device; premultiply round trips"
+
+[[params]]
+id = "segment_length"
+type = "float"
+label = "Segment Length"
+default = 12.0
+min = 1.0
+max = 600.0
+slider_min = 2.0
+slider_max = 60.0
+precision = 0
+
+[[params]]
+id = "shuffle_range"
+type = "float"
+label = "Shuffle Range"
+default = 3.0
+min = 1.0
+max = 50.0
+slider_min = 1.0
+slider_max = 10.0
+precision = 0
+
+[[params]]
+id = "probability"
+type = "float"
+label = "Probability"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "mode"
+type = "popup"
+label = "Mode"
+items = ["Jump Cuts", "Shuffle Whole Clip"]
+default = 1
+
+[[params]]
+id = "clip_length"
+type = "float"
+label = "Clip Length"
+default = 0.0
+min = 0.0
+max = 1000000.0
+slider_min = 0.0
+slider_max = 3000.0
+precision = 0

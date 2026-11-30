@@ -1,0 +1,53 @@
+# T2-02 MRD Dark Glow — effect manifest
+slug = "glow_darks"
+display = "MRD Dark Glow"
+match = "MRD_GlowDarks"
+category = "Light"
+archetype = "bounds_growing"
+gpu = ["metal"]
+
+docs = "Areas darker than Threshold are blurred and laid back over the layer, darkening their surroundings for a deep, smoky look; past the layer's edges the darkness spreads as smoke. Width sets the spread (full-resolution pixels) and Darkness the strength."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "extract + separable exp-weighted scales + composite through float intermediates: device exp/division ulps"
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 40.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "width"
+type = "float"
+label = "Width"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "darkness"
+type = "float"
+label = "Darkness"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1

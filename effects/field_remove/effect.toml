@@ -1,0 +1,53 @@
+# T6-23 MRD Field Remove — effect manifest
+slug = "field_remove"
+display = "MRD Field Remove"
+match = "MRD_FieldRemove"
+category = "Film"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Removes video interlacing combs: rows of the dropped field (the other one from Keep Field) are rebuilt where they comb against the rows above and below by more than Threshold (0 = everywhere), so still, uncombed areas stay sharp. Method: Interpolate (edge-directed, follows diagonals), Blend (1-2-1 vertical) or Duplicate the row above. Show Matte displays where rows are rebuilt. Single-frame: combing stands in for motion."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+gpu_outlier_frac = 0.002
+depth_outlier_frac = 0.005
+notes = "comb test and line-direction choice compare luma differences: an ulp or an 8/16-bit rounding can flip the chosen direction or the threshold edge (<=0.5%)"
+
+[[params]]
+id = "keep_field"
+type = "popup"
+label = "Keep Field"
+items = ["Upper", "Lower"]
+default = 1
+
+[[params]]
+id = "method"
+type = "popup"
+label = "Method"
+items = ["Interpolate", "Blend", "Duplicate"]
+default = 1
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 5.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 30.0
+precision = 1
+
+[[params]]
+id = "show_matte"
+type = "checkbox"
+label = "Show Matte"
+default = false

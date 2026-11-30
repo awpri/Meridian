@@ -1,0 +1,70 @@
+# T9-05 MRD Band Pass — effect manifest
+slug = "band_pass"
+display = "MRD Band Pass"
+match = "MRD_BandPass"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "Keeps only a middle band of detail, for an X-ray or engraved look. The layer is blurred at two widths, Low Cutoff and High Cutoff (full-resolution pixels), and their difference becomes the picture: Contrast scales it and Gray sets the level it sits around. Detail finer than Low Cutoff and broader than High Cutoff drops out. Mono shows the result in luminance only."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "extract + separable exp-weighted scales + composite through float intermediates: device exp/division ulps"
+
+[[params]]
+id = "low_cutoff"
+type = "float"
+label = "Low Cutoff"
+default = 2.0
+min = 0.5
+max = 500.0
+slider_min = 0.5
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "high_cutoff"
+type = "float"
+label = "High Cutoff"
+default = 20.0
+min = 1.0
+max = 2000.0
+slider_min = 2.0
+slider_max = 200.0
+precision = 2
+
+[[params]]
+id = "contrast"
+type = "float"
+label = "Contrast"
+default = 400.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 2000.0
+precision = 1
+
+[[params]]
+id = "gray"
+type = "float"
+label = "Gray"
+default = 50.0
+min = -100.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "mono"
+type = "checkbox"
+label = "Mono"
+default = true

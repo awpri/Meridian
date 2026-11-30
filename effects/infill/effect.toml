@@ -1,0 +1,85 @@
+# T6-24 MRD Infill — effect manifest
+slug = "infill"
+display = "MRD Infill"
+match = "MRD_Infill"
+category = "Utility"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Fills holes in the layer smoothly from what surrounds them — dust, dropouts, scratches, wires or logos marked by a Hole Matte layer (its luma or alpha above Threshold, feathered by Softness, grown by Expand Holes; Invert Matte flips it), or, with Fill: Transparent Areas, the layer's own transparent parts. The fill comes from a push-pull pyramid over the whole layer: kept pixels stay exact and each hole blends the colors around it, however large. Show Holes displays the matte in use. The spatial half of frame repair (MRD Frame Repair fills from neighbouring frames instead)."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-5
+notes = "push-pull: averages and bilinear pulls in the same order on every device; divisions (C / W at the top, the final unpremultiply) carry ulps"
+
+[[params]]
+id = "hole_matte"
+type = "layer"
+label = "Hole Matte"
+
+[[params]]
+id = "fill"
+type = "popup"
+label = "Fill"
+items = ["Matte Holes", "Transparent Areas"]
+default = 1
+
+[[params]]
+id = "matte_channel"
+type = "popup"
+label = "Matte Channel"
+items = ["Luma", "Alpha"]
+default = 1
+
+[[params]]
+id = "invert_matte"
+type = "checkbox"
+label = "Invert Matte"
+default = false
+
+[[params]]
+id = "threshold"
+type = "float"
+label = "Threshold"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 10.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "expand_holes"
+type = "float"
+label = "Expand Holes"
+default = 0.0
+min = 0.0
+max = 16.0
+slider_min = 0.0
+slider_max = 16.0
+precision = 1
+
+[[params]]
+id = "show"
+type = "popup"
+label = "Show"
+items = ["Result", "Holes"]
+default = 1

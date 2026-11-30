@@ -1,0 +1,49 @@
+/* T3-26 MRD Edge Stretch — center squeeze + edge stretch (piecewise linear); mirrors mrd::MapEdgeStretch. Values = MrdEdgeStretchValues. */
+#ifndef MRD_WARP_EDGE_STRETCH_KERNEL
+#define MRD_WARP_EDGE_STRETCH_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::MapEdgeStretch. */
+GF_DEVICE_FUNCTION float2 MrdMapEdgeStretch(float lx, float ly, int vertical, float extent,
+                                            float halfOut, float halfSrc)
+{
+    float v = vertical ? ly : lx;
+    float u = v / extent - 0.5f;
+    float au = u < 0.0f ? -u : u;
+    float f;
+    if (au <= halfOut)
+    {
+        f = au * (halfSrc / halfOut);
+    }
+    else
+    {
+        f = halfSrc + (au - halfOut) * ((0.5f - halfSrc) / (0.5f - halfOut));
+    }
+    float o = (0.5f + (u < 0.0f ? -f : f)) * extent;
+    float2 s;
+    s.x = vertical ? lx : o;
+    s.y = vertical ? o : ly;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdEdgeStretch,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inVertical))((float)(inExtent))((float)(inHalfOut))((float)(inHalfSrc)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapEdgeStretch(mrdLx_, mrdLy_, inVertical, inExtent, inHalfOut,
+                                         inHalfSrc));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_EDGE_STRETCH_KERNEL */

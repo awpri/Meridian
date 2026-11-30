@@ -1,0 +1,163 @@
+/* T6-24 MRD Infill — the push-pull infill kernels; mirror mrd::InfillRender. Values = MrdInfillValues. */
+#ifndef MRD_INFILL_KERNEL
+#define MRD_INFILL_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_infill_device.h"
+
+GF_KERNEL_FUNCTION(MrdInfillInit,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inMatte))
+    ((GF_PTR(float4))(outC))
+    ((GF_PTR(float4))(outW)),
+    MRD_INFILL_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inW0 && inXY.y < (unsigned int)inH0)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float w = MrdInfillWeight(inSrc, inAPitch, inAW, inAH, inMatte, inBPitch, inBW, inBH, inHasMatte, !!in16f,
+                                  inFillAlpha, inUseAlpha, inInvert, inThr, inSoft, inExpand, inSx0, inSy0, inMx0,
+                                  inMy0, x, y);
+        float4 s = MrdITap(inSrc, inAPitch, inAW, inAH, 1, !!in16f, x - inSx0, y - inSy0);
+        float k = inFillAlpha != 0 ? 1.0f : w;
+        float4 c;
+        c.z = s.z * s.w * k;
+        c.y = s.y * s.w * k;
+        c.x = s.x * s.w * k;
+        c.w = s.w * k;
+        float4 wv;
+        wv.x = w; wv.y = 0.0f; wv.z = 0.0f; wv.w = 0.0f;
+        WriteFloat4(c, outC, y * inCPitch + x, !!in16f);
+        WriteFloat4(wv, outW, y * inDPitch + x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdInfillDown,
+    ((GF_PTR_READ_ONLY(float4))(inC))
+    ((GF_PTR_READ_ONLY(float4))(inW))
+    ((GF_PTR(float4))(outC))
+    ((GF_PTR(float4))(outW)),
+    MRD_INFILL_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inW0 && inXY.y < (unsigned int)inH0)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float r = 0.0f;
+        float g = 0.0f;
+        float b = 0.0f;
+        float al = 0.0f;
+        float w = 0.0f;
+        float cnt = 0.0f;
+        for (int j = 0; j < 2; ++j)
+            for (int i = 0; i < 2; ++i)
+            {
+                int cx = 2 * x + i;
+                int cy = 2 * y + j;
+                if (cx >= inW1 || cy >= inH1) continue;
+                float4 c = ReadFloat4(inC, cy * inAPitch + cx, !!in16f);
+                r += c.z;
+                g += c.y;
+                b += c.x;
+                al += c.w;
+                w += ReadFloat4(inW, cy * inBPitch + cx, !!in16f).x;
+                cnt += 1.0f;
+            }
+        float inv = 1.0f / cnt;
+        float4 o;
+        o.z = r * inv;
+        o.y = g * inv;
+        o.x = b * inv;
+        o.w = al * inv;
+        float4 wv;
+        wv.x = w * inv; wv.y = 0.0f; wv.z = 0.0f; wv.w = 0.0f;
+        WriteFloat4(o, outC, y * inCPitch + x, !!in16f);
+        WriteFloat4(wv, outW, y * inDPitch + x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdInfillTop,
+    ((GF_PTR_READ_ONLY(float4))(inC))
+    ((GF_PTR_READ_ONLY(float4))(inW))
+    ((GF_PTR(float4))(outF)),
+    MRD_INFILL_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inW0 && inXY.y < (unsigned int)inH0)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float w = ReadFloat4(inW, y * inBPitch + x, !!in16f).x;
+        float4 c = ReadFloat4(inC, y * inAPitch + x, !!in16f);
+        float4 o;
+        o.x = 0.0f; o.y = 0.0f; o.z = 0.0f; o.w = 0.0f;
+        if (w > 1e-6f)
+        {
+            o.z = c.z / w;
+            o.y = c.y / w;
+            o.x = c.x / w;
+            o.w = c.w / w;
+        }
+        WriteFloat4(o, outF, y * inCPitch + x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdInfillUp,
+    ((GF_PTR_READ_ONLY(float4))(inC))
+    ((GF_PTR_READ_ONLY(float4))(inW))
+    ((GF_PTR_READ_ONLY(float4))(inFp))
+    ((GF_PTR(float4))(outF)),
+    MRD_INFILL_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inW0 && inXY.y < (unsigned int)inH0)
+    {
+        float4 o = MrdInfillPull(inC, inAPitch, inW, inBPitch, inFp, inCPitch, inW1, inH1, !!in16f, (int)inXY.x,
+                                 (int)inXY.y);
+        WriteFloat4(o, outF, (int)inXY.y * inDPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdInfillFinal,
+    ((GF_PTR_READ_ONLY(float4))(inC))
+    ((GF_PTR_READ_ONLY(float4))(inW))
+    ((GF_PTR_READ_ONLY(float4))(inFp))
+    ((GF_PTR(float4))(outDst)),
+    MRD_INFILL_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int lx = (int)inLayerX0 + (int)inXY.x;
+        int ly = (int)inLayerY0 + (int)inXY.y;
+        float4 o;
+        o.x = 0.0f; o.y = 0.0f; o.z = 0.0f; o.w = 0.0f;
+        if (lx >= 0 && ly >= 0 && lx < inW0 && ly < inH0)
+        {
+            if (inShow == 2)
+            {
+                float h = 1.0f - ReadFloat4(inW, ly * inBPitch + lx, !!in16f).x;
+                o.x = h; o.y = h; o.z = h; o.w = 1.0f;
+            }
+            else
+            {
+                float4 p = MrdInfillPull(inC, inAPitch, inW, inBPitch, inFp, inCPitch, inW1, inH1, !!in16f, lx, ly);
+                float inv = p.w > 1e-6f ? 1.0f / p.w : 0.0f;
+                o.z = p.z * inv;
+                o.y = p.y * inv;
+                o.x = p.x * inv;
+                o.w = p.w;
+            }
+        }
+        WriteFloat4(o, outDst, (int)inXY.y * inDPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_INFILL_KERNEL */

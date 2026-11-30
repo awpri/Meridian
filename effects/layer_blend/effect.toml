@@ -1,0 +1,92 @@
+# T9-09 MRD Layer — effect manifest
+slug = "layer_blend"
+display = "MRD Layer"
+match = "MRD_Layer"
+category = "Utility"
+archetype = "two_input"
+gpu = ["metal"]
+
+docs = "Layers this layer (the foreground) over the Background layer with one of 27 blending operations (the standard compositing set plus Add, Subtract, Divide and Average). Each input's colors can first be remapped between its Darks and Lights colors and have its Saturation changed; Opacity fades the foreground."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-3
+gpu_outlier_frac = 0.005
+depth_lsb8 = 2.0
+depth_lsb16 = 64
+notes = "Divide (divisor floored at 1e-4) reaches ~1e4 where one ulp is ~5e-4 and OpenCL single division may differ by up to 2.5 ulp; dodge/burn/hard mix/darker-lighter color knees flip rarely on the device; 8/16-bit input rounding x those slopes"
+
+[[params]]
+id = "background"
+type = "layer"
+label = "Background"
+
+[[params]]
+id = "blend_mode"
+type = "popup"
+label = "Blend Mode"
+items = ["Normal", "Add", "Subtract", "Multiply", "Screen", "Overlay", "Soft Light", "Hard Light", "Color Dodge", "Color Burn", "Linear Burn", "Vivid Light", "Linear Light", "Pin Light", "Hard Mix", "Difference", "Exclusion", "Darken", "Lighten", "Darker Color", "Lighter Color", "Divide", "Average", "Hue", "Saturation", "Color", "Luminosity"]
+default = 1
+
+[[params]]
+id = "opacity"
+type = "float"
+label = "Opacity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "fg_darks"
+type = "color"
+label = "Foreground Darks"
+default = [0, 0, 0]
+
+[[params]]
+id = "fg_lights"
+type = "color"
+label = "Foreground Lights"
+default = [255, 255, 255]
+
+[[params]]
+id = "fg_saturation"
+type = "float"
+label = "Foreground Saturation"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "bg_darks"
+type = "color"
+label = "Background Darks"
+default = [0, 0, 0]
+
+[[params]]
+id = "bg_lights"
+type = "color"
+label = "Background Lights"
+default = [255, 255, 255]
+
+[[params]]
+id = "bg_saturation"
+type = "float"
+label = "Background Saturation"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1

@@ -1,0 +1,185 @@
+# T2-20 MRD Hotspot Glows — effect manifest
+slug = "hotspot_glows"
+display = "MRD Hotspot Glows"
+match = "MRD_HotspotGlows"
+category = "Light"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Places up to four glowing hotspots over the layer, each with its own Position, Size (the glow's spread, full-resolution pixels), Intensity and Color. Core adds a small, hotter center to every spot."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "analytic light shapes: device exp/cos/sin/atan2/pow ulps x steep falloffs"
+
+[[params]]
+id = "spots"
+type = "float"
+label = "Spots"
+default = 2.0
+min = 1.0
+max = 4.0
+slider_min = 1.0
+slider_max = 4.0
+precision = 0
+
+[[params]]
+id = "spot1_position"
+type = "point"
+label = "Spot 1 Position"
+default = [30.0, 35.0]
+
+[[params]]
+id = "spot1_size"
+type = "float"
+label = "Spot 1 Size"
+default = 60.0
+min = 0.1
+max = 5000.0
+slider_min = 1.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spot1_intensity"
+type = "float"
+label = "Spot 1 Intensity"
+default = 100.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spot1_color"
+type = "color"
+label = "Spot 1 Color"
+default = [255, 200, 120]
+
+[[params]]
+id = "spot2_position"
+type = "point"
+label = "Spot 2 Position"
+default = [70.0, 60.0]
+
+[[params]]
+id = "spot2_size"
+type = "float"
+label = "Spot 2 Size"
+default = 60.0
+min = 0.1
+max = 5000.0
+slider_min = 1.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spot2_intensity"
+type = "float"
+label = "Spot 2 Intensity"
+default = 100.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spot2_color"
+type = "color"
+label = "Spot 2 Color"
+default = [140, 200, 255]
+
+[[params]]
+id = "spot3_position"
+type = "point"
+label = "Spot 3 Position"
+default = [50.0, 20.0]
+
+[[params]]
+id = "spot3_size"
+type = "float"
+label = "Spot 3 Size"
+default = 60.0
+min = 0.1
+max = 5000.0
+slider_min = 1.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spot3_intensity"
+type = "float"
+label = "Spot 3 Intensity"
+default = 100.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spot3_color"
+type = "color"
+label = "Spot 3 Color"
+default = [255, 140, 200]
+
+[[params]]
+id = "spot4_position"
+type = "point"
+label = "Spot 4 Position"
+default = [20.0, 75.0]
+
+[[params]]
+id = "spot4_size"
+type = "float"
+label = "Spot 4 Size"
+default = 60.0
+min = 0.1
+max = 5000.0
+slider_min = 1.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spot4_intensity"
+type = "float"
+label = "Spot 4 Intensity"
+default = 100.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "spot4_color"
+type = "color"
+label = "Spot 4 Color"
+default = [180, 255, 170]
+
+[[params]]
+id = "core"
+type = "float"
+label = "Core"
+default = 50.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "glow_only"
+type = "checkbox"
+label = "Glow Only"
+default = false

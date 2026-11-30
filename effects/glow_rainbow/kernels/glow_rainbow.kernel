@@ -1,0 +1,112 @@
+/* T2-06 MRD Rainbow Glow — the shared glow-family kernels (extract, H blur, V accumulate, composite); mirrors mrd::GlowFxRender. Values = MrdGlowX/ChanBlur/GlowV/GlowCValues. */
+#ifndef MRD_GLOW_RAINBOW_KERNEL
+#define MRD_GLOW_RAINBOW_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_chanblur_device.h"
+#include "mrd_glowfx_device.h"
+
+GF_KERNEL_FUNCTION(MrdGlowExtract,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GLOWX_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdGlowExtractPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f,
+                                       (int)inXY.x - inRx, (int)inXY.y - inRy, inOffX, inOffY,
+                                       inExtract, inE0, inE1, inE2, inE3, inE4, inE5, inE6);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdChanBlurH,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_CHANBLUR_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdChanBlurHPixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f,
+                                     (int)inXY.x + inOffX, (int)inXY.y + inOffY, inRadius,
+                                     inFilter, inEdge, inPre, inW0, inW1, inW2, inW3);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdGlowBlurV,
+    ((GF_PTR_READ_ONLY(float4))(inT))
+    ((GF_PTR_READ_ONLY(float4))(inAcc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GLOWV_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdGlowVPixel(inT, inTPitch, inAcc, inAccPitch, (int)inXY.x, (int)inXY.y,
+                                 (int)inXY.y + inRy, inRadius, inFilter, inW0, inW1, inW2, inW3,
+                                 inG, inFirst, !!in16f);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdGlowDown,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GLOWP_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdGlowDownPixel(inSrc, inSrcPitch, inSrcW, inSrcH, (int)inXY.x, (int)inXY.y,
+                                    inF, inBx0, inBy0, inEx0, inEy0, !!in16f);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdGlowUp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inAux))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GLOWP_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 o = MrdGlowUpPixel(inSrc, inSrcPitch, inSrcW, inSrcH, inAux, inAuxPitch,
+                                  (int)inXY.x, (int)inXY.y, inLayerX0, inLayerY0, inF, inBx0,
+                                  inBy0, inG, inFirst, !!in16f);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdGlowComposite,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inAcc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_GLOWC_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float4 G = ReadFloat4(inAcc, (int)inXY.y * inAccPitch + (int)inXY.x, !!in16f);
+        float4 o = MrdGlowCompositePixel(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f,
+                                         (int)inXY.x + inOffX, (int)inXY.y + inOffY, G,
+                                         inComposite, inC0, inC1, inC2, inC3, inC4, inC5, inC6,
+                                         inC7, inC8, inC9, inC11,
+                                         (inLayerX0 + (float)inXY.x + 0.5f) * inInvDsx,
+                                         (inLayerY0 + (float)inXY.y + 0.5f) * inInvDsy,
+                                         (unsigned int)inSalt);
+        WriteFloat4(o, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_GLOW_RAINBOW_KERNEL */

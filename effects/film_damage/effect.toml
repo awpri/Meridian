@@ -1,0 +1,233 @@
+# T6-03 MRD Film Damage — effect manifest
+slug = "film_damage"
+display = "MRD Film Damage"
+match = "MRD_FilmDamage"
+category = "Stylize"
+archetype = "neighborhood"
+time_varying = true   # new damage every frame
+gpu = ["metal"]
+
+docs = "Simulates damaged film: dust specks, hairs, scratches, stains, flicker and shake, each with its own controls, all changing frame by frame. Sizes and distances are in full-resolution pixels. Scratches wander slowly across the frame and break up; dust and hairs are new every frame; stains drift every couple of seconds."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "hashed damage is bit-identical; device sin/atan2/sqrt + bilinear ulps at hard-edged specks, hairs and block borders"
+
+[[params]]
+id = "shake"
+type = "float"
+label = "Shake"
+default = 2.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "flicker"
+type = "float"
+label = "Flicker"
+default = 8.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "scratch_count"
+type = "float"
+label = "Scratch Count"
+default = 3.0
+min = 0.0
+max = 8.0
+slider_min = 0.0
+slider_max = 8.0
+precision = 0
+
+[[params]]
+id = "scratch_opacity"
+type = "float"
+label = "Scratch Opacity"
+default = 60.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "scratch_width"
+type = "float"
+label = "Scratch Width"
+default = 1.5
+min = 0.1
+max = 50.0
+slider_min = 0.25
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "scratch_wander"
+type = "float"
+label = "Scratch Wander"
+default = 20.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "scratch_presence"
+type = "float"
+label = "Scratch Presence"
+default = 90.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "scratch_color"
+type = "popup"
+label = "Scratch Color"
+items = ["Light", "Dark"]
+default = 1
+
+[[params]]
+id = "dust_opacity"
+type = "float"
+label = "Dust Opacity"
+default = 80.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "dust_size"
+type = "float"
+label = "Dust Size"
+default = 3.0
+min = 0.5
+max = 100.0
+slider_min = 0.5
+slider_max = 20.0
+precision = 2
+
+[[params]]
+id = "dust_density"
+type = "float"
+label = "Dust Density"
+default = 12.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 50.0
+precision = 1
+
+[[params]]
+id = "light_dust"
+type = "float"
+label = "Light Dust"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "hair_count"
+type = "float"
+label = "Hair Count"
+default = 1.0
+min = 0.0
+max = 4.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 0
+
+[[params]]
+id = "hair_opacity"
+type = "float"
+label = "Hair Opacity"
+default = 80.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "hair_width"
+type = "float"
+label = "Hair Width"
+default = 1.5
+min = 0.1
+max = 20.0
+slider_min = 0.25
+slider_max = 6.0
+precision = 2
+
+[[params]]
+id = "hair_length"
+type = "float"
+label = "Hair Length"
+default = 60.0
+min = 1.0
+max = 2000.0
+slider_min = 5.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "stain_opacity"
+type = "float"
+label = "Stain Opacity"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "stain_size"
+type = "float"
+label = "Stain Size"
+default = 300.0
+min = 10.0
+max = 5000.0
+slider_min = 20.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a new effect, option or improvement.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to make?
+      description: Describe the shot or look, and what currently gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: The effect or control you have in mind and how it would behave.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: References or workarounds
+      description: Frames, sketches or the workaround you use today. Please describe looks in your own words rather than pasting other products' documentation.

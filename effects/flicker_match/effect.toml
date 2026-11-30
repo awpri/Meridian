@@ -1,0 +1,72 @@
+# T6-19 MRD Flicker Match — effect manifest
+slug = "flicker_match"
+display = "MRD Flicker Match"
+match = "MRD_FlickerMatch"
+category = "Film"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Matches the layer's brightness to the Reference layer — e.g. a stable, graded shot of the same scene — to take out flicker or exposure drift. Brightness is compared cell by cell over a grid — Cell Size is the cell width as a percentage of the frame (100% = one frame-wide correction; smaller cells also fix uneven flicker) — and the correction, smoothly interpolated between cells, is limited to Max Correction and blended by Strength. A Matte layer limits the measurement to its area (Matte Channel: its luma or alpha) on both the layer and the Reference; cells the matte misses are left alone."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-5
+depth_lsb8 = 2.0
+depth_lsb16 = 16
+notes = "gain = ratio of bilinearly interpolated 64-sample cell means (same order on the device); 8/16-bit input rounding shifts the means slightly and the gain multiplies the pixel"
+
+[[params]]
+id = "reference"
+type = "layer"
+label = "Reference"
+
+[[params]]
+id = "cell_size"
+type = "float"
+label = "Cell Size"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "max_correction"
+type = "float"
+label = "Max Correction"
+default = 50.0
+min = 0.0
+max = 300.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "strength"
+type = "float"
+label = "Strength"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "matte"
+type = "layer"
+label = "Matte"
+
+[[params]]
+id = "matte_channel"
+type = "popup"
+label = "Matte Channel"
+items = ["Luma", "Alpha"]
+default = 1

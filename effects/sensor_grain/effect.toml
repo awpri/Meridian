@@ -1,0 +1,193 @@
+# T6-02 MRD Sensor Grain — effect manifest
+slug = "sensor_grain"
+display = "MRD Sensor Grain"
+match = "MRD_SensorGrain"
+category = "Film"
+archetype = "neighborhood"
+time_varying = true   # the grain changes every frame
+gpu = ["metal"]
+
+docs = "High-fidelity digital-camera grain: separate red, green and blue grain fields (each with its own Size and Amount relative to the overall Size and Amount), blended from a shared luminance grain by Chroma, with Clumping mixing in coarser grain. The grain follows the picture: Shadows, Midtones and Highlights set its strength across the tones, and Shot Noise makes it grow with the square root of the brightness like real sensor noise. Changes every frame unless Animate is off. Sizes are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-5
+gpu_outlier_frac = 0.002
+notes = "value-noise grain: hashes are bit-identical; bilinear weights / sqrt ulps; floor() cell boundaries"
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 20.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 1.2
+min = 0.5
+max = 20.0
+slider_min = 0.5
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "red_size"
+type = "float"
+label = "Red Size"
+default = 100.0
+min = 10.0
+max = 400.0
+slider_min = 25.0
+slider_max = 250.0
+precision = 1
+
+[[params]]
+id = "green_size"
+type = "float"
+label = "Green Size"
+default = 90.0
+min = 10.0
+max = 400.0
+slider_min = 25.0
+slider_max = 250.0
+precision = 1
+
+[[params]]
+id = "blue_size"
+type = "float"
+label = "Blue Size"
+default = 130.0
+min = 10.0
+max = 400.0
+slider_min = 25.0
+slider_max = 250.0
+precision = 1
+
+[[params]]
+id = "red_amount"
+type = "float"
+label = "Red Amount"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "green_amount"
+type = "float"
+label = "Green Amount"
+default = 80.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blue_amount"
+type = "float"
+label = "Blue Amount"
+default = 140.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "chroma"
+type = "float"
+label = "Chroma"
+default = 35.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "shadows"
+type = "float"
+label = "Shadows"
+default = 100.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "midtones"
+type = "float"
+label = "Midtones"
+default = 70.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "highlights"
+type = "float"
+label = "Highlights"
+default = 30.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "clumping"
+type = "float"
+label = "Clumping"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "shot_noise"
+type = "float"
+label = "Shot Noise"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "animate"
+type = "checkbox"
+label = "Animate"
+default = true
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

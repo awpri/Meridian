@@ -1,0 +1,122 @@
+# T1-04 MRD Motion Blur — effect manifest
+slug = "blur_motion"
+display = "MRD Motion Blur"
+match = "MRD_BlurMotion"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Blurs the layer through a path of transformations: from the Start scale / rotation / offset to the End ones, around Center. Zoom (End Scale above 100) gives a radial zoom burst, End Rotation a spin blur, End Offset a straight streak, and any mix combines them. Start and End describe space, not time. Samples sets the smoothness; offsets are in full-resolution pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.005
+notes = "per-sample device cos/sin + division ulps move bilinear taps x image gradient; <=0.5% outliers at hard edges"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "start_scale"
+type = "float"
+label = "Start Scale"
+default = 100.0
+min = 1.0
+max = 1000.0
+slider_min = 50.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "end_scale"
+type = "float"
+label = "End Scale"
+default = 110.0
+min = 1.0
+max = 1000.0
+slider_min = 50.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "start_rotation"
+type = "angle"
+label = "Start Rotation"
+default = 0.0
+
+[[params]]
+id = "end_rotation"
+type = "angle"
+label = "End Rotation"
+default = 0.0
+
+[[params]]
+id = "start_offset_x"
+type = "float"
+label = "Start Offset X"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "start_offset_y"
+type = "float"
+label = "Start Offset Y"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "end_offset_x"
+type = "float"
+label = "End Offset X"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "end_offset_y"
+type = "float"
+label = "End Offset Y"
+default = 0.0
+min = -10000.0
+max = 10000.0
+slider_min = -500.0
+slider_max = 500.0
+precision = 1
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 64.0
+min = 1.0
+max = 512.0
+slider_min = 2.0
+slider_max = 256.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = false

@@ -1,0 +1,144 @@
+# T7-08 MRD Stabilize — effect manifest
+slug = "stabilize"
+display = "MRD Stabilize"
+match = "MRD_Stabilize"
+category = "Time"
+archetype = "time"
+gpu = ["metal"]
+analysis = true   # Analyze / Reset Analysis buttons: the result is a hidden arbitrary-data param (aegl/analysis.h)
+
+docs = "Steadies a shaky shot by block matching (no optical flow). For each of the Smoothing frames around the current one (or only earlier ones, Window: Past Only) the shot's shift is found by matching the brightness of a grid of points (Accuracy) within Search Range full-resolution pixels, to a fraction of a pixel with Subpixel on; the current frame then moves onto the weighted average of those positions. Steady pans and slow drifts stay; jitter goes. Motion: Position, Rotation & Scale also matches each quarter of the frame on its own and fits the small turn and zoom (up to a few degrees / percent per frame) that best explains how the quarters moved; a quarter with little texture counts less, and a turn the quarters don't agree on (something moving in the shot) or that is within matching noise is left alone. Correction scales the move, Max Correction limits the shift; Zoom enlarges the frame to hide the edges the move reveals (or Edges: Hold repeats them). Motion Source: Live (the default) re-measures the neighbor frames at every render. Analyzed uses the motion stored by the Analyze button, which walks the layer once (it checks out every frame of the layer's own duration, at full resolution, as it reaches this effect; the composition must be at Full resolution; the comp's work area is not available to an effect while a button is pressed, so the whole layer is analyzed, at most 16384 frames - a longer layer is analyzed around the current frame). Each frame is matched against the 8 frames before it, so far neighbors are measured directly like Live does, and the whole path is solved once, weighing every measurement by how reliable it is (flat, noisy or low-contrast stretches count little and follow the line between the frames that could be measured; nothing is simply held), which beats Live on noisy and low-contrast footage. The status line says what was found, including how many frames could not be measured reliably (weak). The analysis is stored in the project (24 bytes a frame; an empty one 64 bytes) as a parameter, so Undo / Redo, copy / paste and saving work, and every render reads exactly what the Effect Controls show. Analyze also switches Motion Source to Analyzed. Scrubbing and playback then cost no matching, and the result no longer depends on which frames After Effects happens to have cached or in which order they render. Smoothing, Window, Correction, Max Correction, Zoom and Edges still apply to the stored motion, so they can be changed without analyzing again. Changing Search Range, Accuracy, Subpixel or (from Position to Position, Rotation & Scale) Motion, or the layer's size or frame rate, makes the analysis out of date; a frame that is not covered by it (outside the analyzed range, near the end of a partial range, or while the analysis is out of date) renders Live, as the status line says. Every frame is also compared with a small signature of what was analyzed: a frame that no longer matches (the effect pasted onto other footage, the footage swapped) is matched Live instead of being given the old path. A black, flat or cut frame is carried between the frames that could be measured. Reset Analysis clears it. An analysis is of the layer as it reaches this effect: analyze again after changing anything above Stabilize."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+gpu_outlier_frac = 0.002
+depth_lsb8 = 3.5
+depth_lsb16 = 12.0
+notes = "integer SAD search + integer Lucas-Kanade sums: every device finds the same offsets; the sub-pixel division and the bilinear resample carry ulps. Depth: the mock host dims neighbor frames 3% per frame and an 8- or 16-bit world rounds that (and the fixture's own values), so the matched fraction - and the path - moves by a hair vs 32f; a hard edge moves by that hair x its slope. Measured (Accuracy High on the small fixture, Correction 165%): 8-bit 0.010 px of path = 3 LSB, 16-bit 0.00026 px = 9 LSB. Motion 2's turn gates hold it at the same size"
+
+[[params]]
+id = "smoothing"
+type = "float"
+label = "Smoothing"
+default = 4.0
+min = 1.0
+max = 8.0
+slider_min = 1.0
+slider_max = 8.0
+precision = 0
+
+[[params]]
+id = "window"
+type = "popup"
+label = "Window"
+items = ["Centered", "Past Only"]
+default = 1
+
+[[params]]
+id = "search_range"
+type = "float"
+label = "Search Range"
+default = 16.0
+min = 1.0
+max = 64.0
+slider_min = 1.0
+slider_max = 64.0
+precision = 0
+
+[[params]]
+id = "accuracy"
+type = "popup"
+label = "Accuracy"
+items = ["Low", "Medium", "High"]
+default = 2
+
+[[params]]
+id = "subpixel"
+type = "checkbox"
+label = "Subpixel"
+default = true
+
+[[params]]
+id = "correction"
+type = "float"
+label = "Correction"
+default = 100.0
+min = 0.0
+max = 200.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "max_correction"
+type = "float"
+label = "Max Correction"
+default = 50.0
+min = 0.0
+max = 500.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "zoom"
+type = "float"
+label = "Zoom"
+default = 100.0
+min = 100.0
+max = 200.0
+slider_min = 100.0
+slider_max = 150.0
+precision = 1
+
+[[params]]
+id = "edges"
+type = "popup"
+label = "Edges"
+items = ["Transparent", "Hold"]
+default = 1
+
+[[params]]
+id = "motion"
+type = "popup"
+label = "Motion"
+items = ["Position", "Position, Rotation & Scale"]
+default = 1
+
+[[params]]
+id = "motion_source"
+type = "popup"
+label = "Motion Source"
+items = ["Live", "Analyzed"]
+default = 1
+
+[[params]]
+id = "analyze"
+type = "button"
+label = "Analyze"
+button = "Analyze Layer"
+
+[[params]]
+id = "reset_analysis"
+type = "button"
+label = "Reset Analysis"
+button = "Reset"
+
+[[params]]
+id = "analysis_status"
+type = "button"
+label = "No analysis (Live)"
+button = "Status"
+status = true
+
+[[params]]
+id = "analysis_data"
+type = "analysis_data"
+label = "Analysis Data"

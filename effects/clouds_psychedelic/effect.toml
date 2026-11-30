@@ -1,0 +1,192 @@
+# T4-47 MRD Psychedelic Clouds — effect manifest
+slug = "clouds_psychedelic"
+display = "MRD Psychedelic Clouds"
+match = "MRD_CloudsPsychedelic"
+category = "Generate"
+archetype = "point"
+gpu = ["metal"]
+time_varying = true   # evolution / shift / palette speeds animate with time
+
+docs = "Swirling, domain-warped clouds made for the psychedelic palette: the colors cycle through the cloud tones, and Palette Speed rotates them over time. Warp sets how strongly the clouds swirl. Evolution morphs the pattern (Evolution Speed animates it), Shift Speed drifts it, and Seed picks a new one. Color Mode keeps the texture's own tones, makes it gray, maps it between two colors, or runs it through a cycling psychedelic palette; Blend and Opacity combine it with the layer."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "hash noise is bit-identical; contrast gain, pow/cos palette and warp lerps amplify FMA ulps"
+
+[[params]]
+id = "size"
+type = "float"
+label = "Size"
+default = 300.0
+min = 2.0
+max = 8000.0
+slider_min = 10.0
+slider_max = 1000.0
+precision = 1
+
+[[params]]
+id = "detail"
+type = "float"
+label = "Detail"
+default = 5.0
+min = 1.0
+max = 8.0
+slider_min = 1.0
+slider_max = 8.0
+precision = 0
+
+[[params]]
+id = "contrast"
+type = "float"
+label = "Contrast"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 400.0
+precision = 1
+
+[[params]]
+id = "warp"
+type = "float"
+label = "Warp"
+default = 1.5
+min = 0.0
+max = 10.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "evolution"
+type = "float"
+label = "Evolution"
+default = 0.0
+min = -100000.0
+max = 100000.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "evolution_speed"
+type = "float"
+label = "Evolution Speed"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -2.0
+slider_max = 2.0
+precision = 2
+
+[[params]]
+id = "shift_speed_x"
+type = "float"
+label = "Shift Speed X"
+default = 0.0
+min = -5000.0
+max = 5000.0
+slider_min = -300.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "shift_speed_y"
+type = "float"
+label = "Shift Speed Y"
+default = 0.0
+min = -5000.0
+max = 5000.0
+slider_min = -300.0
+slider_max = 300.0
+precision = 1
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "color_mode"
+type = "popup"
+label = "Color Mode"
+items = ["Native", "Grayscale", "Two Colors", "Psychedelic"]
+default = 4
+
+[[params]]
+id = "color_1"
+type = "color"
+label = "Color 1"
+default = [0, 0, 0]
+
+[[params]]
+id = "color_2"
+type = "color"
+label = "Color 2"
+default = [255, 255, 255]
+
+[[params]]
+id = "palette_cycles"
+type = "float"
+label = "Palette Cycles"
+default = 2.0
+min = 0.05
+max = 20.0
+slider_min = 0.1
+slider_max = 5.0
+precision = 2
+
+[[params]]
+id = "palette_phase"
+type = "angle"
+label = "Palette Phase"
+default = 0.0
+
+[[params]]
+id = "palette_speed"
+type = "float"
+label = "Palette Speed"
+default = 0.0
+min = -3600.0
+max = 3600.0
+slider_min = -360.0
+slider_max = 360.0
+precision = 1
+
+[[params]]
+id = "blend"
+type = "popup"
+label = "Blend"
+items = ["Normal", "Multiply", "Screen", "Add", "Overlay"]
+default = 1
+
+[[params]]
+id = "opacity"
+type = "float"
+label = "Opacity"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "fill_layer"
+type = "checkbox"
+label = "Fill Layer"
+default = true

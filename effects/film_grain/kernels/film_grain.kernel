@@ -1,0 +1,86 @@
+/* T0-04 MRD Film Grain — single-source GPU kernel (point op).
+** The hash/noise below is a BIT-IDENTICAL mirror of core/include/mrd/noise.h
+** (Hash32 / Hash01 / TriNoise / ValueNoiseTri) — 32-bit integer ops only, so
+** CPU and every GPU backend produce the same grain. Keep in sync.
+** Value order pinned by MrdFilmGrainValues in core/kernels/mrd_kernel_values.h.
+*/
+#ifndef MRD_FILM_GRAIN_KERNEL
+#define MRD_FILM_GRAIN_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+#include "mrd_noise_device.h"
+
+GF_KERNEL_FUNCTION(MrdFilmGrain,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    ((int)(inSrcPitch))
+    ((int)(inDstPitch))
+    ((int)(in16f))
+    ((int)(inDstW))
+    ((int)(inDstH))
+    ((int)(inOffX))
+    ((int)(inOffY))
+    ((float)(inLayerX0))
+    ((float)(inLayerY0))
+    ((float)(inInvDsx))
+    ((float)(inInvDsy))
+    ((float)(inAmount))
+    ((float)(inSize))
+    ((int)(inMono))
+    ((int)(inSalt)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int sx = (int)inXY.x + inOffX;
+        int sy = (int)inXY.y + inOffY;
+        float4 s = ReadFloat4(inSrc, sy * inSrcPitch + sx, !!in16f);
+
+        float fx = (inLayerX0 + (float)inXY.x + 0.5f) * inInvDsx;
+        float fy = (inLayerY0 + (float)inXY.y + 0.5f) * inInvDsy;
+        unsigned int salt = (unsigned int)inSalt;
+
+        if (inMono)
+        {
+            float n = MrdValueNoiseTri(fx, fy, inSize, salt) * inAmount;
+            s.x += n;
+            s.y += n;
+            s.z += n;
+        }
+        else
+        {
+            /* Channel salts mirror core/src/grain.cpp: R/G/B order (BGRA: z,y,x). */
+            s.z += MrdValueNoiseTri(fx, fy, inSize, salt ^ 0x68BC21EBu) * inAmount;
+            s.y += MrdValueNoiseTri(fx, fy, inSize, salt ^ 0xD1B54A33u) * inAmount;
+            s.x += MrdValueNoiseTri(fx, fy, inSize, salt ^ 0x2545F491u) * inAmount;
+        }
+        /* s.w (alpha) preserved */
+        WriteFloat4(s, outDst, (int)inXY.y * inDstPitch + (int)inXY.x, !!in16f);
+    }
+}
+
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#if __NVCC__
+/* CUDA host-side launcher — compiled when the Windows/CUDA rig lands (INF-08). */
+void MrdFilmGrain_CUDA(
+    float const* src, float* dst,
+    int srcPitch, int dstPitch, int in16f,
+    int dstW, int dstH, int offX, int offY,
+    float layerX0, float layerY0, float invDsx, float invDsy,
+    float amount, float size, int mono, int salt)
+{
+    dim3 blockDim(16, 16, 1);
+    dim3 gridDim((dstW + blockDim.x - 1) / blockDim.x, (dstH + blockDim.y - 1) / blockDim.y, 1);
+    MrdFilmGrain<<<gridDim, blockDim, 0>>>((float4 const*)src, (float4*)dst,
+        srcPitch, dstPitch, in16f, dstW, dstH, offX, offY,
+        layerX0, layerY0, invDsx, invDsy, amount, size, mono, salt);
+    cudaDeviceSynchronize();
+}
+#endif  /* __NVCC__ */
+
+#endif  /* MRD_FILM_GRAIN_KERNEL */

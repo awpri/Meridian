@@ -1,0 +1,61 @@
+# T0-10 MRD Drop Shadow — effect manifest (bounds-growing)
+slug = "drop_shadow"
+display = "MRD Drop Shadow"
+match = "MRD_DropShadow"
+category = "Utility"
+archetype = "bounds_growing"
+gpu = ["metal"]        # cuda/directx join with INF-08
+
+docs = "Casts a soft black shadow behind the layer, offset by Direction and Distance and softened by Softness. Opacity sets the shadow's strength, and Shadow Only outputs the shadow by itself for separate compositing. The shadow extends past the layer's bounds. Shadow offsets are currently whole pixels."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "direction"
+type = "angle"
+label = "Direction"
+default = 135.0
+
+[[params]]
+id = "distance"
+type = "float"
+label = "Distance"
+default = 10.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "softness"
+type = "float"
+label = "Softness"
+default = 10.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "opacity"
+type = "float"
+label = "Opacity"
+default = 50.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "shadow_only"
+type = "checkbox"
+label = "Shadow Only"
+default = false

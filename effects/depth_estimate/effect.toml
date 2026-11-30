@@ -1,0 +1,162 @@
+# MRD Depth Estimate — effect manifest (depth estimation engine, mrd/depth.h)
+slug = "depth_estimate"
+display = "MRD Depth Estimate"
+match = "MRD_DepthEstimate"
+category = "Utility"
+archetype = "time"
+gpu = ["metal"]
+
+docs = "Estimates how far away everything in the picture is, from the video alone, and outputs it as a grayscale depth layer you can use as the Depth layer of any Z effect (Z Defocus, Z Blur, Z Glow, Z Fog, Z Comp ...). Method = Classic is a hand-built multi-cue estimator: it combines where things sit in the frame (a ground plane that recedes toward a horizon, a sky above it), atmospheric haze (distant things are hazier, flatter and less saturated), local sharpness (what is out of focus is farther or nearer than what is sharp) and, when the camera moves, motion parallax from neighbouring frames (what moves most relative to the rest is nearest). The cues are fused at a coarse grid (about 480 cells across) and brought back to full resolution along the picture's own edges (a guided filter), then averaged over Temporal Frames neighbouring frames so the result does not flicker. Near Is chooses which end of the gray scale is near (Black Is Near matches the Z effects' default Depth Is); Contrast and Gamma shape the map; Smoothing makes the depth follow image edges less closely; Show Overlay tints the picture with the depth (blue far, red near). The estimate is relative and monocular: it cannot know that a box stands on the ground, that a bright wall is not sky, or the size of anything, and it is least reliable on a flat, uniform or very busy picture — set the Horizon by hand when the automatic one is wrong, and use a rendered Z pass when you have one. Method = AI runs a trained neural network instead (Depth Anything V2 Small through Core ML, on the Neural Engine, about 25 ms a frame; Apple silicon / macOS only): it reads the picture the way a person does, so it handles smoke, interiors and flat scenes the cues above cannot, and the ground prior, atmosphere, sharpness and parallax controls (greyed out) do not apply; Temporal Frames, Smoothing, Near Is, Contrast, Gamma and Show do. Its raw output flickers from frame to frame on its own, so each frame is rescaled by a robust range and blended with its neighbours exactly like the Classic estimate. The model is a separate file (a Models folder next to the plug-ins, or ~/Library/Application Support/Meridian/Models); while it is missing the Method label says so and the Classic estimate is used instead."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+gpu_outlier_frac = 0.001
+depth_lsb8 = 4.0
+depth_lsb16 = 16.0
+depth_outlier_frac = 0.002
+ai_gpu_eps = 1e-4
+ai_depth_lsb8 = 16.0
+ai_depth_lsb16 = 1024
+ai_gpu_outlier_frac = 0.0
+ai_depth_outlier_frac = 0.0
+notes = "Measured on the Metal rig (macOS, tests/host with MRD_METAL_RIG): GPU vs CPU 32f max 4.8e-6 (every value inside 1e-5), 8-bit vs 32f max 7.5 LSB with 6 of ~30,000 values over 4 LSB, 16-bit vs 32f max 8 LSB16; the Linux OpenCL rig has not been run, so the GPU tolerance keeps 20 x headroom and a few outliers. The working grid, the flow (all integer) and the row histograms are exact on every device; the float stages (box sums, guided filter solve, exp / sqrt / atan2) agree to ulps, and a cell on a histogram bin edge, a flow tie or the sky classifier's threshold can flip on a device whose last ulp differs - a median moves by at most one bin, so a few cells differ by a few 1e-3. 8 / 16-bit frames round the cell colors before the cues (a different flow vector or histogram bin in a few blocks), and Gamma < 1 amplifies the near-black end of the map (d out / d near = gamma x near^(gamma - 1)), so an 8-bit frame may differ from the float one by several levels in a few pixels. Depth Source / Method = Estimated (AI) (the ai_* keys, measured on the Metal rig with the real model, CHANGELOG 2026-10-07): a network turns a handful of input bytes that round differently (8 / 16 bpc vs 32f: 7 of 812,224 bytes of a 64 x 48 test frame differ by one level; the GPU path's cells differ from the CPU's by float ulps) into up to 5e-3 of difference in its near-ness map (mean 1e-3: fp16 inference is not stable at that scale), which the effect's gain then multiplies; the GPU path (the same network on the cells the Metal chain made) agrees with the CPU path to 3e-6 (the sets with Method = AI (11 of 13): 8-bit vs 32f max 15.1 LSB (Contrast 4 x Gamma 1.9 amplify the 5e-3), 16-bit 88 LSB16.)"
+
+[[params]]
+id = "near_is"
+type = "popup"
+label = "Near Is"
+items = ["Black Is Near", "White Is Near"]
+default = 1
+
+[[params]]
+id = "contrast"
+type = "float"
+label = "Contrast"
+default = 1.0
+min = 0.1
+max = 8.0
+slider_min = 0.2
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "gamma"
+type = "float"
+label = "Gamma"
+default = 1.0
+min = 0.2
+max = 5.0
+slider_min = 0.4
+slider_max = 3.0
+precision = 2
+
+[[params]]
+id = "smoothing"
+type = "float"
+label = "Smoothing"
+default = 25.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+
+[[params]]
+id = "temporal_frames"
+type = "float"
+label = "Temporal Frames"
+default = 2.0
+min = 0.0
+max = 3.0
+slider_min = 0.0
+slider_max = 3.0
+precision = 0
+
+[[params]]
+id = "ground_prior"
+type = "float"
+label = "Ground Prior"
+default = 80.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0
+enabled_when = { param = "method", in = [1] }   # the classical cues only
+
+[[params]]
+id = "auto_horizon"
+type = "checkbox"
+label = "Auto Horizon"
+default = true
+enabled_when = { param = "method", in = [1] }   # the classical cues only
+
+[[params]]
+id = "horizon"
+type = "float"
+label = "Horizon"
+default = 40.0
+min = 0.0
+max = 70.0
+slider_min = 0.0
+slider_max = 70.0
+precision = 1
+enabled_when = { param = "method", in = [1] }   # the classical cues only
+
+[[params]]
+id = "atmosphere"
+type = "float"
+label = "Atmosphere"
+default = 100.0
+min = 0.0
+max = 300.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 0
+enabled_when = { param = "method", in = [1] }   # the classical cues only
+
+[[params]]
+id = "sharpness"
+type = "float"
+label = "Sharpness"
+default = 100.0
+min = 0.0
+max = 300.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 0
+enabled_when = { param = "method", in = [1] }   # the classical cues only
+
+[[params]]
+id = "parallax"
+type = "float"
+label = "Parallax"
+default = 100.0
+min = 0.0
+max = 300.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 0
+enabled_when = { param = "method", in = [1] }   # the classical cues only
+
+[[params]]
+id = "show"
+type = "popup"
+label = "Show"
+items = ["Depth", "Overlay"]
+default = 1
+
+[[params]]
+id = "method"
+type = "popup"
+label = "Method"
+items = ["Classic - hand-built multi-cue estimator", "AI - neural network (Depth Anything V2 Small, needs its model file)"]
+default = 1
+depth_ai_item = 2

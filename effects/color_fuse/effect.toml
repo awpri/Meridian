@@ -1,0 +1,101 @@
+# T5-04 MRD Look Blend — effect manifest (catalog ColorFuse: up to three looks in a LUT space)
+slug = "color_fuse"
+display = "MRD Look Blend"
+match = "MRD_LookBlend"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Combines up to three stylized looks into one grade. Each look (Teal and Orange, Bleach Bypass, Cross Process, Film Print, Day for Night, Sepia, Warm, Cool, Faded, Mono Contrast, Vintage, Bleak, Vivid, Noir, Neon, Golden Hour) works like a 3D LUT built for display colors: it is applied in the LUT Space, and Look 1, 2 and 3 run in order, each blended in by its Mix. Host Space says what the layer's colors are (for footage in a camera log or a linear project, pick it so the looks see the colors they expect); the colors are converted to the LUT Space (sRGB by default), graded, and converted back. Like a LUT, a look clips its input to 0 to 1 in the LUT Space. Amount blends the result with the original."
+
+[version]
+major = 2
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 1e-4
+gpu_rel = 1e-6
+random_sets = 40
+notes = "gpu_rel: a log Host Space decodes to linear values in the hundreds, where a 1-ulp exp / log difference exceeds 1e-5 absolute (as MRD Color Space). gpu_eps 1e-4: the device contracts the gamut matrix's multiply-adds into FMAs (the CPU build does not); where a wide gamut's matrix cancels large linear values to near black, that rounding difference (~1e-5 linear) meets a log encode's slope there (~10): measured 3.7e-5 in code values (Canon Log 2 host)"
+
+[[params]]
+id = "host_space"
+type = "popup"
+label = "Host Space"
+items = ["Linear sRGB / Rec.709", "sRGB", "Rec.709 (Gamma 2.4)", "Rec.709 (Gamma 2.2)", "Linear Rec.2020", "Rec.2020 (Gamma 2.4)", "Rec.2100 PQ", "Rec.2100 HLG", "Linear P3-D65", "Display P3", "P3-D65 (Gamma 2.6)", "DCI-P3 (Gamma 2.6)", "ACES2065-1", "ACEScg", "ACEScct", "ACEScc", "ARRI LogC3 (EI 800) / AWG3", "ARRI LogC4 / AWG4", "Sony S-Log3 / S-Gamut3", "Sony S-Log3 / S-Gamut3.Cine", "Panasonic V-Log / V-Gamut", "RED Log3G10 / REDWideGamutRGB", "Canon Log 3 / Cinema Gamut", "Canon Log 2 / Cinema Gamut", "Fujifilm F-Log / F-Gamut", "Apple Log / Rec.2020", "DaVinci Intermediate / DaVinci WG", "CIE XYZ (D65)"]
+default = 2
+
+[[params]]
+id = "lut_space"
+type = "popup"
+label = "LUT Space"
+items = ["Linear sRGB / Rec.709", "sRGB", "Rec.709 (Gamma 2.4)", "Rec.709 (Gamma 2.2)", "Linear Rec.2020", "Rec.2020 (Gamma 2.4)", "Rec.2100 PQ", "Rec.2100 HLG", "Linear P3-D65", "Display P3", "P3-D65 (Gamma 2.6)", "DCI-P3 (Gamma 2.6)", "ACES2065-1", "ACEScg", "ACEScct", "ACEScc", "ARRI LogC3 (EI 800) / AWG3", "ARRI LogC4 / AWG4", "Sony S-Log3 / S-Gamut3", "Sony S-Log3 / S-Gamut3.Cine", "Panasonic V-Log / V-Gamut", "RED Log3G10 / REDWideGamutRGB", "Canon Log 3 / Cinema Gamut", "Canon Log 2 / Cinema Gamut", "Fujifilm F-Log / F-Gamut", "Apple Log / Rec.2020", "DaVinci Intermediate / DaVinci WG", "CIE XYZ (D65)"]
+default = 2
+
+[[params]]
+id = "look_1"
+type = "popup"
+label = "Look 1"
+items = ["None", "Teal and Orange", "Bleach Bypass", "Cross Process", "Film Print", "Day for Night", "Sepia", "Warm", "Cool", "Faded", "Mono Contrast", "Vintage", "Bleak", "Vivid", "Noir", "Neon", "Golden Hour"]
+default = 2
+
+[[params]]
+id = "mix_1"
+type = "float"
+label = "Look 1 Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "look_2"
+type = "popup"
+label = "Look 2"
+items = ["None", "Teal and Orange", "Bleach Bypass", "Cross Process", "Film Print", "Day for Night", "Sepia", "Warm", "Cool", "Faded", "Mono Contrast", "Vintage", "Bleak", "Vivid", "Noir", "Neon", "Golden Hour"]
+default = 1
+
+[[params]]
+id = "mix_2"
+type = "float"
+label = "Look 2 Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "look_3"
+type = "popup"
+label = "Look 3"
+items = ["None", "Teal and Orange", "Bleach Bypass", "Cross Process", "Film Print", "Day for Night", "Sepia", "Warm", "Cool", "Faded", "Mono Contrast", "Vintage", "Bleak", "Vivid", "Noir", "Neon", "Golden Hour"]
+default = 1
+
+[[params]]
+id = "mix_3"
+type = "float"
+label = "Look 3 Mix"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

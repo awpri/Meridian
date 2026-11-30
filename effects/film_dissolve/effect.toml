@@ -1,0 +1,48 @@
+# T8-76 MRD Film Dissolve — effect manifest
+slug = "film_dissolve"
+display = "MRD Film Dissolve"
+match = "MRD_FilmDissolve"
+category = "Transitions"
+archetype = "two_input"
+gpu = ["metal"]
+
+docs = "Crossfades to the Transition To layer like a film (optical) dissolve: the two pictures are mixed in linear light — decoded by Gamma, mixed, re-encoded — so highlights hold on longer and the midpoint looks brighter and richer than a plain dissolve, which dips toward the average. Gamma 1 is an ordinary dissolve; higher values keep the highlights longer. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 2e-5
+notes = "pow decode / encode through device ulps"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "gamma"
+type = "float"
+label = "Gamma"
+default = 2.2
+min = 1.0
+max = 5.0
+slider_min = 1.0
+slider_max = 3.0
+precision = 2

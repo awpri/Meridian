@@ -1,0 +1,159 @@
+# T5-13 MRD Color Matrix — effect manifest
+slug = "color_matrix"
+display = "MRD Color Matrix"
+match = "MRD_ColorMatrix"
+category = "Color"
+archetype = "point"
+gpu = ["metal"]
+
+docs = "Applies a 3x3 color matrix plus offsets: each output channel is a weighted mix of the input red, green and blue (in percent) plus an offset. Use it for channel mixing, color-space conversions or precise corrective grades; Amount blends with the original."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[[params]]
+id = "red_from_red"
+type = "float"
+label = "Red from Red"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "red_from_green"
+type = "float"
+label = "Red from Green"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "red_from_blue"
+type = "float"
+label = "Red from Blue"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "red_offset"
+type = "float"
+label = "Red Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "green_from_red"
+type = "float"
+label = "Green from Red"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "green_from_green"
+type = "float"
+label = "Green from Green"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "green_from_blue"
+type = "float"
+label = "Green from Blue"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "green_offset"
+type = "float"
+label = "Green Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "blue_from_red"
+type = "float"
+label = "Blue from Red"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blue_from_green"
+type = "float"
+label = "Blue from Green"
+default = 0.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blue_from_blue"
+type = "float"
+label = "Blue from Blue"
+default = 100.0
+min = -400.0
+max = 400.0
+slider_min = -200.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blue_offset"
+type = "float"
+label = "Blue Offset"
+default = 0.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "amount"
+type = "float"
+label = "Amount"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1

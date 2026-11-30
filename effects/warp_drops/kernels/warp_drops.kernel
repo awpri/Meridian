@@ -1,0 +1,192 @@
+/* T3-09 MRD Water Drops — concentric waves from up to six centers (points, or a Centers layer's spots); mirrors mrd::MapDrops (+ mrd::FindHotspots). Values = MrdDropsWarpValues / MrdHotspotsValues / MrdDropsWarpTValues. */
+#ifndef MRD_WARP_DROPS_KERNEL
+#define MRD_WARP_DROPS_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_noise_device.h"
+#include "mrd_warp_device.h"
+#include "mrd_hotspot_device.h"
+
+/* Mirrors mrd::MapDrops. */
+GF_DEVICE_FUNCTION float2 MrdMapDrops(float lx, float ly, int count, float cx0, float cx1, float cx2,
+                                      float cx3, float cx4, float cx5, float cy0, float cy1, float cy2,
+                                      float cy3, float cy4, float cy5, float amp0, float amp1,
+                                      float amp2, float amp3, float amp4, float amp5, float ph0,
+                                      float ph1, float ph2, float ph3, float ph4, float ph5, float k,
+                                      float decay, float invDsx, float invDsy, float dsx, float dsy)
+{
+    float cx[6] = {cx0, cx1, cx2, cx3, cx4, cx5};
+    float cy[6] = {cy0, cy1, cy2, cy3, cy4, cy5};
+    float amp[6] = {amp0, amp1, amp2, amp3, amp4, amp5};
+    float ph[6] = {ph0, ph1, ph2, ph3, ph4, ph5};
+    float ox = 0.0f;
+    float oy = 0.0f;
+    int n = count < 0 ? 0 : (count > 6 ? 6 : count);
+    for (int i = 0; i < n; ++i)
+    {
+        float dx = (lx - cx[i]) * invDsx;
+        float dy = (ly - cy[i]) * invDsy;
+        float r = sqrt(dx * dx + dy * dy);
+        if (r > 1e-4f)
+        {
+            float d = amp[i] * sin(r * k - ph[i]) * exp(-r * decay) / r;
+            ox += dx * d * dsx;
+            oy += dy * d * dsy;
+        }
+    }
+    float2 s;
+    s.x = lx + ox;
+    s.y = ly + oy;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdDropsWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inCount))((float)(inCx0))((float)(inCx1))((float)(inCx2))((float)(inCx3))((float)(inCx4))
+    ((float)(inCx5))((float)(inCy0))((float)(inCy1))((float)(inCy2))((float)(inCy3))((float)(inCy4))
+    ((float)(inCy5))((float)(inAmp0))((float)(inAmp1))((float)(inAmp2))((float)(inAmp3))
+    ((float)(inAmp4))((float)(inAmp5))((float)(inPh0))((float)(inPh1))((float)(inPh2))((float)(inPh3))
+    ((float)(inPh4))((float)(inPh5))((float)(inK))((float)(inDecay))((float)(inInvDsx))
+    ((float)(inInvDsy))((float)(inDsx))((float)(inDsy)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapDrops(mrdLx_, mrdLy_, inCount, inCx0, inCx1, inCx2, inCx3, inCx4, inCx5,
+                                   inCy0, inCy1, inCy2, inCy3, inCy4, inCy5, inAmp0, inAmp1, inAmp2,
+                                   inAmp3, inAmp4, inAmp5, inPh0, inPh1, inPh2, inPh3, inPh4, inPh5,
+                                   inK, inDecay, inInvDsx, inInvDsy, inDsx, inDsy));
+    }
+}
+
+GF_KERNEL_FUNCTION(MrdHotspots,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outT)),
+    MRD_HOTSPOTS_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x == 0u && inXY.y == 0u)
+    {
+        int fi[6];
+        int fj[6];
+        int count = 0;
+        int nn = inN < 1 ? 1 : (inN > 6 ? 6 : inN);
+        float4 zero;
+        zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f; zero.w = 0.0f;
+        for (int k = 0; k < 6; ++k) WriteFloat4(zero, outT, k, !!in16f);
+        for (int k = 0; k < nn; ++k)
+        {
+            int bi = 0;
+            int bj = 0;
+            float best = -1e30f;
+            for (int j = 0; j < inGy; ++j)
+                for (int i = 0; i < inGx; ++i)
+                {
+                    bool near = false;
+                    for (int q = 0; q < count; ++q)
+                    {
+                        int di = i - fi[q];
+                        int dj = j - fj[q];
+                        if ((di < 0 ? -di : di) <= inSep && (dj < 0 ? -dj : dj) <= inSep) near = true;
+                    }
+                    if (near) continue;
+                    float l = MrdHotspotLuma(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, inGx, inGy, inLw, inLh, inBox,
+                                             inCx0, inCy0, i, j);
+                    if (l > best)
+                    {
+                        best = l;
+                        bi = i;
+                        bj = j;
+                    }
+                }
+            if (k > 0 && !(best > 0.0f)) break;
+            float sw = 0.0f;
+            float sx = 0.0f;
+            float sy = 0.0f;
+            float thr = 0.5f * best;
+            for (int j = bj - 2; j <= bj + 2; ++j)
+                for (int i = bi - 2; i <= bi + 2; ++i)
+                {
+                    if (i < 0 || j < 0 || i >= inGx || j >= inGy) continue;
+                    float wt = MrdHotspotLuma(inSrc, inSrcPitch, inSrcW, inSrcH, !!in16f, inGx, inGy, inLw, inLh, inBox,
+                                              inCx0, inCy0, i, j) - thr;
+                    if (wt <= 0.0f) continue;
+                    sw += wt;
+                    sx += wt * ((float)MrdHotspotGridPos(i, inGx, inLw) + 0.5f);
+                    sy += wt * ((float)MrdHotspotGridPos(j, inGy, inLh) + 0.5f);
+                }
+            float4 o;
+            if (best > 0.0f && sw > 0.0f)
+            {
+                o.x = sx / sw;
+                o.y = sy / sw;
+            }
+            else
+            {
+                o.x = (float)inLw * 0.5f;
+                o.y = (float)inLh * 0.5f;
+            }
+            o.z = best > 0.0f ? best : 0.0f;
+            o.w = 1.0f;
+            WriteFloat4(o, outT, k, !!in16f);
+            fi[count] = bi;
+            fj[count] = bj;
+            count = count + 1;
+        }
+    }
+}
+
+/* Centers From: Centers Layer — the drops from the spot world (x, y, L, found):
+** the found spots brighter than the threshold (a prefix: spots come brightest
+** first) take the drops in order, each amp scaled by (L - thr) / (1 - thr). */
+GF_KERNEL_FUNCTION(MrdDropsWarpTracked,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR_READ_ONLY(float4))(inT))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((int)(inCount))((float)(inCx0))((float)(inCx1))((float)(inCx2))((float)(inCx3))((float)(inCx4))
+    ((float)(inCx5))((float)(inCy0))((float)(inCy1))((float)(inCy2))((float)(inCy3))((float)(inCy4))
+    ((float)(inCy5))((float)(inAmp0))((float)(inAmp1))((float)(inAmp2))((float)(inAmp3))
+    ((float)(inAmp4))((float)(inAmp5))((float)(inPh0))((float)(inPh1))((float)(inPh2))((float)(inPh3))
+    ((float)(inPh4))((float)(inPh5))((float)(inK))((float)(inDecay))((float)(inInvDsx))
+    ((float)(inInvDsy))((float)(inDsx))((float)(inDsy))((float)(inThrC))((float)(inDenC)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        float ampIn[6] = {inAmp0, inAmp1, inAmp2, inAmp3, inAmp4, inAmp5};
+        float cxs[6];
+        float cys[6];
+        float amps[6];
+        int nv = 0;
+        for (int i = 0; i < 6; ++i)
+        {
+            float4 t = ReadFloat4(inT, i, !!in16f);
+            cxs[i] = 0.0f;
+            cys[i] = 0.0f;
+            amps[i] = 0.0f;
+            bool ok = i < inCount && t.w != 0.0f && t.z > inThrC && nv == i;
+            if (ok)
+            {
+                float s = (t.z - inThrC) / inDenC;
+                s = s < 0.0f ? 0.0f : (s > 1.0f ? 1.0f : s);
+                cxs[i] = t.x;
+                cys[i] = t.y;
+                amps[i] = ampIn[i] * s;
+                nv = nv + 1;
+            }
+        }
+        MRD_WARP_APPLY(MrdMapDrops(mrdLx_, mrdLy_, nv, cxs[0], cxs[1], cxs[2], cxs[3], cxs[4], cxs[5],
+                                   cys[0], cys[1], cys[2], cys[3], cys[4], cys[5], amps[0], amps[1], amps[2],
+                                   amps[3], amps[4], amps[5], inPh0, inPh1, inPh2, inPh3, inPh4, inPh5,
+                                   inK, inDecay, inInvDsx, inInvDsy, inDsx, inDsy));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_DROPS_KERNEL */

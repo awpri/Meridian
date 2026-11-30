@@ -1,0 +1,53 @@
+/* T3-11 MRD Magnify — elliptical magnifier with a soft rim; mirrors mrd::MapMagnify. Values = MrdMagnifyWarpValues. */
+#ifndef MRD_WARP_MAGNIFY_KERNEL
+#define MRD_WARP_MAGNIFY_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::PuddleSmooth (shared smoothstep). */
+GF_DEVICE_FUNCTION float MrdMagSmooth(float e0, float e1, float x)
+{
+    if (e1 <= e0) return x < e0 ? 0.0f : 1.0f;
+    float t = (x - e0) / (e1 - e0);
+    t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+/* Mirrors mrd::MapMagnify. */
+GF_DEVICE_FUNCTION float2 MrdMapMagnify(float lx, float ly, float cx, float cy, float invRx,
+                                        float invRy, float invMag, float soft)
+{
+    float dx = lx - cx;
+    float dy = ly - cy;
+    float ex = dx * invRx;
+    float ey = dy * invRy;
+    float e = sqrt(ex * ex + ey * ey);
+    float t = 1.0f - MrdMagSmooth(1.0f - soft, 1.0f, e);
+    float s = 1.0f + (invMag - 1.0f) * t;
+    float2 o;
+    o.x = cx + dx * s;
+    o.y = cy + dy * s;
+    return o;
+}
+
+GF_KERNEL_FUNCTION(MrdMagnifyWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((float)(inCx))((float)(inCy))((float)(inInvRx))((float)(inInvRy))((float)(inInvMag))
+    ((float)(inSoft)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapMagnify(mrdLx_, mrdLy_, inCx, inCy, inInvRx, inInvRy, inInvMag,
+                                     inSoft));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_MAGNIFY_KERNEL */

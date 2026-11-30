@@ -1,0 +1,83 @@
+# T3-21 MRD Hyper Zoom — effect manifest
+slug = "hyper_zoom"
+display = "MRD Hyper Zoom"
+match = "MRD_HyperZoom"
+category = "Distort"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "A push/pull zoom burst about Center: Push zooms in (positive) or out (negative) by up to Zoom Range stops, and Burst smears the image along the zoom — a fraction of the zoom's own motion, sampled with Samples taps — for a hyperspace-jump look; Spin twists the burst. Animate Push for the move."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-4
+gpu_outlier_frac = 0.002
+notes = "transform chains: device cos/sin/exp ulps x bilinear taps x image gradient"
+
+[[params]]
+id = "center"
+type = "point"
+label = "Center"
+default = [50.0, 50.0]
+
+[[params]]
+id = "push"
+type = "float"
+label = "Push"
+default = 50.0
+min = -100.0
+max = 100.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "zoom_range"
+type = "float"
+label = "Zoom Range"
+default = 2.0
+min = 0.0
+max = 8.0
+slider_min = 0.0
+slider_max = 4.0
+precision = 2
+
+[[params]]
+id = "burst"
+type = "float"
+label = "Burst"
+default = 60.0
+min = 0.0
+max = 400.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "spin"
+type = "angle"
+label = "Spin"
+default = 0.0
+
+[[params]]
+id = "samples"
+type = "float"
+label = "Samples"
+default = 48.0
+min = 1.0
+max = 512.0
+slider_min = 4.0
+slider_max = 128.0
+precision = 0
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = true

@@ -1,0 +1,70 @@
+/* T8-76 MRD Film Dissolve — MrdFilmDissolve; mirrors fx_film_dissolve::FilmDissolvePixel. Values = MrdFilmDissolveValues. */
+#ifndef MRD_FILM_DISSOLVE_KERNEL
+#define MRD_FILM_DISSOLVE_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+
+/* MUST match mrd::MrdFilmDissolveValues. */
+#define MRD_FILMDISSOLVE_VALUES \
+    ((int)(inAPitch))((int)(inBPitch))((int)(inDstPitch))((int)(in16f))((int)(inAW))((int)(inAH)) \
+    ((int)(inBW))((int)(inBH))((int)(inDstW))((int)(inDstH))((int)(inOffAX))((int)(inOffAY)) \
+    ((int)(inOffBX))((int)(inOffBY))((int)(inHasB))((float)(inMix))((float)(inGamma))
+
+GF_KERNEL_FUNCTION(MrdFilmDissolve,
+    ((GF_PTR_READ_ONLY(float4))(inA))
+    ((GF_PTR_READ_ONLY(float4))(inB))
+    ((GF_PTR(float4))(outDst)),
+    MRD_FILMDISSOLVE_VALUES,
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        int x = (int)inXY.x;
+        int y = (int)inXY.y;
+        float4 A;
+        A.x = 0.0f; A.y = 0.0f; A.z = 0.0f; A.w = 0.0f;
+        float4 B = A;
+        int ax = x + inOffAX;
+        int ay = y + inOffAY;
+        int bx = x + inOffBX;
+        int by = y + inOffBY;
+        if (ax >= 0 && ay >= 0 && ax < inAW && ay < inAH) A = ReadFloat4(inA, ay * inAPitch + ax, !!in16f);
+        if (inHasB != 0 && bx >= 0 && by >= 0 && bx < inBW && by < inBH) B = ReadFloat4(inB, by * inBPitch + bx, !!in16f);
+        float4 o;
+        if (inMix <= 0.0f)
+        {
+            o = A;
+        }
+        else if (inMix >= 1.0f)
+        {
+            o = B;
+        }
+        else
+        {
+            float s = 1.0f - inMix;
+            float wa = s * A.w;
+            float wb = inMix * B.w;
+            float oa = wa + wb;
+            o.x = 0.0f; o.y = 0.0f; o.z = 0.0f; o.w = 0.0f;
+            if (oa > 1e-9f)
+            {
+                float ig = 1.0f / inGamma;
+                float inv = 1.0f / oa;
+                float r = (pow(A.z > 0.0f ? A.z : 0.0f, inGamma) * wa + pow(B.z > 0.0f ? B.z : 0.0f, inGamma) * wb) * inv;
+                float g = (pow(A.y > 0.0f ? A.y : 0.0f, inGamma) * wa + pow(B.y > 0.0f ? B.y : 0.0f, inGamma) * wb) * inv;
+                float b = (pow(A.x > 0.0f ? A.x : 0.0f, inGamma) * wa + pow(B.x > 0.0f ? B.x : 0.0f, inGamma) * wb) * inv;
+                o.z = pow(r, ig);
+                o.y = pow(g, ig);
+                o.x = pow(b, ig);
+                o.w = oa;
+            }
+        }
+        WriteFloat4(o, outDst, y * inDstPitch + x, !!in16f);
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_FILM_DISSOLVE_KERNEL */

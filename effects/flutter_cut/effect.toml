@@ -1,0 +1,94 @@
+# T8-72 MRD Flutter Cut — effect manifest
+slug = "flutter_cut"
+display = "MRD Flutter Cut"
+match = "MRD_FlutterCut"
+category = "Transitions"
+archetype = "two_input_neighborhood"
+gpu = ["metal"]
+
+docs = "Transitions to the Transition To layer by cutting rapidly back and forth: the transition is split into Cuts beats, and in each the incoming layer holds for a growing share, so the cutting flutters from mostly outgoing to mostly incoming. Cut Change makes the beats get longer (positive) or shorter (negative) as the transition runs. Flash Frames replaces that percentage of incoming beats with a solid Flash Color frame or an inverted frame (Flash Type), picked by Seed. Frames at 0% and 100% are exact copies of the outgoing and incoming layers."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+progress = "progress"
+gpu_eps = 1e-6
+notes = "whole-frame copies / solid / invert: exact on the device"
+
+[[params]]
+id = "transition_to"
+type = "layer"
+label = "Transition To"
+
+[[params]]
+id = "progress"
+type = "float"
+label = "Progress"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "cuts"
+type = "float"
+label = "Cuts"
+default = 8.0
+min = 1.0
+max = 200.0
+slider_min = 1.0
+slider_max = 30.0
+precision = 0
+
+[[params]]
+id = "cut_change"
+type = "float"
+label = "Cut Change"
+default = 0.0
+min = -200.0
+max = 200.0
+slider_min = -100.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "flash_frames"
+type = "float"
+label = "Flash Frames"
+default = 0.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "flash_type"
+type = "popup"
+label = "Flash Type"
+items = ["Solid Color", "Invert", "Both"]
+default = 1
+
+[[params]]
+id = "flash_color"
+type = "color"
+label = "Flash Color"
+default = [255, 255, 255]
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

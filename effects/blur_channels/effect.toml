@@ -1,0 +1,99 @@
+# T1-02 MRD Channel Blur — effect manifest
+slug = "blur_channels"
+display = "MRD Channel Blur"
+match = "MRD_BlurChannels"
+category = "Blur & Focus"
+archetype = "neighborhood"
+gpu = ["metal"]
+
+docs = "Blurs each channel by its own amount (full-resolution pixels) with a Gaussian, triangle or box filter, for chromatic smears and soft color fringes; Alpha Blur softens the matte alone. Blur Rel X and Y stretch the blur horizontally or vertically (percent). Channels are blurred straight (unpremultiplied), like the classic channel blur."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 6.1e-5
+notes = "two separable passes of exp-weighted sums through a float intermediate: device exp/division ulps"
+
+[[params]]
+id = "red_blur"
+type = "float"
+label = "Red Blur"
+default = 0.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "green_blur"
+type = "float"
+label = "Green Blur"
+default = 8.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "blue_blur"
+type = "float"
+label = "Blue Blur"
+default = 16.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "alpha_blur"
+type = "float"
+label = "Alpha Blur"
+default = 0.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "blur_rel_x"
+type = "float"
+label = "Blur Rel X"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "blur_rel_y"
+type = "float"
+label = "Blur Rel Y"
+default = 100.0
+min = 0.0
+max = 1000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "filter"
+type = "popup"
+label = "Filter"
+items = ["Gaussian", "Triangle", "Box"]
+default = 1
+
+[[params]]
+id = "repeat_edge_pixels"
+type = "checkbox"
+label = "Repeat Edge Pixels"
+default = false

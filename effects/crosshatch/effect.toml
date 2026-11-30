@@ -1,0 +1,106 @@
+# T4-08 MRD Crosshatch — effect manifest
+slug = "crosshatch"
+display = "MRD Crosshatch"
+match = "MRD_Crosshatch"
+category = "Stylize"
+archetype = "warp"
+gpu = ["metal"]
+
+docs = "A pen-sketch crosshatch: the layer is divided into four tone bands, and each darker band adds another set of hand-drawn strokes (diagonal, the opposite diagonal, horizontal, vertical — all turned by Angle). Stroke Length and Stroke Jitter shape the overlapping pen strokes; Seed redraws them."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 2e-4
+gpu_outlier_frac = 0.005
+depth_lsb16 = 16
+notes = "line screens: floor() line/stroke boundaries may flip on the device (<=0.5% of values); 16-bit tones move a line edge inside its antialiased pixel (~10 LSB16)"
+
+[[params]]
+id = "line_spacing"
+type = "float"
+label = "Line Spacing"
+default = 7.0
+min = 1.0
+max = 200.0
+slider_min = 2.0
+slider_max = 40.0
+precision = 2
+
+[[params]]
+id = "angle"
+type = "angle"
+label = "Angle"
+default = 0.0
+
+[[params]]
+id = "stroke_width"
+type = "float"
+label = "Stroke Width"
+default = 30.0
+min = 1.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "stroke_length"
+type = "float"
+label = "Stroke Length"
+default = 40.0
+min = 0.0
+max = 2000.0
+slider_min = 0.0
+slider_max = 200.0
+precision = 1
+
+[[params]]
+id = "stroke_jitter"
+type = "float"
+label = "Stroke Jitter"
+default = 30.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "smooth_source"
+type = "float"
+label = "Smooth Source"
+default = 2.0
+min = 0.0
+max = 50.0
+slider_min = 0.0
+slider_max = 10.0
+precision = 2
+
+[[params]]
+id = "ink_color"
+type = "color"
+label = "Ink Color"
+default = [15, 15, 25]
+
+[[params]]
+id = "paper_color"
+type = "color"
+label = "Paper Color"
+default = [250, 248, 240]
+
+[[params]]
+id = "seed"
+type = "float"
+label = "Seed"
+default = 0.0
+min = 0.0
+max = 10000.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 0

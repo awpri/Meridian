@@ -1,0 +1,53 @@
+/* T3-15 MRD Puff — displacement along the source's own luma gradient; mirrors mrd::PuffWarpRender. Values = MrdPuffWarpValues. */
+#ifndef MRD_WARP_PUFF_KERNEL
+#define MRD_WARP_PUFF_KERNEL
+
+#include "PrGPU/KernelSupport/KernelCore.h"
+#include "PrGPU/KernelSupport/KernelMemory.h"
+
+#if GF_DEVICE_TARGET_DEVICE
+#include "mrd_warp_device.h"
+
+/* Mirrors mrd::PuffLuma (Hold-edge bilinear, premultiplied Rec.709). */
+GF_DEVICE_FUNCTION float MrdPuffLuma(GF_PTR_READ_ONLY(float4) img, int pitch, int w, int h,
+                                     float sx, float sy, bool is16f)
+{
+    float4 s = MrdWarpSample(img, pitch, w, h, sx, sy, 4, is16f);
+    return (0.2126f * s.z + 0.7152f * s.y + 0.0722f * s.x) * s.w;
+}
+
+/* Mirrors the mrd::PuffWarpRender map lambda. */
+GF_DEVICE_FUNCTION float2 MrdMapPuff(GF_PTR_READ_ONLY(float4) img, int pitch, int w, int h,
+                                     float lx, float ly, float srcX0, float srcY0, float amountX,
+                                     float amountY, float dist, bool is16f)
+{
+    float qx = lx - srcX0;
+    float qy = ly - srcY0;
+    float gx = MrdPuffLuma(img, pitch, w, h, qx + dist, qy, is16f) -
+               MrdPuffLuma(img, pitch, w, h, qx - dist, qy, is16f);
+    float gy = MrdPuffLuma(img, pitch, w, h, qx, qy + dist, is16f) -
+               MrdPuffLuma(img, pitch, w, h, qx, qy - dist, is16f);
+    gx = gx < -1.0f ? -1.0f : (gx > 1.0f ? 1.0f : gx);
+    gy = gy < -1.0f ? -1.0f : (gy > 1.0f ? 1.0f : gy);
+    float2 s;
+    s.x = lx + amountX * 0.5f * gx;
+    s.y = ly + amountY * 0.5f * gy;
+    return s;
+}
+
+GF_KERNEL_FUNCTION(MrdPuffWarp,
+    ((GF_PTR_READ_ONLY(float4))(inSrc))
+    ((GF_PTR(float4))(outDst)),
+    MRD_WARP_VALUES_PREFIX
+    ((float)(inAmountX))((float)(inAmountY))((float)(inDist)),
+    ((uint2)(inXY)(KERNEL_XY)))
+{
+    if (inXY.x < (unsigned int)inDstW && inXY.y < (unsigned int)inDstH)
+    {
+        MRD_WARP_APPLY(MrdMapPuff(inSrc, inSrcPitch, inSrcW, inSrcH, mrdLx_, mrdLy_, inSrcX0,
+                                  inSrcY0, inAmountX, inAmountY, inDist, !!in16f));
+    }
+}
+#endif  /* GF_DEVICE_TARGET_DEVICE */
+
+#endif  /* MRD_WARP_PUFF_KERNEL */

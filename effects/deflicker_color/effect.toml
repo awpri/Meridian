@@ -1,0 +1,79 @@
+# T6-22 MRD Deflicker Color — effect manifest
+slug = "deflicker_color"
+display = "MRD Deflicker Color"
+match = "MRD_DeflickerColor"
+category = "Film"
+archetype = "time"
+gpu = ["metal"]
+time_layers = ["matte"]   # the Matte at every frame offset (a moving matte)
+
+docs = "Removes brightness and color flicker: red, green and blue are each matched to the average of the frames around it (Window frames either side), so color pumping settles too. Brightness is compared cell by cell over a grid — Cell Size is the cell width as a percentage of the frame (100% = one frame-wide correction; smaller cells also fix uneven flicker) — and the correction, smoothly interpolated between cells, is limited to Max Correction and blended by Strength. A Matte layer limits the measurement to its area (Matte Channel: its luma or alpha): the average brightness is kept constant there, and cells the matte misses are left alone. Each neighboring frame is measured through the matte at its own time, so the matte can move with the area it tracks."
+
+[version]
+major = 1
+minor = 0
+bug = 0
+stage = "develop"
+build = 1
+
+[test]   # Linux rig tolerances (tests/host/fxtest_main.cpp)
+gpu_eps = 5e-5
+depth_lsb8 = 2.0
+depth_lsb16 = 16
+notes = "gain = ratio of bilinearly interpolated 64-sample cell means (same order on the device); 8/16-bit input rounding shifts the means slightly and the gain multiplies the pixel"
+
+[[params]]
+id = "window"
+type = "float"
+label = "Window"
+default = 3.0
+min = 1.0
+max = 8.0
+slider_min = 1.0
+slider_max = 8.0
+precision = 0
+
+[[params]]
+id = "cell_size"
+type = "float"
+label = "Cell Size"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 1.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "max_correction"
+type = "float"
+label = "Max Correction"
+default = 50.0
+min = 0.0
+max = 300.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "strength"
+type = "float"
+label = "Strength"
+default = 100.0
+min = 0.0
+max = 100.0
+slider_min = 0.0
+slider_max = 100.0
+precision = 1
+
+[[params]]
+id = "matte"
+type = "layer"
+label = "Matte"
+
+[[params]]
+id = "matte_channel"
+type = "popup"
+label = "Matte Channel"
+items = ["Luma", "Alpha"]
+default = 1
