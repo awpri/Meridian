@@ -26,10 +26,16 @@ All branding lives in one file, `suite.toml` (repo root), consumed by the code g
 ```toml
 [suite]
 name = "Meridian"        # display prefix: "MRD Gauss Blur", categories "Meridian Blur & Focus"
-prefix = "MRD"           # match names: "MRD_BlurGauss" — freezes at first release
-vendor = "Meridian FX"
-support_url_base = "https://meridianfx.example/fx/"   # PLACEHOLDER — real domain before ship
+prefix = "MRD"           # match names: "MRD_BlurGauss" — frozen since the first public release
+vendor = "Meridian"
+category_prefix = "Meridian"
+support_url_base = "https://github.com/awpri/Meridian/blob/main/docs/effects.md#"   # + slug: the catalog entry
+copyright = "© 2026 awpri and Meridian contributors. Apache License 2.0"           # also each bundle's Info.plist
 ```
+
+The macOS bundle identifier of each plug-in is `MRD_BUNDLE_ID_PREFIX` (a CMake cache variable, default
+`io.github.awpri.meridian`) plus its match name without the prefix: `io.github.awpri.meridian.Moon` for `MRD_Moon`. A
+fork that distributes its own builds sets its own prefix.
 
 Rules:
 - **Display names, category names, vendor, URL**: renameable at any time before release; a

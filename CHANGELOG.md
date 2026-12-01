@@ -1,5 +1,17 @@
 # Meridian — Changelog
 
+## 2026-11-30 — Bundle metadata: "Meridian FX" leftovers replaced
+
+- **Bundle identifiers** are now `io.github.awpri.meridian.<match name without MRD_>` (`io.github.awpri.meridian.Moon`)
+  instead of `com.meridianfx.fx.<slug>`, which used a domain the project does not own, the old internal names
+  (`…fx.luna`) and underscores, which bundle identifiers may not contain. The prefix is the CMake cache variable
+  `MRD_BUNDLE_ID_PREFIX`, for forks that distribute their own builds. After Effects identifies effects by match name,
+  so projects are unaffected.
+- **Info.plist copyright** comes from `suite.toml` ("© 2026 awpri and Meridian contributors. Apache License 2.0")
+  instead of the hard-coded "© 2026 Meridian FX".
+- The depth engine's process-wide key moved to the same namespace; docs/ARCHITECTURE.md shows the current `suite.toml`.
+- The 0.1.0-alpha.1 binaries still carry the old values; the next release has the new ones.
+
 ## 2026-11-30 — CI actions moved to Node 24
 
 - `.github/workflows/build-checks.yml`: `actions/checkout` v4 → v7 and `actions/setup-python` v5 → v7. The old

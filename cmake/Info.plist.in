@@ -15,6 +15,6 @@
 	<key>CFBundleSignature</key>
 	<string>FXTC</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 Meridian FX</string>
+	<string>@MACOSX_BUNDLE_COPYRIGHT@</string>
 </dict>
 </plist>

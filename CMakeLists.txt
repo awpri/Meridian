@@ -59,6 +59,26 @@ if(MRD_BUILD_PLUGINS)
             "or build only the engine and its tests with -DMRD_BUILD_PLUGINS=OFF. See docs/getting-started.md.")
     endif()
 
+    # macOS bundle metadata (cmake/Info.plist.in). Each bundle's identifier is MRD_BUNDLE_ID_PREFIX plus its match name
+    # without the suite prefix (io.github.awpri.meridian.Moon for MRD_Moon); match names are frozen, so identifiers are
+    # too. The prefix is a reverse-DNS name of the publisher: a fork that distributes its own builds sets its own. The
+    # copyright line is suite.toml's.
+    set(MRD_BUNDLE_ID_PREFIX "io.github.awpri.meridian"
+        CACHE STRING "Reverse-DNS prefix of the plug-in bundle identifiers (macOS Info.plist)")
+    if(NOT MRD_BUNDLE_ID_PREFIX MATCHES "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$")
+        message(FATAL_ERROR "MRD_BUNDLE_ID_PREFIX='${MRD_BUNDLE_ID_PREFIX}' is not a reverse-DNS name "
+            "(letters, digits and hyphens, separated by periods)")
+    endif()
+    foreach(key prefix copyright)
+        file(STRINGS "${CMAKE_SOURCE_DIR}/suite.toml" _mrd_line REGEX "^${key} *= *\"" ENCODING UTF-8 LIMIT_COUNT 1)
+        string(REGEX REPLACE "^${key} *= *\"([^\"]*)\".*$" "\\1" _mrd_value "${_mrd_line}")
+        if(_mrd_value STREQUAL "" OR _mrd_value STREQUAL _mrd_line)
+            message(FATAL_ERROR "suite.toml: no ${key} = \"...\" line")
+        endif()
+        string(TOUPPER "${key}" _mrd_key)
+        set(MRD_SUITE_${_mrd_key} "${_mrd_value}")
+    endforeach()
+
     include(cmake/AESdk.cmake)
     add_subdirectory(aegl)
     include(cmake/MrdEffect.cmake)

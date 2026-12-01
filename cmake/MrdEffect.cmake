@@ -109,13 +109,20 @@ function(mrd_add_effect SLUG GENDIR)
     elseif(APPLE)
         # Registered for the Metal mock-host rig (tests/CMakeLists.txt, MRD_METAL_RIG).
         set_property(GLOBAL APPEND PROPERTY MRD_FXTEST_EFFECTS "${SLUG}|${GENDIR}|${use_metal}")
+        # Bundle identifier: the publisher prefix plus the match name without the suite prefix (root CMakeLists.txt).
+        string(REGEX REPLACE "^${MRD_SUITE_PREFIX}_" "" bundle_id_name "${MRD_FX_BINARY}")
+        set(bundle_id "${MRD_BUNDLE_ID_PREFIX}.${bundle_id_name}")
+        if(NOT bundle_id MATCHES "^[A-Za-z0-9.-]+$")
+            message(FATAL_ERROR "${SLUG}: bundle identifier '${bundle_id}' may only use letters, digits, '-' and '.'")
+        endif()
         set_target_properties(${target} PROPERTIES
             BUNDLE TRUE
             BUNDLE_EXTENSION "plugin"
             OUTPUT_NAME "${MRD_FX_BINARY}"
             MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/cmake/Info.plist.in"
             MACOSX_BUNDLE_BUNDLE_NAME "${MRD_FX_BINARY}"
-            MACOSX_BUNDLE_GUI_IDENTIFIER "com.meridianfx.fx.${SLUG}"
+            MACOSX_BUNDLE_GUI_IDENTIFIER "${bundle_id}"
+            MACOSX_BUNDLE_COPYRIGHT "${MRD_SUITE_COPYRIGHT}"
             LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugins")
 
         # PiPL: Rez the generated .r straight into the bundle's Resources.

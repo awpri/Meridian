@@ -1,5 +1,5 @@
 {
- "source_commit": "0d3ea3e",
+ "source_commit": "d71a0ef",
  "excluded": [
   "afterEffectsSDKInside/",
   "Information/",
@@ -44,13 +44,13 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 332399,
-   "sha256": "3e86dd8e189aa78c645fe56c5a4f5b45dc40faacbfb15fd962349f38617388a0"
+   "size": 333340,
+   "sha256": "eb29292618932ff940bbce8e8d680bd6a2c7a06534dcbb4d43c9a681055b7783"
   },
   {
    "path": "CMakeLists.txt",
-   "size": 6134,
-   "sha256": "e52fccfef5689d2fb0f87a1b91a79c4b529007649e9a695a34404c258429bf5e"
+   "size": 7454,
+   "sha256": "74852819f30cd06b800e10dc03b8cc0ef49241c81d3ba7aee4f9ae7cac13b5c0"
   },
   {
    "path": "CONTRIBUTING.md",
@@ -259,8 +259,8 @@
   },
   {
    "path": "aegl/src/depth_coreml.mm",
-   "size": 22493,
-   "sha256": "af99818db3fa0dc87027213945b71fc4753169cb367a8610ee856b6ad7a347f6"
+   "size": 22503,
+   "sha256": "18880f913447fb5de27ed9882d6baf7b4b34b274e9e9fd66d5e4c243f6cf7a60"
   },
   {
    "path": "aegl/src/depth_coreml_stub.cpp",
@@ -314,13 +314,13 @@
   },
   {
    "path": "cmake/Info.plist.in",
-   "size": 667,
-   "sha256": "7d0d881455e10ba204453932212fd2b6a8eb81e74c7d8f5861b9ec07679241b1"
+   "size": 673,
+   "sha256": "2b7486ef13e2d2ba32b6130066035bcb4d8c5ec063d6183eadcb40879f072c9f"
   },
   {
    "path": "cmake/MrdEffect.cmake",
-   "size": 8046,
-   "sha256": "200b464aa9b4d26fe0e417b2063708245fe458d56f85d9b4cb467c6ded5a4263"
+   "size": 8558,
+   "sha256": "a7be3c83528fc9786e988f16239693b19780a0d9d313ff15ecfa06251575b5ea"
   },
   {
    "path": "cmake/linux_shims/TargetConditionals.h",
@@ -1024,8 +1024,8 @@
   },
   {
    "path": "docs/ARCHITECTURE.md",
-   "size": 51763,
-   "sha256": "b90d76d422375d4ad33509519bf48b301275958f180e028f55a75d4e19eca18e"
+   "size": 52214,
+   "sha256": "e15fbf3118a32e5338ede0233de471e6eb9c9b21cdba543885b9f75a751bd48e"
   },
   {
    "path": "docs/DEPTH_ENGINE.md",

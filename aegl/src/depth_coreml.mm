@@ -30,7 +30,7 @@ namespace aegl {
 namespace {
 
 constexpr const char* kModelDir = "DepthAnythingV2SmallF16.mlmodelc";
-constexpr const char* kEngineKey = "com.meridianfx.depthai.engine.layout1";  // bump when Engine changes
+constexpr const char* kEngineKey = "io.github.awpri.meridian.depthai.engine.layout1";  // bump when Engine changes
 constexpr int kCacheCap = 32;                                                 // remembered predictions (~0.4 MB each)
 constexpr double kRetryMissingS = 2.0, kRetryFailedS = 15.0;                    // how long before a missing / failed model is looked for again
 
