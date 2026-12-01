@@ -1,5 +1,11 @@
 # Meridian — Changelog
 
+## 2026-11-30 — CI actions moved to Node 24
+
+- `.github/workflows/build-checks.yml`: `actions/checkout` v4 → v7 and `actions/setup-python` v5 → v7. The old
+  versions ran on Node.js 20, which GitHub has deprecated (each run warned and forced them onto Node 24); both v7
+  releases declare `node24`. No change to what the workflow builds or checks.
+
 ## 2026-11-30 — Coined effect names replaced before the first public release; release review fixes
 
 - **Renamed** (display name and match name; folders, slugs and parameters unchanged). Match names freeze at the first

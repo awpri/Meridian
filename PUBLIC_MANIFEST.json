@@ -1,5 +1,5 @@
 {
- "source_commit": "43d19d7",
+ "source_commit": "0d3ea3e",
  "excluded": [
   "afterEffectsSDKInside/",
   "Information/",
@@ -30,7 +30,7 @@
   {
    "path": ".github/workflows/build-checks.yml",
    "size": 1828,
-   "sha256": "10d316fafdda58bbaf143af4a49a2e1a8cd643c8216cffbe8ec630ab22141c79"
+   "sha256": "4a1dc1bb07f42695fcd0211b9925e7775969ae6944287a9828145d025d6fb72b"
   },
   {
    "path": ".gitignore",
@@ -44,8 +44,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "size": 332044,
-   "sha256": "eca3ac3f9a8c20e9790ed7d9c5d04aef935d8298ba6c08a484a453b90db351ec"
+   "size": 332399,
+   "sha256": "3e86dd8e189aa78c645fe56c5a4f5b45dc40faacbfb15fd962349f38617388a0"
   },
   {
    "path": "CMakeLists.txt",
